@@ -24,6 +24,7 @@ import uk.co.caprica.vlcj.player.base.MediaPlayerEventAdapter
 import uk.co.caprica.vlcj.player.base.State
 import java.net.HttpURLConnection
 import java.net.URI
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class JvmPlayerController(
     private val player: MediaPlayer,
@@ -274,7 +275,7 @@ internal class JvmPlayerController(
     private suspend fun getAuthToken(): String? =
         tokensSource.tokens.firstOrNull()?.access
             ?: runCatching {
-                withTimeoutOrNull(TOKEN_FETCH_TIMEOUT_MS) {
+                withTimeoutOrNull(TOKEN_FETCH_TIMEOUT_MS.milliseconds) {
                     tokensSource.tokens.filterNotNull().first().access
                 }
             }.getOrNull()

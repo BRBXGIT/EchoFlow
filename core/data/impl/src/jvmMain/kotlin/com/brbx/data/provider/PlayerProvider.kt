@@ -7,53 +7,60 @@ import uk.co.caprica.vlcj.factory.discovery.NativeDiscovery
 import uk.co.caprica.vlcj.player.base.MediaPlayer
 import java.io.File
 
-internal interface PlayerProvider {
+internal interface PlayerProvider : AutoCloseable {
     fun getPlayer(): MediaPlayer
 }
 
 internal class PlayerProviderImpl : PlayerProvider {
 
-    private val factory: MediaPlayerFactory by lazy {
-        val libVlcDir = findLibVlcDirectory()
-        checkNotNull(libVlcDir) {
-            "Can not find LibVLC directory with binaries. Searched candidates from ${System.getProperty("user.dir")}"
+    private var factoryInstance: MediaPlayerFactory? = null
+    private var playerInstance: MediaPlayer? = null
+
+    @Synchronized
+    override fun getPlayer(): MediaPlayer {
+        playerInstance?.let { return it }
+
+        val libVlcDir = checkNotNull(findLibVlcDirectory()) {
+            "Cannot find LibVLC directory with binaries. Searched from ${System.getProperty("user.dir")}"
         }
 
         val absolutePath = libVlcDir.absolutePath
+        val pluginsPath = File(libVlcDir, "plugins").absolutePath
+
         NativeLibrary.addSearchPath("libvlc", absolutePath)
         NativeLibrary.addSearchPath("libvlccore", absolutePath)
         System.setProperty("jna.library.path", absolutePath)
-        System.setProperty("VLC_PLUGIN_PATH", "$absolutePath/plugins")
 
-        MediaPlayerFactory(
+        val factory = MediaPlayerFactory(
             null as NativeDiscovery?,
             "--quiet",
             "--no-video-title-show",
+            "--plugin-path=$pluginsPath",
             "--http-user-agent=${NetworkConstants.UserAgent}",
         )
+        val player = factory.mediaPlayers().newMediaPlayer()
+
+        factoryInstance = factory
+        playerInstance = player
+        return player
     }
 
-    private val mediaPlayer: MediaPlayer by lazy {
-        factory.mediaPlayers().newMediaPlayer()
+    @Synchronized
+    override fun close() {
+        playerInstance?.release()
+        playerInstance = null
+        factoryInstance?.release()
+        factoryInstance = null
     }
-
-    override fun getPlayer(): MediaPlayer = mediaPlayer
 
     private fun findLibVlcDirectory(): File? {
-        val directCandidates = listOf(
-            File("jvm-app/libvlc"),
-            File("libvlc"),
-        )
-        directCandidates.firstOrNull { it.isDirectory && it.exists() }?.let { return it }
+        val relativePaths = listOf("jvm-app/libvlc", "libvlc")
 
-        var currentDir: File? = File(System.getProperty("user.dir", ".")).canonicalFile
-        while (currentDir != null && currentDir.exists()) {
-            val inSub = File(currentDir, "jvm-app/libvlc")
-            if (inSub.isDirectory && inSub.exists()) return inSub
-            val direct = File(currentDir, "libvlc")
-            if (direct.isDirectory && direct.exists()) return direct
-            currentDir = currentDir.parentFile
-        }
-        return null
+        relativePaths.map(::File).firstOrNull { it.isDirectory }?.let { return it }
+
+        return generateSequence(File(System.getProperty("user.dir", ".")).canonicalFile) { it.parentFile }
+            .firstNotNullOfOrNull { dir ->
+                relativePaths.map { File(dir, it) }.firstOrNull { it.isDirectory }
+            }
     }
 }
