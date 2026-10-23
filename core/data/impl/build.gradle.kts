@@ -32,7 +32,6 @@ kotlin {
             implementation(projects.core.localServer.api)
 
             // Libs
-            implementation(libs.javafx.media) // TODO Remove
             implementation(libs.vlcj)
         }
 
