@@ -176,13 +176,6 @@ internal class JvmPlayerController(
             onSuccess = { it },
         )
 
-        if (streamUrl.isNullOrBlank()) {
-            withContext(dispatcherMainImmediate) {
-                reduce { copy(exception = RequestException.Unknown, status = PlaybackStatus.Idle) }
-            }
-            return
-        }
-
         val token = getAuthToken()
 
         val resolvedResult = resolvePlayableUrl(streamUrl, token)
@@ -234,11 +227,11 @@ internal class JvmPlayerController(
 
                 try {
                     val code = connection.responseCode
-                    when {
-                        code == HttpURLConnection.HTTP_UNAUTHORIZED -> {
+                    when (code) {
+                        HttpURLConnection.HTTP_UNAUTHORIZED -> {
                             failure(RequestException.Unauthorized)
                         }
-                        code in 300..399 -> {
+                        in 300..399 -> {
                             val location = connection.getHeaderField("Location")
                             if (!location.isNullOrBlank()) {
                                 success(location)

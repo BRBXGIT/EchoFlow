@@ -9,24 +9,24 @@ import com.brbx.domain.model.enums.RequestException
 import com.brbx.network.api.TrackApi
 
 internal interface TrackStreamsLoader {
-    suspend fun load(urn: String): RequestResult<String?>
+    suspend fun load(urn: String): RequestResult<String>
 }
 
 internal class TrackStreamsLoaderImpl(
     private val trackApi: TrackApi,
     private val handler: NetworkResponseHandler,
 ) : TrackStreamsLoader {
-    override suspend fun load(urn: String): RequestResult<String?> =
+
+    override suspend fun load(urn: String): RequestResult<String> =
         handler.handle {
             val streams = trackApi.getTrackStreams(urn)
             streams.hlsAac160
                 ?: streams.hlsMp3128
                 ?: streams.hlsPreviewMp3128
         }.fold(
-            onException = { failure(exception = it) },
+            onException = ::failure,
             onSuccess = { url ->
-                url?.let { success(value = url) }
-                    ?: failure(exception = RequestException.Unknown)
+                if (!url.isNullOrBlank()) success(url) else failure(RequestException.Unknown)
             },
         )
 }
