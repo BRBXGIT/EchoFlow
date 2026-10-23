@@ -4,18 +4,26 @@ import com.brbx.data.common.NetworkConstants
 import com.brbx.data.datasource.AuthTokenDataSource
 import com.brbx.data.loader.TrackStreamsLoader
 import com.brbx.data.repository.AuthRepository
+import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.Track
+import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
+import com.brbx.domain.model.common.success
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.RequestException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import uk.co.caprica.vlcj.player.base.MediaPlayer
 import uk.co.caprica.vlcj.player.base.MediaPlayerEventAdapter
 import uk.co.caprica.vlcj.player.base.State
+import java.net.HttpURLConnection
+import java.net.URI
 
 internal class JvmPlayerController(
     private val player: MediaPlayer,
@@ -174,7 +182,16 @@ internal class JvmPlayerController(
             return
         }
 
-        val token = tokensSource.tokens.first()?.access
+        val token = getAuthToken()
+
+        val resolvedResult = resolvePlayableUrl(streamUrl, token)
+        val playableUrl = resolvedResult.fold(
+            onException = { exception ->
+                handleLoadException(exception, track, seekToMs)
+                return
+            },
+            onSuccess = { it },
+        )
 
         withContext(dispatcherMainImmediate) {
             val options = buildList {
@@ -186,16 +203,87 @@ internal class JvmPlayerController(
                 }
             }
 
-            player.media().play(streamUrl, *options.toTypedArray())
+            player.media().play(playableUrl, *options.toTypedArray())
             updatePlaybackStatus()
         }
     }
+
+    private suspend fun resolvePlayableUrl(
+        initialUrl: String,
+        token: String?,
+    ): RequestResult<String> = withContext(dispatcherIo) {
+        var currentUrl = initialUrl
+        var redirects = 0
+
+        while (redirects < MAX_REDIRECTS) {
+            val result = runCatching {
+                val connection = (URI.create(currentUrl).toURL().openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = false
+                    requestMethod = "GET"
+                    connectTimeout = HTTP_TIMEOUT_MS
+                    readTimeout = HTTP_TIMEOUT_MS
+                    setRequestProperty(NetworkConstants.UserAgentHeader, NetworkConstants.UserAgent)
+                    if (!token.isNullOrBlank()) {
+                        setRequestProperty(
+                            NetworkConstants.AuthHeader,
+                            NetworkConstants.bearerAuth(token),
+                        )
+                    }
+                }
+
+                try {
+                    val code = connection.responseCode
+                    when {
+                        code == HttpURLConnection.HTTP_UNAUTHORIZED -> {
+                            failure(RequestException.Unauthorized)
+                        }
+                        code in 300..399 -> {
+                            val location = connection.getHeaderField("Location")
+                            if (!location.isNullOrBlank()) {
+                                success(location)
+                            } else {
+                                success(currentUrl)
+                            }
+                        }
+                        else -> success(currentUrl)
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            }.getOrElse { failure(RequestException.Internet) }
+
+            when (result) {
+                is RequestResult.Exception -> return@withContext result
+                is RequestResult.Success -> {
+                    if (result.value != currentUrl) {
+                        currentUrl = result.value
+                        redirects++
+                        if (!currentUrl.contains("api.soundcloud.com") && !currentUrl.contains("api-v2.soundcloud.com")) {
+                            return@withContext success(currentUrl)
+                        }
+                    } else {
+                        return@withContext success(currentUrl)
+                    }
+                }
+            }
+        }
+
+        success(currentUrl)
+    }
+
+    private suspend fun getAuthToken(): String? =
+        tokensSource.tokens.firstOrNull()?.access
+            ?: runCatching {
+                withTimeoutOrNull(TOKEN_FETCH_TIMEOUT_MS) {
+                    tokensSource.tokens.filterNotNull().first().access
+                }
+            }.getOrNull()
 
     private suspend fun handleLoadException(
         exception: RequestException,
         track: Track,
         seekToMs: Long?,
-    ) =
+    ) {
         if (exception == RequestException.Unauthorized) {
             refreshTokensAndRetry(track, seekToMs)
         } else {
@@ -203,6 +291,7 @@ internal class JvmPlayerController(
                 reduce { copy(exception = exception, status = PlaybackStatus.Idle) }
             }
         }
+    }
 
     private suspend fun refreshTokensAndRetry(track: Track, seekToMs: Long?) {
         if (isRetryingAfterAuthError) {
@@ -262,5 +351,11 @@ internal class JvmPlayerController(
         State.PLAYING -> PlaybackStatus.Playing
         State.PAUSED -> PlaybackStatus.Stopped
         else -> PlaybackStatus.Idle
+    }
+
+    private companion object {
+        private const val HTTP_TIMEOUT_MS = 5000
+        private const val MAX_REDIRECTS = 3
+        private const val TOKEN_FETCH_TIMEOUT_MS = 2000L
     }
 }

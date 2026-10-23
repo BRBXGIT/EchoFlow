@@ -1,5 +1,6 @@
 package com.brbx.data.provider
 
+import com.brbx.data.common.NetworkConstants
 import com.sun.jna.NativeLibrary
 import uk.co.caprica.vlcj.factory.MediaPlayerFactory
 import uk.co.caprica.vlcj.factory.discovery.NativeDiscovery
@@ -28,13 +29,15 @@ internal class PlayerProviderImpl : PlayerProvider {
             null as NativeDiscovery?,
             "--quiet",
             "--no-video-title-show",
+            "--http-user-agent=${NetworkConstants.UserAgent}",
         )
     }
 
-    private var cached: MediaPlayer? = null
+    private val mediaPlayer: MediaPlayer by lazy {
+        factory.mediaPlayers().newMediaPlayer()
+    }
 
-    override fun getPlayer(): MediaPlayer =
-        cached ?: factory.mediaPlayers().newMediaPlayer().also { cached = it }
+    override fun getPlayer(): MediaPlayer = mediaPlayer
 
     private fun findLibVlcDirectory(): File? {
         val directCandidates = listOf(
