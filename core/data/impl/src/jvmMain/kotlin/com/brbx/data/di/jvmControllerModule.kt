@@ -9,12 +9,10 @@ import org.koin.dsl.module
 internal val jvmControllerModule = module {
     single<PlayerController> {
         JvmPlayerController(
-            player = get(),
-            tokensSource = get(),
-            streamsLoader = get(),
-            authRepository = get(),
             dispatcherMainImmediate = getMainImmediateDispatcher(),
             dispatcherIo = getIoDispatcher(),
+            player = get(),
+            mediaResolver = get(),
         )
     }
 }
