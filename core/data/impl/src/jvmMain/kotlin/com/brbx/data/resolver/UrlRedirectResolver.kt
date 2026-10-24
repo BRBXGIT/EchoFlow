@@ -14,6 +14,7 @@ internal interface UrlRedirectResolver {
     suspend fun resolve(initialUrl: String, token: String?): RequestResult<String>
 }
 
+// TODO Maybe Rewrite to ktor and move to api module
 internal class UrlRedirectResolverImpl(
     private val dispatcherIo: CoroutineDispatcher,
 ) : UrlRedirectResolver {
