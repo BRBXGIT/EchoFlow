@@ -264,7 +264,7 @@ private fun PlayingEqIcon(
     maxHeightFraction: Float = 1.0f,
     phaseDurationMillis: Int = 2400,
     wanderDurationMillis: Int = 8000,
-    gapFraction: Float = 0.30f
+    gapFraction: Float = 0.30f,
 ) {
     val fullRotation = (2f * PI).toFloat()
     val phaseAnim = remember { Animatable(initialValue = 0f) }
@@ -277,7 +277,7 @@ private fun PlayingEqIcon(
             phaseAnim.snapTo(targetValue = start)
             phaseAnim.animateTo(
                 targetValue = start + fullRotation,
-                animationSpec = tween(durationMillis = phaseDurationMillis, easing = LinearEasing)
+                animationSpec = tween(durationMillis = phaseDurationMillis, easing = LinearEasing),
             )
         }
     }
@@ -289,23 +289,25 @@ private fun PlayingEqIcon(
             wanderAnim.snapTo(targetValue = start)
             wanderAnim.animateTo(
                 targetValue = start + fullRotation,
-                animationSpec = tween(durationMillis = wanderDurationMillis, easing = LinearEasing)
+                animationSpec = tween(durationMillis = wanderDurationMillis, easing = LinearEasing),
             )
         }
     }
 
-    val phase = phaseAnim.value
-    val wander = wanderAnim.value
-
-    val activity by animateFloatAsState(
+    val activityState = animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0f,
         animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+        label = "eq_activity",
     )
 
     val speeds = remember(key1 = bars) { List(size = bars) { (it + 1).toFloat() } }
     val shifts = remember(key1 = bars) { List(size = bars) { i -> i * 0.9f } }
 
     Canvas(modifier = modifier) {
+        val phase = phaseAnim.value
+        val wander = wanderAnim.value
+        val activity = activityState.value
+
         val w = size.width
         val h = size.height
 
@@ -313,13 +315,12 @@ private fun PlayingEqIcon(
         val gap = tentativeBarW * gapFraction
         val corner = CornerRadius(x = tentativeBarW / 2f, y = tentativeBarW / 2f)
 
-        repeat(times = bars) { i ->
-            val slowShift = 0.6f * sin(x = wander + i * 0.4f)
-            val slowAmp   = 0.85f + 0.15f * sin(x = wander * 0.5f + 1.1f + i * 0.3f)
+        for (i in 0 until bars) {
+            val slowShift = 0.6f * sin(wander + i * 0.4f)
+            val slowAmp = 0.85f + 0.15f * sin(wander * 0.5f + 1.1f + i * 0.3f)
 
-            val v = (sin(x = phase * speeds[i] + shifts[i] + slowShift) * slowAmp + 1f) * 0.5f
-
-            val eased = v * v * (3 - 2 * v)
+            val v = (sin(phase * speeds[i] + shifts[i] + slowShift) * slowAmp + 1f) * 0.5f
+            val eased = v * v * (3f - 2f * v)
 
             val fracBars = minHeightFraction + (maxHeightFraction - minHeightFraction) * eased
             val barH = h * fracBars
@@ -333,7 +334,7 @@ private fun PlayingEqIcon(
                 color = color,
                 topLeft = Offset(x = left, y = top),
                 size = Size(width = tentativeBarW, height = blendedH),
-                cornerRadius = corner
+                cornerRadius = corner,
             )
         }
     }
