@@ -1,13 +1,15 @@
 package com.brbx.design_system.components.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,15 +22,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +50,6 @@ import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
-import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.sin
@@ -95,7 +93,10 @@ fun TrackItem(
     innerCorner: Dp = mShapes.smallRadius,
     playingCorner: Dp = PlayingCorner,
 ) {
-    val isPlaying = remember(key1 = playingTrackId) { playingTrackId == trackItem.id }
+    val isPlaying = remember(key1 = playingTrackId, key2 = trackItem.id) {
+        playingTrackId == trackItem.id
+    }
+
     TrackItemContainer(
         onClick = { onClick(trackItem.id) },
         isPlaying = isPlaying,
@@ -146,12 +147,8 @@ private fun TrackItemContainer(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val backgroundColorState by colorState(
-        targetValue = if (isPlaying) mColors.primaryContainer else mColors.surfaceContainerHigh
-    )
-    val contentColorState by colorState(
-        targetValue = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface
-    )
+    val targetBg = if (isPlaying) mColors.primaryContainer else mColors.surfaceContainerHigh
+    val backgroundColorState = colorState(targetBg)
 
     val targetTopCorner = when {
         isPlaying -> playingCorner
@@ -168,14 +165,17 @@ private fun TrackItemContainer(
     val animatedTopCornerState = animateDpAsState(
         targetValue = targetTopCorner,
         animationSpec = mMotion.softEffectSpec(),
+        label = "track_top_corner",
     )
 
     val animatedBottomCornerState = animateDpAsState(
         targetValue = targetBottomCorner,
         animationSpec = mMotion.softEffectSpec(),
+        label = "track_bottom_corner",
     )
 
     Box(
+        content = content,
         modifier = modifier
             .graphicsLayer {
                 val top = animatedTopCornerState.value
@@ -189,14 +189,10 @@ private fun TrackItemContainer(
                 clip = true
             }
             .drawBehind {
-                drawRect(color = backgroundColorState)
+                drawRect(color = backgroundColorState.value)
             }
             .clickable(onClick = onClick),
-    ) {
-        CompositionLocalProvider(
-            LocalContentColor provides contentColorState,
-        ) { content() }
-    }
+    )
 }
 
 @Composable
@@ -209,8 +205,8 @@ private fun TrackItemContent(
     poster: String?,
     title: String,
     artist: String,
+    isPlaying: Boolean,
     modifier: Modifier = Modifier,
-    isPlaying: Boolean?,
 ) =
     Row(
         modifier = modifier.padding(horizontal = ItemHorizontalPadding, vertical = ItemVerticalPadding),
@@ -224,40 +220,61 @@ private fun TrackItemContent(
                 .clip(shape = ItemPosterShape),
         )
 
-        Column(
-            modifier = Modifier.weight(weight = 1f),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            MarqueeText(
-                enabled = isPlaying == true && isPaused == false,
-                text = title,
-                style = mTypography.bodyLarge.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    color = LocalContentColor.current,
-                ),
-            )
-            EllipsedText(
-                text = artist,
-                style = mTypography.labelMedium.copy(
-                    color = LocalContentColor.current.copy(alpha = 0.7f),
-                    fontWeight = FontWeight.Normal
-                ),
-            )
-        }
+        val targetContentColor = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface
+        val contentColorState = colorState(targetContentColor)
 
-        if (isPlaying != null && isPlaying) {
+        TrackItemLabels(
+            title = title,
+            artist = artist,
+            colorProvider = { contentColorState.value },
+            isMarqueeEnabled = isPlaying && isPaused == false,
+            modifier = Modifier.weight(weight = 1f),
+        )
+
+        if (isPlaying) {
             PlayingEqIcon(
                 modifier = Modifier.size(mDimens.micro8),
-                color = LocalContentColor.current,
+                colorProvider = { contentColorState.value },
                 isPlaying = isPaused?.not() ?: false,
             )
         }
     }
 
 @Composable
+private fun TrackItemLabels(
+    title: String,
+    artist: String,
+    colorProvider: () -> Color,
+    isMarqueeEnabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val contentColor = colorProvider()
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        MarqueeText(
+            enabled = isMarqueeEnabled,
+            text = title,
+            style = mTypography.bodyLarge.copy(
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+            ),
+        )
+        EllipsedText(
+            text = artist,
+            style = mTypography.labelMedium.copy(
+                color = contentColor.copy(alpha = 0.7f),
+                fontWeight = FontWeight.Normal,
+            ),
+        )
+    }
+}
+
+@Composable
 private fun PlayingEqIcon(
     modifier: Modifier = Modifier,
-    color: Color,
+    colorProvider: () -> Color,
     isPlaying: Boolean = true,
     bars: Int = 3,
     minHeightFraction: Float = 0.28f,
@@ -267,31 +284,35 @@ private fun PlayingEqIcon(
     gapFraction: Float = 0.30f,
 ) {
     val fullRotation = (2f * PI).toFloat()
-    val phaseAnim = remember { Animatable(initialValue = 0f) }
-    val wanderAnim = remember { Animatable(initialValue = 0f) }
 
-    LaunchedEffect(key1 = isPlaying, key2 = phaseDurationMillis) {
-        if (!isPlaying) return@LaunchedEffect
-        while (isActive) {
-            val start = (phaseAnim.value % fullRotation).let { if (it < 0f) it + fullRotation else it }
-            phaseAnim.snapTo(targetValue = start)
-            phaseAnim.animateTo(
-                targetValue = start + fullRotation,
-                animationSpec = tween(durationMillis = phaseDurationMillis, easing = LinearEasing),
-            )
-        }
+    val infiniteTransition = rememberInfiniteTransition(label = "eq_infinite_transition")
+
+    val phaseAnimState = if (isPlaying) {
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = fullRotation,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = phaseDurationMillis, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "eq_phase",
+        )
+    } else {
+        remember { mutableFloatStateOf(0f) }
     }
 
-    LaunchedEffect(key1 = isPlaying, key2 = wanderDurationMillis) {
-        if (!isPlaying) return@LaunchedEffect
-        while (isActive) {
-            val start = (wanderAnim.value % fullRotation).let { if (it < 0f) it + fullRotation else it }
-            wanderAnim.snapTo(targetValue = start)
-            wanderAnim.animateTo(
-                targetValue = start + fullRotation,
-                animationSpec = tween(durationMillis = wanderDurationMillis, easing = LinearEasing),
-            )
-        }
+    val wanderAnimState = if (isPlaying) {
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = fullRotation,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = wanderDurationMillis, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "eq_wander",
+        )
+    } else {
+        remember { mutableFloatStateOf(0f) }
     }
 
     val activityState = animateFloatAsState(
@@ -303,41 +324,44 @@ private fun PlayingEqIcon(
     val speeds = remember(key1 = bars) { List(size = bars) { (it + 1).toFloat() } }
     val shifts = remember(key1 = bars) { List(size = bars) { i -> i * 0.9f } }
 
-    Canvas(modifier = modifier) {
-        val phase = phaseAnim.value
-        val wander = wanderAnim.value
-        val activity = activityState.value
+    androidx.compose.foundation.layout.Spacer(
+        modifier = modifier.drawBehind {
+            val phase = phaseAnimState.value
+            val wander = wanderAnimState.value
+            val activity = activityState.value
+            val currentColor = colorProvider()
 
-        val w = size.width
-        val h = size.height
+            val w = size.width
+            val h = size.height
 
-        val tentativeBarW = w / (bars + (bars - 1) * (1f + gapFraction))
-        val gap = tentativeBarW * gapFraction
-        val corner = CornerRadius(x = tentativeBarW / 2f, y = tentativeBarW / 2f)
+            val tentativeBarW = w / (bars + (bars - 1) * (1f + gapFraction))
+            val gap = tentativeBarW * gapFraction
+            val corner = CornerRadius(x = tentativeBarW / 2f, y = tentativeBarW / 2f)
 
-        for (i in 0 until bars) {
-            val slowShift = 0.6f * sin(wander + i * 0.4f)
-            val slowAmp = 0.85f + 0.15f * sin(wander * 0.5f + 1.1f + i * 0.3f)
+            for (i in 0 until bars) {
+                val slowShift = 0.6f * sin(wander + i * 0.4f)
+                val slowAmp = 0.85f + 0.15f * sin(wander * 0.5f + 1.1f + i * 0.3f)
 
-            val v = (sin(phase * speeds[i] + shifts[i] + slowShift) * slowAmp + 1f) * 0.5f
-            val eased = v * v * (3f - 2f * v)
+                val v = (sin(phase * speeds[i] + shifts[i] + slowShift) * slowAmp + 1f) * 0.5f
+                val eased = v * v * (3f - 2f * v)
 
-            val fracBars = minHeightFraction + (maxHeightFraction - minHeightFraction) * eased
-            val barH = h * fracBars
+                val fracBars = minHeightFraction + (maxHeightFraction - minHeightFraction) * eased
+                val barH = h * fracBars
 
-            val blendedH = tentativeBarW + (barH - tentativeBarW) * activity
+                val blendedH = tentativeBarW + (barH - tentativeBarW) * activity
 
-            val top = (h - blendedH) / 2f
-            val left = i * (tentativeBarW + gap)
+                val top = (h - blendedH) / 2f
+                val left = i * (tentativeBarW + gap)
 
-            drawRoundRect(
-                color = color,
-                topLeft = Offset(x = left, y = top),
-                size = Size(width = tentativeBarW, height = blendedH),
-                cornerRadius = corner,
-            )
-        }
-    }
+                drawRoundRect(
+                    color = currentColor,
+                    topLeft = Offset(x = left, y = top),
+                    size = Size(width = tentativeBarW, height = blendedH),
+                    cornerRadius = corner,
+                )
+            }
+        },
+    )
 }
 
 @Composable

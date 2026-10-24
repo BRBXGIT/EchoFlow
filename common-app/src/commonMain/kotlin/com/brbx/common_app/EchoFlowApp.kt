@@ -29,7 +29,6 @@ fun EchoFlowApp(deeplink: String?) {
     val startKey = appState.startKey(deeplink) ?: return
 
     val playerViewModel = koinViewModel<PlayerViewModel>()
-    val playerState by playerViewModel.state.collectAsStateWithLifecycle()
 
     val navigator = rememberNavigator(
         serializers = rememberSerializers(),
@@ -39,11 +38,12 @@ fun EchoFlowApp(deeplink: String?) {
     HandleAppEffects(appViewModel.screenEffects, navigator)
     HandleEchoFlowEffects(appViewModel.effects, navigator = navigator)
 
-    val isPlaying = remember(key1 = playerState.status) { playerState.status == PlaybackStatus.Playing }
+    val isPlaying by playerViewModel.isPlaying.collectAsStateWithLifecycle(initialValue = null)
+    val currentTrackId by playerViewModel.currentTrackId.collectAsStateWithLifecycle(initialValue = null)
     CompositionLocalProvider(
         LocalNavigator provides navigator,
-        LocalCurrentPlayingTrackId provides playerState.currentTrack?.id,
-        LocalCurrentPlayingTrackPaused provides !isPlaying,
+        LocalCurrentPlayingTrackId provides currentTrackId,
+        LocalCurrentPlayingTrackPaused provides isPlaying?.not(),
     ) {
         EchoFlowNavGraph()
     }
