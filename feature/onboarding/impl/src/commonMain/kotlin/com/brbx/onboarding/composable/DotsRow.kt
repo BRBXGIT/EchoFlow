@@ -1,16 +1,16 @@
 package com.brbx.onboarding.composable
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -28,19 +28,33 @@ internal fun DotsRow(
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro3),
     ) {
         repeat(times = pageCount) { current ->
-            val isSelected = current == currentPage
-            val animatedBg by animateColorAsState(
-                targetValue = if (isSelected) mColors.primary else mColors.surfaceContainerHigh,
-                animationSpec = mMotion.nonSpatialFastSpec(),
-            )
-
-            Box(
-                modifier = Modifier
-                    .size(mDimens.micro4)
-                    .background(color = animatedBg, shape = CircleShape)
-            )
+            key(current) {
+                Dot(
+                    isSelected = current == currentPage,
+                )
+            }
         }
     }
+
+@Composable
+private fun Dot(
+    isSelected: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val animatedBg by animateColorAsState(
+        targetValue = if (isSelected) mColors.primary else mColors.surfaceContainerHigh,
+        animationSpec = mMotion.nonSpatialFastSpec(),
+        label = "DotColorAnimation",
+    )
+
+    Spacer(
+        modifier = modifier
+            .size(mDimens.micro4)
+            .drawBehind {
+                drawCircle(color = animatedBg)
+            }
+    )
+}
 
 @EchoFlowPreview
 @Composable
