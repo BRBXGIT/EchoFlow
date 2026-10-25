@@ -7,7 +7,11 @@ import com.brbx.playlist.Playlist
 internal sealed interface PlaylistIntent {
     @JvmInline value class BindPlaylist(val playlist: Playlist) : PlaylistIntent
 
-    data object LoadNext : PlaylistIntent
+    sealed interface Load : PlaylistIntent {
+        data object LoadNext : Load
+
+        data object Refresh : Load
+    }
 
     @JvmInline value class PlayPlaylist(val trackIndex: Int) : PlaylistIntent
 }

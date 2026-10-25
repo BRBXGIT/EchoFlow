@@ -14,6 +14,8 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +31,7 @@ fun PaginatedLazyColumn(
     isLoading: Boolean,
     onLoadNext: () -> Unit,
     modifier: Modifier = Modifier,
+    canLoadNext: Boolean = true,
     state: LazyListState = rememberLazyListState(),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     contentPadding: PaddingValues = PaddingValues(all = mDimens.zero),
@@ -36,18 +39,22 @@ fun PaginatedLazyColumn(
     loadingPlaceholder: LazyListScope.() -> Unit = { defaultLoadingPlaceholder() },
     content: LazyListScope.() -> Unit,
 ) {
+    val currentCanLoadNext by rememberUpdatedState(canLoadNext)
+    val currentIsLoading by rememberUpdatedState(isLoading)
+    val currentOnLoadNext by rememberUpdatedState(onLoadNext)
+
     LaunchedEffect(key1 = state) {
         snapshotFlow {
             val layoutInfo = state.layoutInfo
             val totalItems = layoutInfo.totalItemsCount
             val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
 
-            totalItems > 0 && lastVisibleItem >= totalItems - loadBuffer - 1
+            currentCanLoadNext && !currentIsLoading && totalItems > 0 && lastVisibleItem >= totalItems - loadBuffer - 1
         }
             .distinctUntilChanged()
             .filter { shouldLoad -> shouldLoad }
             .collect {
-                onLoadNext()
+                currentOnLoadNext()
             }
     }
 
@@ -59,7 +66,7 @@ fun PaginatedLazyColumn(
     ) {
         content()
 
-        if (isLoading) {
+        if (isLoading && canLoadNext) {
             loadingPlaceholder()
         }
     }

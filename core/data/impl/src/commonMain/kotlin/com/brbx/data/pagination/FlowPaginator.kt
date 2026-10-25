@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 internal class FlowPaginator<Dto, Domain>(
     private val call: suspend (key: String?) -> RequestResult<PaginatedDto<Dto>>,
     private val mapper: (Dto) -> Domain,
+    private val keySelector: ((Domain) -> Any?)? = null,
 ) : Paginator<Domain> {
 
     private var key: String? = null
@@ -26,9 +27,7 @@ internal class FlowPaginator<Dto, Domain>(
         load(isRefresh = false)
     }
 
-    override suspend fun refresh() {
-        load(isRefresh = true)
-    }
+    override suspend fun refresh() = load(isRefresh = true)
 
     private suspend fun load(isRefresh: Boolean) {
         if (currentState.isLoading || currentState.isRefreshing) return
@@ -39,20 +38,33 @@ internal class FlowPaginator<Dto, Domain>(
             copy(
                 isRefreshing = isRefresh,
                 isLoading = !isRefresh,
-                exception = null
+                endReached = !isRefresh && endReached,
+                exception = null,
             )
         }
 
         call(key) onSuccess { paged ->
-            key = paged.nextHref
-            val newItems = paged.collection.map(transform = mapper)
+            val mappedItems = paged.collection.map(transform = mapper)
+            val currentItems = if (isRefresh) emptyList() else currentState.items
+
+            val newItems = deduplicate(
+                existingItems = currentItems,
+                incomingItems = mappedItems,
+            )
+
+            val nextKey = paged.nextHref
+            val isEndOfList = nextKey.isNullOrBlank() ||
+                nextKey == key ||
+                (!isRefresh && newItems.isEmpty())
+
+            key = if (isEndOfList) null else nextKey
 
             mutate {
                 copy(
                     isRefreshing = false,
                     isLoading = false,
                     items = if (isRefresh) newItems else items + newItems,
-                    endReached = paged.nextHref == null
+                    endReached = isEndOfList,
                 )
             }
         } onException { e ->
@@ -60,9 +72,23 @@ internal class FlowPaginator<Dto, Domain>(
                 copy(
                     isRefreshing = false,
                     isLoading = false,
-                    exception = e
+                    exception = e,
                 )
             }
+        }
+    }
+
+    private fun deduplicate(
+        existingItems: List<Domain>,
+        incomingItems: List<Domain>,
+    ): List<Domain> {
+        val selector = keySelector ?: return incomingItems
+        val existingKeys = existingItems.mapNotNullTo(mutableSetOf(), selector)
+        val seen = mutableSetOf<Any>()
+
+        return incomingItems.filter { item ->
+            val itemKey = selector(item) ?: return@filter true
+            existingKeys.add(itemKey) && seen.add(itemKey)
         }
     }
 

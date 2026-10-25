@@ -13,9 +13,10 @@ data class UiPaginationState<T>(
     val exception: RequestException? = null,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
-    val endReached: Boolean = false
+    val endReached: Boolean = false,
 ) {
     val isLoadingOrRefreshing get() = isLoading || isRefreshing
+    val isInitialLoading get() = (isLoading || isRefreshing) && items.isEmpty()
 
     fun itemsSnapshot(n: Int): ImmutableList<T> =
         items.take(n).toPersistentList()

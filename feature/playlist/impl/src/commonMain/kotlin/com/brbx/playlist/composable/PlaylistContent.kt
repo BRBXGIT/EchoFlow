@@ -73,6 +73,7 @@ internal fun PlaylistContent(
     isLoading: Boolean,
     tracks: ImmutableList<TrackItem>,
     modifier: Modifier = Modifier,
+    canLoadNext: Boolean = true,
     dispatchIntent: (PlaylistIntent) -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -81,8 +82,9 @@ internal fun PlaylistContent(
         state = listState,
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
-        onLoadNext = { dispatchIntent(PlaylistIntent.LoadNext) },
+        onLoadNext = { dispatchIntent(PlaylistIntent.Load.LoadNext) },
         isLoading = isLoading,
+        canLoadNext = canLoadNext,
         contentPadding = PaddingValues(
             top = mDimens.micro8 + scaffoldPadding.calculateTopPadding(),
             bottom = mDimens.micro8 + scaffoldPadding.calculateBottomPadding(),
@@ -95,8 +97,10 @@ internal fun PlaylistContent(
             onTrackClick = { trackIndex -> dispatchIntent(PlaylistIntent.PlayPlaylist(trackIndex)) },
             onPlayClick = { dispatchIntent(PlaylistIntent.PlayPlaylist(trackIndex = 0)) },
             onMixClick = {
-                val randomIndex = (0..tracks.size).random()
-                dispatchIntent(PlaylistIntent.PlayPlaylist(trackIndex = randomIndex))
+                if (tracks.isNotEmpty()) {
+                    val randomIndex = tracks.indices.random()
+                    dispatchIntent(PlaylistIntent.PlayPlaylist(trackIndex = randomIndex))
+                }
             },
         )
     }
@@ -128,7 +132,7 @@ private fun LazyListScope.playlistContent(
                 .animateItem()
                 .fillMaxWidth()
                 .headerParallaxScroll(listState)
-                .padding(bottom = mDimens.macro3)
+                .padding(bottom = mDimens.macro3),
         )
     }
 
@@ -142,14 +146,14 @@ private fun LazyListScope.playlistContent(
                 .padding(
                     bottom = mDimens.micro4,
                     start = mDimens.micro8,
-                    end = mDimens.micro8
+                    end = mDimens.micro8,
                 ),
         )
     }
 
     itemsIndexed(
         items = tracks,
-        key = { _, item -> item.id },
+        key = { index, item -> "${item.id}_$index" },
     ) { index, track ->
         val currentPlayingId = currentPlayingTrackId
         TrackItem(
@@ -182,20 +186,20 @@ private fun Header(
             thirdPoster = thirdPoster,
             modifier = Modifier
                 .align(Alignment.End)
-                .padding(bottom = mDimens.micro8)
+                .padding(bottom = mDimens.micro8),
         )
 
         HeaderTitle(
             modifier = Modifier.padding(horizontal = mDimens.micro8),
             title = playlistName,
-            tracksCount = tracksCount
+            tracksCount = tracksCount,
         )
     }
 
 @Composable
 private fun HeaderCollage(
     firstPoster: String?,
-    secondPoster: String ?,
+    secondPoster: String?,
     thirdPoster: String?,
     modifier: Modifier = Modifier,
 ) =
@@ -227,9 +231,9 @@ private fun HeaderCollageContainer(
                         colors = listOf(
                             scaffoldContainerColor.copy(alpha = 0f),
                             scaffoldContainerColor,
-                        )
-                    )
-                )
+                        ),
+                    ),
+                ),
         )
     }
 
@@ -247,7 +251,7 @@ private fun HeaderCollageContent(
             .rotate(degrees = -7f)
             .clip(shape = mShapes.extraLarge)
             .background(color = mColors.primary)
-            .zIndex(1f)
+            .zIndex(1f),
     )
 
     EchoFlowRemoteImage(
@@ -258,7 +262,7 @@ private fun HeaderCollageContent(
             .rotate(degrees = 15f)
             .clip(shape = CircleShape)
             .background(color = mColors.tertiaryContainer)
-            .zIndex(0f)
+            .zIndex(0f),
     )
 
     EchoFlowRemoteImage(
@@ -274,7 +278,7 @@ private fun HeaderCollageContent(
             .padding(all = 4.dp)
             .clip(shape = RoundedCornerShape(mShapes.extraLargeRadius - 4.dp))
             .background(color = mColors.secondary)
-            .zIndex(2f)
+            .zIndex(2f),
     )
 }
 
@@ -290,7 +294,7 @@ private fun HeaderTitle(
             style = mTypography.displaySmall.copy(
                 fontWeight = FontWeight.Bold,
                 fontFamily = gFlexFontFamily(),
-                color = mColors.onSurface
+                color = mColors.onSurface,
             ),
         )
 
@@ -301,7 +305,7 @@ private fun HeaderTitle(
                 tracksCount,
             ),
             style = mTypography.bodyMedium.copy(
-                color = mColors.onSurfaceVariant
+                color = mColors.onSurfaceVariant,
             ),
         )
     }
@@ -325,14 +329,14 @@ private fun HeaderButtons(
             icon = BoldSolar.VideoAudioSound.Shuffle,
             colors = ButtonDefaults.buttonColors(
                 contentColor = mColors.onSecondary,
-                containerColor = mColors.secondary
+                containerColor = mColors.secondary,
             ),
             shape = RoundedCornerShape(
                 topEnd = PillCornerSize,
                 bottomEnd = PillCornerSize,
                 topStart = mShapes.smallRadius,
                 bottomStart = mShapes.smallRadius,
-            )
+            ),
         )
     }
 
@@ -351,7 +355,7 @@ private fun RowScope.PlaylistButton(
         bottomStart = PillCornerSize,
         topEnd = mShapes.smallRadius,
         bottomEnd = mShapes.smallRadius,
-    )
+    ),
 ) =
     ButtonWithIcon(
         onClick = onClick,
@@ -420,7 +424,8 @@ private fun PlaylistPlaylistContentPreview() {
         tracks = PreviewTracks,
         dispatchIntent = {},
         isLoading = false,
-        scaffoldPadding = PaddingValues()
+        canLoadNext = true,
+        scaffoldPadding = PaddingValues(),
     )
 }
 
@@ -432,6 +437,7 @@ private fun PlaylistPlaylistContentEmptyPreview() {
         tracks = persistentListOf(),
         dispatchIntent = {},
         isLoading = false,
-        scaffoldPadding = PaddingValues()
+        canLoadNext = false,
+        scaffoldPadding = PaddingValues(),
     )
 }

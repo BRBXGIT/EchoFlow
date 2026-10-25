@@ -20,7 +20,7 @@ internal fun TracksCrossfade(
     listContent: @Composable (ImmutableList<TrackItem>) -> Unit,
 ) {
     val mode = when {
-        loading -> ContentMode.Loading
+        loading && tracks.isEmpty() -> ContentMode.Loading
         tracks.isEmpty() -> ContentMode.Empty
         else -> ContentMode.List
     }

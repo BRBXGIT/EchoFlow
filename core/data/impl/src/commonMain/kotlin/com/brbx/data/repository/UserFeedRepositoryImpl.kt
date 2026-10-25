@@ -25,5 +25,6 @@ internal class UserFeedRepositoryImpl(
                     }
             },
             mapper = { it.toDomain() },
+            keySelector = { it.id },
         )
 }

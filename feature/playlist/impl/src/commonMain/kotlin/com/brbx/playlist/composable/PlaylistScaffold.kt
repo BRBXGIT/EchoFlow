@@ -37,7 +37,7 @@ internal fun PlaylistScaffold(playlist: Playlist) {
             postEffect = viewModel::postEffect,
             modifier = Modifier
                 .padding(paddingValues = innerPadding)
-                .zIndex(4f)
+                .zIndex(4f),
         )
 
         PlaylistContent(
@@ -45,8 +45,9 @@ internal fun PlaylistScaffold(playlist: Playlist) {
             playlistName = state.title.asString(),
             tracks = state.tracks.items,
             isLoading = state.tracks.isLoading,
+            canLoadNext = !state.tracks.endReached,
             dispatchIntent = dispatchIntent,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

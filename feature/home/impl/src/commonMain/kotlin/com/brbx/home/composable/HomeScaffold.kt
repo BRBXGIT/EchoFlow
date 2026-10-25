@@ -40,8 +40,8 @@ internal fun HomeScaffold() {
             .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { innerPadding ->
         HomeContent(
-            recentLoading = state.recentlyListened.isLoading,
-            dailyMixLoading = state.dailyMix.isLoadingOrRefreshing,
+            recentLoading = state.recentlyListened.isLoading && state.recentlyListened.collection.isEmpty(),
+            dailyMixLoading = state.dailyMix.isInitialLoading,
             recentTracks = state.recentlyListened.collectionSnapshot(n = RecentSnapshotCount),
             dailyMixTracks = state.dailyMix.itemsSnapshot(n = DailyMixSnapshotCount),
             recentlyPosters = state.recentlyPosters,

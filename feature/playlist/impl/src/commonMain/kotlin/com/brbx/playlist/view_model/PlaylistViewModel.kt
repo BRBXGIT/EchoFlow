@@ -15,7 +15,7 @@ internal class PlaylistViewModel :
     override fun dispatchIntent(intent: PlaylistIntent) =
         when (intent) {
             is PlaylistIntent.BindPlaylist -> playlistBinder(intent)
-            is PlaylistIntent.LoadNext -> playlistLoader(intent)
             is PlaylistIntent.PlayPlaylist -> playlistDj(intent)
+            is PlaylistIntent.Load -> playlistLoader(intent)
         }
 }
