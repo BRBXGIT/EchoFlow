@@ -1,15 +1,14 @@
 package com.brbx.design_system.components.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,7 +30,7 @@ fun ButtonWithIcon(
     iconSize: Dp = 24.dp,
     shape: Shape = CircleShape,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
-    arrangement: Arrangement.Horizontal = Arrangement.spacedBy(mDimens.micro4),
+    spacing: Dp = mDimens.micro4,
 ) =
     Button(
         onClick = onClick,
@@ -39,17 +38,14 @@ fun ButtonWithIcon(
         colors = colors,
         shape = shape,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = arrangement
-        ) {
-            EchoFlowIcon(imageVector = icon, modifier = Modifier.size(iconSize))
+        EchoFlowIcon(imageVector = icon, modifier = Modifier.size(iconSize))
 
-            Text(
-                text = text,
-                style = mTypography.bodyMedium,
-            )
-        }
+        Spacer(modifier = Modifier.width(spacing))
+
+        Text(
+            text = text,
+            style = mTypography.bodyMedium,
+        )
     }
 
 @Composable
