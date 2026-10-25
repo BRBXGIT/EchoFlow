@@ -27,7 +27,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +36,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -85,18 +85,14 @@ fun TrackItem(
     trackItem: TrackItem,
     onClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    playingTrackId: Long? = currentPlayingTrackId,
-    playingTrackPaused: Boolean? = currentPlayingTrackPaused,
+    isPlaying: Boolean = trackItem.id == currentPlayingTrackId,
+    isPaused: Boolean? = if (isPlaying) currentPlayingTrackPaused else null,
     isFirst: Boolean = false,
     isLast: Boolean = false,
     outerCorner: Dp = mShapes.extraLargeRadius,
     innerCorner: Dp = mShapes.smallRadius,
     playingCorner: Dp = PlayingCorner,
-) {
-    val isPlaying = remember(key1 = playingTrackId, key2 = trackItem.id) {
-        playingTrackId == trackItem.id
-    }
-
+) =
     TrackItemContainer(
         onClick = { onClick(trackItem.id) },
         isPlaying = isPlaying,
@@ -108,14 +104,13 @@ fun TrackItem(
         modifier = modifier,
     ) {
         TrackItemContent(
-            isPaused = playingTrackPaused,
+            isPaused = isPaused,
             poster = trackItem.poster,
             title = trackItem.title,
             artist = trackItem.artist ?: stringResource(resource = DesignComponentsRes.string.unknown_artist_label),
             isPlaying = isPlaying,
         )
     }
-}
 
 @Composable
 fun TrackItemShimmer(
@@ -207,7 +202,12 @@ private fun TrackItemContent(
     artist: String,
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
-) =
+) {
+    val targetContentColor = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface
+    val contentColorState = colorState(targetContentColor)
+    val colorProvider = remember(contentColorState) { ColorProducer { contentColorState.value } }
+    val isActivelyPlaying = isPlaying && isPaused == false
+
     Row(
         modifier = modifier.padding(
             horizontal = ItemHorizontalPadding,
@@ -223,34 +223,39 @@ private fun TrackItemContent(
                 .clip(shape = ItemPosterShape),
         )
 
-        val targetContentColor = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface
-        val contentColorState = colorState(targetContentColor)
-
         TrackItemLabels(
             title = title,
             artist = artist,
-            colorProvider = { contentColorState.value },
-            isMarqueeEnabled = isPlaying && isPaused == false,
+            colorProducer = colorProvider,
+            isMarqueeEnabled = isActivelyPlaying,
             modifier = Modifier.weight(weight = 1f),
         )
 
         if (isPlaying) {
             PlayingEqIcon(
                 modifier = Modifier.size(mDimens.micro8),
-                colorProvider = { contentColorState.value },
-                isPlaying = isPaused?.not() ?: false,
+                colorProducer = colorProvider,
+                isPlaying = isActivelyPlaying,
             )
         }
     }
+}
 
 @Composable
 private fun TrackItemLabels(
     title: String,
     artist: String,
-    colorProvider: () -> Color,
+    colorProducer: ColorProducer,
     isMarqueeEnabled: Boolean,
     modifier: Modifier = Modifier,
-) =
+) {
+    val artistColorProducer = remember(colorProducer) {
+        ColorProducer { colorProducer().copy(alpha = 0.7f) }
+    }
+
+    val titleStyle = mTypography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+    val artistStyle = mTypography.labelMedium.copy(fontWeight = FontWeight.Normal)
+
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.Center,
@@ -258,24 +263,21 @@ private fun TrackItemLabels(
         MarqueeText(
             enabled = isMarqueeEnabled,
             text = title,
-            style = mTypography.bodyLarge.copy(
-                fontWeight = FontWeight.SemiBold,
-                color = colorProvider()
-            ),
+            color = colorProducer,
+            style = titleStyle,
         )
         EllipsedText(
             text = artist,
-            style = mTypography.labelMedium.copy(
-                fontWeight = FontWeight.Normal,
-                color = colorProvider().copy(alpha = 0.7f)
-            ),
+            style = artistStyle,
+            color = artistColorProducer,
         )
     }
+}
 
 @Composable
 private fun PlayingEqIcon(
     modifier: Modifier = Modifier,
-    colorProvider: () -> Color,
+    colorProducer: ColorProducer,
     isPlaying: Boolean = true,
     bars: Int = 3,
     minHeightFraction: Float = 0.28f,
@@ -285,36 +287,27 @@ private fun PlayingEqIcon(
     gapFraction: Float = 0.30f,
 ) {
     val fullRotation = (2f * PI).toFloat()
-
     val infiniteTransition = rememberInfiniteTransition(label = "eq_infinite_transition")
 
-    val phaseAnimState = if (isPlaying) {
-        infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = fullRotation,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = phaseDurationMillis, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "eq_phase",
-        )
-    } else {
-        remember { mutableFloatStateOf(0f) }
-    }
+    val phaseAnimState = infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = fullRotation,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = phaseDurationMillis, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "eq_phase",
+    )
 
-    val wanderAnimState = if (isPlaying) {
-        infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = fullRotation,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = wanderDurationMillis, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "eq_wander",
-        )
-    } else {
-        remember { mutableFloatStateOf(0f) }
-    }
+    val wanderAnimState = infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = fullRotation,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = wanderDurationMillis, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "eq_wander",
+    )
 
     val activityState = animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0f,
@@ -322,15 +315,14 @@ private fun PlayingEqIcon(
         label = "eq_activity",
     )
 
-    val speeds = remember(key1 = bars) { List(size = bars) { (it + 1).toFloat() } }
-    val shifts = remember(key1 = bars) { List(size = bars) { i -> i * 0.9f } }
-
     androidx.compose.foundation.layout.Spacer(
         modifier = modifier.drawBehind {
-            val phase = phaseAnimState.value
-            val wander = wanderAnimState.value
             val activity = activityState.value
-            val currentColor = colorProvider()
+            // Пока полоски затухают (activity > 0), берем живую фазу без рывка в 0f;
+            // когда полностью свернулись в точки (activity == 0f) — не читаем infiniteTransition
+            val phase = if (activity > 0f) phaseAnimState.value else 0f
+            val wander = if (activity > 0f) wanderAnimState.value else 0f
+            val currentColor = colorProducer()
 
             val w = size.width
             val h = size.height
@@ -340,15 +332,16 @@ private fun PlayingEqIcon(
             val corner = CornerRadius(x = tentativeBarW / 2f, y = tentativeBarW / 2f)
 
             for (i in 0 until bars) {
+                val speed = (i + 1).toFloat()
+                val shift = i * 0.9f
                 val slowShift = 0.6f * sin(wander + i * 0.4f)
                 val slowAmp = 0.85f + 0.15f * sin(wander * 0.5f + 1.1f + i * 0.3f)
 
-                val v = (sin(phase * speeds[i] + shifts[i] + slowShift) * slowAmp + 1f) * 0.5f
+                val v = (sin(phase * speed + shift + slowShift) * slowAmp + 1f) * 0.5f
                 val eased = v * v * (3f - 2f * v)
 
                 val fracBars = minHeightFraction + (maxHeightFraction - minHeightFraction) * eased
                 val barH = h * fracBars
-
                 val blendedH = tentativeBarW + (barH - tentativeBarW) * activity
 
                 val top = (h - blendedH) / 2f
@@ -443,7 +436,7 @@ private fun TrackItemShimmerContent(
 private fun TrackItemPreview() =
     TrackItem(
         onClick = {},
-        playingTrackId = 1L,
+        isPlaying = true,
         trackItem = TrackItem(
             id = 1L,
             poster = null,

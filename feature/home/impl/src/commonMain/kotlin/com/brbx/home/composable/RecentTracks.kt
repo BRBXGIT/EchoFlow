@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -91,7 +92,7 @@ internal fun LazyListScope.recentTracks(
             dispatchIntent = dispatchIntent,
             modifier = Modifier
                 .animateItem()
-                .padding(horizontal = mDimens.micro8)
+                .padding(horizontal = mDimens.micro8),
         )
     }
 
@@ -179,31 +180,31 @@ private fun RecentTracksGrid(
     rowCount: Int,
     onTrackClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val contentModifier = remember { Modifier.fillMaxWidth() }
+) =
     TracksCrossfade(
         modifier = modifier,
         loading = recentLoading,
         tracks = tracks,
         emptyContent = { Empty() },
-        listContent = { tracks ->
+        listContent = { currentTracks ->
             RecentTracksContainer(
-                modifier = contentModifier,
-                rowCount = rowCount
+                modifier = Modifier.fillMaxWidth(),
+                rowCount = rowCount,
             ) {
-                tracks(tracks, onTrackClick)
+                tracks(currentTracks, onTrackClick)
             }
         },
         loadingContent = {
             val shimmerInstance = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
             RecentTracksContainer(
                 withScroll = false,
-                modifier = contentModifier.shimmer(customShimmer = shimmerInstance),
-                rowCount = rowCount
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shimmer(customShimmer = shimmerInstance),
+                rowCount = rowCount,
             ) { loading() }
         },
     )
-}
 
 @Composable
 private fun Empty() =
@@ -225,24 +226,25 @@ private fun LazyStaggeredGridScope.tracks(tracks: ImmutableList<TrackItem>, onTr
         items = tracks,
         key = { _, track -> track.id },
     ) { index, track ->
+        val currentPlayingId = currentPlayingTrackId
+        val itemWidth = remember(track.id) { calculateTrackContentWidth(key = track.id) }
         RecentTrackItem(
-            isPlaying = track.id == currentPlayingTrackId,
-            title = track.title,
-            poster = track.poster,
-            artist = track.artist,
+            track = track,
+            isPlaying = track.id == currentPlayingId,
             onClick = { onTrackClick(index) },
             modifier = Modifier
                 .animateItem()
-                .width(calculateTrackContentWidth(key = index)),
+                .width(itemWidth),
         )
     }
 
 private fun LazyStaggeredGridScope.loading() =
     items(count = 10, key = { it }) { index ->
+        val itemWidth = remember(index) { calculateTrackContentWidth(key = index) }
         RecentTrackItemShimmer(
             modifier = Modifier
                 .animateItem()
-                .width(calculateTrackContentWidth(key = index))
+                .width(itemWidth),
         )
     }
 
@@ -281,12 +283,10 @@ private fun calculateTrackContentWidth(key: Any): Dp {
 
 @Composable
 private fun RecentTrackItem(
-    title: String,
-    poster: String?,
-    artist: String?,
+    track: TrackItem,
+    isPlaying: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isPlaying: Boolean,
 ) =
     RecentTrackItemContainer(
         isPlaying = isPlaying,
@@ -295,9 +295,9 @@ private fun RecentTrackItem(
     ) {
         RecentTrackItemContent(
             isPlaying = isPlaying,
-            poster = poster,
-            title = title,
-            artist = artist ?: stringResource(resource = DesignComponentsRes.string.unknown_artist_label),
+            poster = track.poster,
+            title = track.title,
+            artist = track.artist ?: stringResource(resource = DesignComponentsRes.string.unknown_artist_label),
         )
     }
 
@@ -322,7 +322,7 @@ private fun RecentTrackItemContainer(
     val shapeCornerState = animateDpAsState(
         targetValue = if (!isPlaying) ItemShapeCornerSize else 100.dp,
         animationSpec = mMotion.softEffectSpec(),
-        label = "RecentTrackContainerCorner"
+        label = "RecentTrackContainerCorner",
     )
 
     Box(
@@ -336,7 +336,7 @@ private fun RecentTrackItemContainer(
             .drawBehind {
                 drawRect(color = backgroundColorState.value)
             }
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
     )
 }
 
@@ -355,6 +355,7 @@ private fun RecentTrackItemContent(
     val contentColorState = colorState(
         targetValue = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface,
     )
+    val colorProducer = remember(contentColorState) { ColorProducer { contentColorState.value } }
 
     Row(
         modifier = modifier.padding(all = ItemPadding),
@@ -368,24 +369,42 @@ private fun RecentTrackItemContent(
                 .clip(shape = ItemPosterShape),
         )
 
-        Column(
-            verticalArrangement = Arrangement.Center,
-        ) {
-            EllipsedText(
-                text = title,
-                style = mTypography.bodyMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    color = contentColorState.value
-                ),
-            )
-            EllipsedText(
-                text = artist,
-                style = mTypography.labelMedium.copy(
-                    fontWeight = FontWeight.Normal,
-                    color = contentColorState.value.copy(alpha = 0.7f),
-                ),
-            )
+        RecentTrackLabels(
+            title = title,
+            artist = artist,
+            colorProducer = colorProducer,
+        )
+    }
+}
+
+@Composable
+private fun RecentTrackLabels(
+    title: String,
+    artist: String,
+    colorProducer: ColorProducer,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        EllipsedText(
+            text = title,
+            style = mTypography.bodyMedium.copy(
+                fontWeight = FontWeight.SemiBold,
+            ),
+            color = colorProducer,
+        )
+        val descriptionColor = remember(colorProducer) {
+            ColorProducer { colorProducer().copy(alpha = 0.7f) }
         }
+        EllipsedText(
+            text = artist,
+            style = mTypography.labelMedium.copy(
+                fontWeight = FontWeight.Normal,
+            ),
+            color = descriptionColor,
+        )
     }
 }
 
@@ -450,17 +469,13 @@ private fun RecentTrackItemPreview() =
     Row(horizontalArrangement = Arrangement.spacedBy(mDimens.micro4)) {
         RecentTrackItem(
             isPlaying = false,
-            poster = null,
-            title = "143 ways to lose yourself",
-            artist = null,
-            onClick = {}
+            track = TrackItem(id = 1L, poster = null, title = "143 ways to lose yourself", artist = null),
+            onClick = {},
         )
         RecentTrackItem(
             isPlaying = true,
-            poster = null,
-            title = "Over the Horizon",
-            artist = "Samsung",
-            onClick = {}
+            track = TrackItem(id = 2L, poster = null, title = "Over the Horizon", artist = "Samsung"),
+            onClick = {},
         )
     }
 
@@ -473,6 +488,5 @@ private fun RecentTracksPreview() =
             TrackItem(id = 1L, title = "Song 1", poster = null, artist = "Artist 1"),
             TrackItem(id = 2L, title = "Song 2", poster = null, artist = "Artist 2"),
         ),
-        dispatchIntent = {}
+        dispatchIntent = {},
     )
-
