@@ -209,7 +209,10 @@ private fun TrackItemContent(
     modifier: Modifier = Modifier,
 ) =
     Row(
-        modifier = modifier.padding(horizontal = ItemHorizontalPadding, vertical = ItemVerticalPadding),
+        modifier = modifier.padding(
+            horizontal = ItemHorizontalPadding,
+            vertical = ItemVerticalPadding,
+        ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(space = ItemSpacing),
     ) {
@@ -247,8 +250,7 @@ private fun TrackItemLabels(
     colorProvider: () -> Color,
     isMarqueeEnabled: Boolean,
     modifier: Modifier = Modifier,
-) {
-    val contentColor = colorProvider()
+) =
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.Center,
@@ -258,18 +260,17 @@ private fun TrackItemLabels(
             text = title,
             style = mTypography.bodyLarge.copy(
                 fontWeight = FontWeight.SemiBold,
-                color = contentColor,
+                color = colorProvider()
             ),
         )
         EllipsedText(
             text = artist,
             style = mTypography.labelMedium.copy(
-                color = contentColor.copy(alpha = 0.7f),
                 fontWeight = FontWeight.Normal,
+                color = colorProvider().copy(alpha = 0.7f)
             ),
         )
     }
-}
 
 @Composable
 private fun PlayingEqIcon(

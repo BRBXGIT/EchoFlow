@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,18 +23,17 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -294,6 +294,7 @@ private fun RecentTrackItem(
         modifier = modifier,
     ) {
         RecentTrackItemContent(
+            isPlaying = isPlaying,
             poster = poster,
             title = title,
             artist = artist ?: stringResource(resource = DesignComponentsRes.string.unknown_artist_label),
@@ -313,31 +314,30 @@ private fun RecentTrackItemContainer(
     isPlaying: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+    content: @Composable BoxScope.() -> Unit,
 ) {
-    val backgroundColorState by colorState(
+    val backgroundColorState = colorState(
         targetValue = if (isPlaying) mColors.primaryContainer else mColors.surfaceContainerHigh,
     )
-    val contentColorState by colorState(
-        targetValue = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface,
-    )
-    val shape by animateDpAsState(
+    val shapeCornerState = animateDpAsState(
         targetValue = if (!isPlaying) ItemShapeCornerSize else 100.dp,
-        animationSpec = mMotion.softEffectSpec()
+        animationSpec = mMotion.softEffectSpec(),
+        label = "RecentTrackContainerCorner"
     )
 
     Box(
+        content = content,
         modifier = modifier
-            .clip(shape = RoundedCornerShape(size = shape))
-            .background(color = backgroundColorState)
+            .graphicsLayer {
+                val radiusPx = shapeCornerState.value.toPx()
+                shape = RoundedCornerShape(radiusPx)
+                clip = true
+            }
+            .drawBehind {
+                drawRect(color = backgroundColorState.value)
+            }
             .clickable(onClick = onClick)
-    ) {
-        CompositionLocalProvider(
-            LocalContentColor provides contentColorState
-        ) {
-            content()
-        }
-    }
+    )
 }
 
 @Composable
@@ -346,11 +346,16 @@ private fun colorState(targetValue: Color): State<Color> =
 
 @Composable
 private fun RecentTrackItemContent(
+    isPlaying: Boolean,
     poster: String?,
     title: String,
     artist: String,
     modifier: Modifier = Modifier,
-) =
+) {
+    val contentColorState = colorState(
+        targetValue = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface,
+    )
+
     Row(
         modifier = modifier.padding(all = ItemPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -370,18 +375,19 @@ private fun RecentTrackItemContent(
                 text = title,
                 style = mTypography.bodyMedium.copy(
                     fontWeight = FontWeight.SemiBold,
-                    color = LocalContentColor.current,
+                    color = contentColorState.value
                 ),
             )
             EllipsedText(
                 text = artist,
                 style = mTypography.labelMedium.copy(
-                    color = LocalContentColor.current.copy(alpha = 0.7f),
-                    fontWeight = FontWeight.Normal
+                    fontWeight = FontWeight.Normal,
+                    color = contentColorState.value.copy(alpha = 0.7f),
                 ),
             )
         }
     }
+}
 
 @Composable
 private fun RecentTrackItemShimmerContainer(
