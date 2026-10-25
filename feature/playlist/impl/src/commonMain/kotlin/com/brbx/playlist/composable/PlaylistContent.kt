@@ -87,7 +87,7 @@ internal fun PlaylistContent(
             bottom = mDimens.micro8 + scaffoldPadding.calculateBottomPadding(),
         ),
     ) {
-        playlistSheetContent(
+        playlistContent(
             listState = listState,
             playlistName = playlistName,
             tracks = tracks,
@@ -101,7 +101,7 @@ internal fun PlaylistContent(
     }
 }
 
-private fun LazyListScope.playlistSheetContent(
+private fun LazyListScope.playlistContent(
     playlistName: String,
     tracks: ImmutableList<TrackItem>,
     listState: LazyListState,
