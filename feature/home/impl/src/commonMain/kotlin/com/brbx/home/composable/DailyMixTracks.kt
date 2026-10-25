@@ -44,6 +44,7 @@ import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.components.TrackItemShimmer
+import com.brbx.design_system.components.components.currentPlayingTrackId
 import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -404,7 +405,8 @@ private fun MixTracksList(
     tracks: ImmutableList<TrackItem>,
     onTrackClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-) =
+) {
+    val currentPlayingId = currentPlayingTrackId
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(space = mDimens.micro2),
@@ -413,12 +415,14 @@ private fun MixTracksList(
             TrackItem(
                 onClick = { onTrackClick(index) },
                 trackItem = track,
+                isPlaying = track.id == currentPlayingId,
                 isFirst = index == 0,
                 isLast = (index == tracks.lastIndex),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
     }
+}
 
 @Composable
 private fun ShowFullPlaylistButton(
