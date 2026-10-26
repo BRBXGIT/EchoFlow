@@ -45,6 +45,7 @@ import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.components.currentPlayingTrackId
+import com.brbx.design_system.components.containers.ScrollableLazyHorizontalStaggeredGrid
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -258,7 +259,7 @@ private fun RecentTracksContainer(
     val recentTrackItemHeight = ItemPosterSize + (ItemPadding * 2)
     val verticalSpacing = mDimens.micro6
     val recentTracksGridHeight = (recentTrackItemHeight * rowCount) + (verticalSpacing * (rowCount - 1))
-    LazyHorizontalStaggeredGrid(
+    ScrollableLazyHorizontalStaggeredGrid(
         userScrollEnabled = withScroll,
         rows = StaggeredGridCells.Fixed(count = rowCount),
         modifier = modifier.height(recentTracksGridHeight),
