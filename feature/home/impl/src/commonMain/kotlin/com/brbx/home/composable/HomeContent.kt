@@ -21,7 +21,7 @@ internal fun HomeContent(
     recentlyPosters: ImmutableList<String?>,
     dispatchIntent: (HomeIntent) -> Unit,
     modifier: Modifier = Modifier,
-) {
+) =
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(mDimens.micro8),
         contentPadding = PaddingValues(vertical = mDimens.micro8),
@@ -31,7 +31,6 @@ internal fun HomeContent(
 
         recentTracks(recentLoading, recentTracks, dispatchIntent)
     }
-}
 
 private val PreviewTracks = persistentListOf(
     TrackItem(

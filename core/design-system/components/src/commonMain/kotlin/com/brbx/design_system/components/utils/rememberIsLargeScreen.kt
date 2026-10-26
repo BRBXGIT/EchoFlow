@@ -7,7 +7,7 @@ import androidx.window.core.layout.WindowSizeClass
 
 // Maybe will be rewritten from Boolean to WindowSizeClass
 @Composable
-fun rememberIsLargeScreen() =
+fun rememberIsLargeScreen(): Boolean =
     currentWindowAdaptiveInfoV2().let { adaptiveInfo ->
         remember(key1 = adaptiveInfo) {
             adaptiveInfo

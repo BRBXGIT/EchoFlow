@@ -1,8 +1,10 @@
 package com.brbx.common_app.composable
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
@@ -17,8 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.theme.mColors
+import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mTypography
 import com.brbx.home.HomeRoute
 import com.brbx.navigation.TopLevelNavKey
@@ -26,35 +31,44 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 
-private val NavigationItems = persistentListOf(HomeRoute)
+internal val NavigationItems = persistentListOf(HomeRoute)
 
 @Composable
-fun NavSuite(
+internal fun NavSuite(
     selectedItem: TopLevelNavKey?,
     onItemClick: (TopLevelNavKey) -> Unit,
+    isSuiteVisible: Boolean,
     content: @Composable () -> Unit = {},
 ) {
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
-    val layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
     val railContainerColor = mColors.surfaceContainer
 
+    val layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
     NavigationSuiteScaffoldLayout(
         navigationSuite = {
-            if (layoutType == NavigationSuiteType.NavigationRail) {
-                CenteredNavigationRail(
-                    items = NavigationItems,
-                    selectedItem = selectedItem,
-                    onItemClick = onItemClick,
-                    containerColor = railContainerColor
-                )
-            } else {
-                DefaultNavigationSuite(
-                    items = NavigationItems,
-                    selectedItem = selectedItem,
-                    onItemClick = onItemClick,
-                    layoutType = layoutType,
-                    colors = NavigationSuiteDefaults.colors(navigationRailContainerColor = railContainerColor)
-                )
+            when (layoutType) {
+                NavigationSuiteType.NavigationRail -> {
+                    CenteredNavigationRail(
+                        items = NavigationItems,
+                        selectedItem = selectedItem,
+                        onItemClick = onItemClick,
+                        containerColor = railContainerColor
+                    )
+                }
+                else -> {
+                    val bottomBarOffsetY = animateDpAsState(
+                        targetValue = if (isSuiteVisible) 0.dp else 80.dp,
+                        animationSpec = mMotion.fastSpatialSpec(),
+                    )
+                    DefaultNavigationSuite(
+                        modifier = Modifier.offset { IntOffset(x = 0, y = bottomBarOffsetY.value.roundToPx()) },
+                        items = NavigationItems,
+                        selectedItem = selectedItem,
+                        onItemClick = onItemClick,
+                        layoutType = layoutType,
+                        colors = NavigationSuiteDefaults.colors(navigationRailContainerColor = railContainerColor)
+                    )
+                }
             }
         },
         content = content
