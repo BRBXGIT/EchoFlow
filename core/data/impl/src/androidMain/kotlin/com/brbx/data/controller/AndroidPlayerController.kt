@@ -31,6 +31,7 @@ import org.koin.core.component.inject
 internal const val echoFlowTrackScheme = "echoflow-track"
 
 internal class AndroidPlayerController(
+    private val context: Context,
     private val player: ExoPlayer,
     private val playerProvider: PlayerProvider,
     private val authRepository: AuthRepository,
@@ -60,13 +61,17 @@ internal class AndroidPlayerController(
             handlePlayerExceptions(exception = error)
     }
 
-    init { initializePlayer() }
+    init {
+        initializePlayer()
+        startPlaybackService()
+    }
 
     // --- Playback Commands ---
 
     override fun pause() = player.pause()
 
     override fun resume() {
+        startPlaybackService()
         if (player.playbackState == Player.STATE_ENDED) {
             player.seekTo(0, 0L)
         } else if (player.playbackState == Player.STATE_IDLE) {
@@ -108,6 +113,7 @@ internal class AndroidPlayerController(
     }
 
     override fun initializeQueue(tracks: List<Track>, startIndex: Int) {
+        startPlaybackService()
         currentQueue = tracks
         currentTrackIndex = startIndex.coerceIn(0, tracks.lastIndex)
 
@@ -182,6 +188,9 @@ internal class AndroidPlayerController(
         }
     }
 
+    private fun startPlaybackService() =
+        context.startService(Intent(context, PlaybackService::class.java))
+
     // --- Mappers ---
 
     private fun Track.mapToMediaItem(): MediaItem {
@@ -215,15 +224,26 @@ class PlaybackService : MediaSessionService(), KoinComponent {
 
     override fun onCreate() {
         super.onCreate()
-        mediaSession = MediaSession.Builder(this, player)
+        val session = MediaSession.Builder(this, player)
             .setSessionActivity(intentProvider.provideSessionActivityIntent())
             .build()
+        mediaSession = session
+        addSession(session)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val sessionPlayer = mediaSession?.player
+        if (sessionPlayer == null || !sessionPlayer.playWhenReady || sessionPlayer.playbackState == Player.STATE_IDLE || sessionPlayer.playbackState == Player.STATE_ENDED) {
+            stopSelf()
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         mediaSession?.run {
+            removeSession(this)
             release()
             mediaSession = null
         }

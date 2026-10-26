@@ -27,6 +27,7 @@ internal val androidControllerModule = module {
     }
     single<PlayerController> {
         AndroidPlayerController(
+            context = androidContext(),
             player = get(),
             playerProvider = get(),
             authRepository = get(),
