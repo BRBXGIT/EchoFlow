@@ -21,10 +21,14 @@ internal fun HomeContent(
     recentlyPosters: ImmutableList<String?>,
     dispatchIntent: (HomeIntent) -> Unit,
     modifier: Modifier = Modifier,
+    scaffoldPadding: PaddingValues,
 ) =
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(mDimens.micro8),
-        contentPadding = PaddingValues(vertical = mDimens.micro8),
+        contentPadding = PaddingValues(
+            top = mDimens.micro8 + scaffoldPadding.calculateTopPadding(),
+            bottom = mDimens.micro8 + scaffoldPadding.calculateBottomPadding(),
+        ),
         modifier = modifier,
     ) {
         dailyMixTracks(dailyMixLoading, dailyMixTracks, recentlyPosters, dispatchIntent)
@@ -63,6 +67,7 @@ private val PreviewTracks = persistentListOf(
 @EchoFlowScreenPreview
 private fun HomeContentWithItemsPreview() =
     HomeContent(
+        scaffoldPadding = PaddingValues(),
         recentLoading = false,
         dailyMixLoading = false,
         dailyMixTracks = PreviewTracks,
@@ -75,6 +80,7 @@ private fun HomeContentWithItemsPreview() =
 @EchoFlowScreenPreview
 private fun HomeContentShimmerPreview() =
     HomeContent(
+        scaffoldPadding = PaddingValues(),
         recentLoading = true,
         dailyMixLoading = true,
         dailyMixTracks = persistentListOf(),
@@ -87,6 +93,7 @@ private fun HomeContentShimmerPreview() =
 @EchoFlowScreenPreview
 private fun HomeContentEmptyPreview() =
     HomeContent(
+        scaffoldPadding = PaddingValues(),
         recentLoading = false,
         dailyMixLoading = false,
         dailyMixTracks = persistentListOf(),

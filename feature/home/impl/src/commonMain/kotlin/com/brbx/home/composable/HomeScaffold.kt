@@ -1,7 +1,6 @@
 package com.brbx.home.composable
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.TopAppBarDefaults
@@ -40,15 +39,14 @@ internal fun HomeScaffold() {
             .nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { innerPadding ->
         HomeContent(
+            scaffoldPadding = innerPadding,
             recentLoading = state.recentlyListened.isLoading && state.recentlyListened.collection.isEmpty(),
             dailyMixLoading = state.dailyMix.isInitialLoading,
             recentTracks = state.recentlyListened.collectionSnapshot(n = RecentSnapshotCount),
             dailyMixTracks = state.dailyMix.itemsSnapshot(n = DailyMixSnapshotCount),
             recentlyPosters = state.recentlyPosters,
             dispatchIntent = dispatchIntent,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues = innerPadding),
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
