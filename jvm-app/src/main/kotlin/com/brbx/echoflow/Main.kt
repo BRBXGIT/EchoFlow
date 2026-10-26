@@ -69,7 +69,7 @@ private fun EchoFlowWindow(
     onCloseRequest: () -> Unit,
 ) {
     val windowState = rememberWindowState(
-        size = DpSize(width = 1024.dp, height = 800.dp),
+        size = DpSize(width = 1100.dp, height = 800.dp),
         position = WindowPosition(alignment = Alignment.Center)
     )
 

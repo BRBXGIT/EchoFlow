@@ -7,6 +7,7 @@ import androidx.compose.runtime.compositionLocalOf
 
 @Stable
 interface Navigator {
+    val currentTopLevelDestination: TopLevelNavKey?
     val currentDestination: EchoFlowNavKey
     val currentBackstack: List<EchoFlowNavKey>
 

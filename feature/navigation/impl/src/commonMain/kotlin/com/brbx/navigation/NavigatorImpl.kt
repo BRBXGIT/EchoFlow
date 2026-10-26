@@ -20,7 +20,9 @@ fun rememberNavigator(
         startKey,
     )
     return remember(key1 = backStack) {
-        NavigatorImpl(backStack)
+        NavigatorImpl(backStack).apply {
+            if (startKey is TopLevelNavKey) currentTopLevelDestination = startKey
+        }
     }
 }
 
@@ -28,6 +30,7 @@ internal class NavigatorImpl(
     private val backStack: NavBackStack<NavKey>,
 ) : Navigator {
 
+    override var currentTopLevelDestination: TopLevelNavKey? = null
     override val currentDestination: EchoFlowNavKey
         get() = requireNotNull(backStack.lastOrNull() as? EchoFlowNavKey)
 
@@ -36,6 +39,7 @@ internal class NavigatorImpl(
         get() = backStack as List<EchoFlowNavKey>
 
     override fun navigate(key: EchoFlowNavKey) {
+        if (key is TopLevelNavKey) currentTopLevelDestination = key
         backStack.add(key)
     }
 

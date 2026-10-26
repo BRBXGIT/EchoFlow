@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.core.domain.api)
             implementation(projects.core.common.api)
             implementation(projects.feature.navigation.api)
+            implementation(projects.feature.home.api)
             // Impl
             implementation(projects.core.common.impl)
             implementation(projects.core.data.impl)
@@ -37,6 +38,9 @@ kotlin {
 
             // Libs
             implementation(libs.koin.compose.viewmodel)
+            implementation(libs.kotlinx.collections.immutable)
+            implementation(libs.compose.material3.adaptive.navigation.suite)
+            implementation(libs.compose.resources)
         }
     }
 }
