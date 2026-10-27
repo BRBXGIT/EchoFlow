@@ -66,7 +66,7 @@ private fun HandleAppEffects(
 
 @Composable
 private fun rememberSerializers(): SerializersModule {
-    val serializers = getKoin().getAll<SerializersModule>()
+    val serializers = getKoin().getAll<SerializersModule>() // TODO Maybe move logic with TopLevelDestinations here
     return remember(key1 = serializers) {
         SerializersModule {
             serializers.forEach { include(module = it) }

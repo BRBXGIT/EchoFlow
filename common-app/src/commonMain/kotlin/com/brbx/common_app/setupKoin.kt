@@ -11,6 +11,7 @@ import com.brbx.onboarding.di.onboardingModule
 import com.brbx.player.di.playerModule
 import com.brbx.playlist.di.playlistModule
 import com.brbx.preferences.preferencesModule
+import com.brbx.search.di.searchModule
 import org.koin.core.KoinApplication
 import org.koin.core.context.startKoin
 
@@ -28,6 +29,7 @@ fun setupKoin(
             preferencesModule,
             onboardingModule,
             homeModule,
+            searchModule,
             playlistModule,
             playerModule,
             commonAppModule,

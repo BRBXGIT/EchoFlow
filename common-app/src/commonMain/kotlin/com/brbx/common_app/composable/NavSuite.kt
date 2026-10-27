@@ -26,11 +26,12 @@ import com.brbx.design_system.theme.mTypography
 import com.brbx.home.HomeRoute
 import com.brbx.navigation.Navigator
 import com.brbx.navigation.TopLevelNavKey
+import com.brbx.search.SearchRoute
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 
-private val NavigationItems = persistentListOf(HomeRoute)
+private val NavigationItems = persistentListOf(HomeRoute, SearchRoute)
 
 @Composable
 internal fun NavSuite(
