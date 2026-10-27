@@ -1,7 +1,10 @@
 package com.brbx.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -30,7 +33,8 @@ internal class NavigatorImpl(
     private val backStack: NavBackStack<NavKey>,
 ) : Navigator {
 
-    override var currentTopLevelDestination: TopLevelNavKey? = null
+    override var currentTopLevelDestination: TopLevelNavKey? by mutableStateOf(null)
+
     override val currentDestination: EchoFlowNavKey
         get() = requireNotNull(backStack.lastOrNull() as? EchoFlowNavKey)
 
@@ -44,16 +48,28 @@ internal class NavigatorImpl(
     }
 
     override fun navigateBack() {
-        if (backStack.size > 1) backStack.removeLastOrNull()
+        if (backStack.size > 1) {
+            backStack.removeLastOrNull()
+            updateCurrentTopLevelDestination()
+        }
     }
 
     override fun removePrevious() {
-        if (backStack.size > 1) backStack.removeAt(index = backStack.lastIndex - 1)
+        if (backStack.size > 1) {
+            backStack.removeAt(index = backStack.lastIndex - 1)
+            updateCurrentTopLevelDestination()
+        }
     }
 
     override fun removeAllExceptCurrent() {
         while (backStack.size > 1) {
             backStack.removeAt(index = 0)
         }
+        updateCurrentTopLevelDestination()
+    }
+
+    private fun updateCurrentTopLevelDestination() {
+        val topLevel = backStack.findLast { it is TopLevelNavKey } as? TopLevelNavKey
+        if (topLevel != null) currentTopLevelDestination = topLevel
     }
 }
