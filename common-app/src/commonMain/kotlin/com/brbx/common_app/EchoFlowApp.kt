@@ -7,12 +7,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.common_app.composable.NavSuite
-import com.brbx.common_app.composable.NavigationItems
 import com.brbx.common_app.model.AppEffect
 import com.brbx.common_app.view_model.AppViewModel
 import com.brbx.design_system.components.components.LocalCurrentPlayingTrackId
 import com.brbx.design_system.components.components.LocalCurrentPlayingTrackPaused
-import com.brbx.design_system.components.utils.rememberIsLargeScreen
 import com.brbx.feature_common.composable.HandleEchoFlowEffects
 import com.brbx.navigation.EchoFlowNavGraph
 import com.brbx.navigation.LocalNavigator
@@ -40,11 +38,7 @@ fun EchoFlowApp(deeplink: String?) {
     HandleAppEffects(appViewModel.screenEffects, navigator)
     HandleEchoFlowEffects(appViewModel.effects, navigator = navigator)
 
-    NavSuite(
-        isSuiteVisible = rememberIsLargeScreen() || navigator.currentDestination in NavigationItems,
-        selectedItem = navigator.currentTopLevelDestination,
-        onItemClick = { navigator.navigate(it) },
-    ) {
+    NavSuite(navigator) {
         val isPlaying by playerViewModel.isPlaying.collectAsStateWithLifecycle(initialValue = null)
         val currentTrackId by playerViewModel.currentTrackId.collectAsStateWithLifecycle(initialValue = null)
         CompositionLocalProvider(

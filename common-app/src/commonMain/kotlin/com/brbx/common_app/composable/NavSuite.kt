@@ -26,18 +26,17 @@ import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mTypography
 import com.brbx.home.HomeRoute
+import com.brbx.navigation.Navigator
 import com.brbx.navigation.TopLevelNavKey
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 
-internal val NavigationItems = persistentListOf(HomeRoute)
+private val NavigationItems = persistentListOf(HomeRoute)
 
 @Composable
 internal fun NavSuite(
-    selectedItem: TopLevelNavKey?,
-    onItemClick: (TopLevelNavKey) -> Unit,
-    isSuiteVisible: Boolean,
+    navigator: Navigator,
     content: @Composable () -> Unit = {},
 ) {
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
@@ -50,21 +49,22 @@ internal fun NavSuite(
                 NavigationSuiteType.NavigationRail -> {
                     CenteredNavigationRail(
                         items = NavigationItems,
-                        selectedItem = selectedItem,
-                        onItemClick = onItemClick,
+                        selectedItem = navigator.currentTopLevelDestination,
+                        onItemClick = { navigator.navigate(it) },
                         containerColor = railContainerColor
                     )
                 }
                 else -> {
+                    val isVisible = navigator.currentDestination in NavigationItems
                     val bottomBarOffsetY = animateDpAsState(
-                        targetValue = if (isSuiteVisible) 0.dp else 80.dp,
+                        targetValue = if (isVisible) 0.dp else 80.dp,
                         animationSpec = mMotion.fastSpatialSpec(),
                     )
                     DefaultNavigationSuite(
                         modifier = Modifier.offset { IntOffset(x = 0, y = bottomBarOffsetY.value.roundToPx()) },
                         items = NavigationItems,
-                        selectedItem = selectedItem,
-                        onItemClick = onItemClick,
+                        selectedItem = navigator.currentTopLevelDestination,
+                        onItemClick = { navigator.navigate(it) },
                         layoutType = layoutType,
                         colors = NavigationSuiteDefaults.colors(navigationRailContainerColor = railContainerColor)
                     )
