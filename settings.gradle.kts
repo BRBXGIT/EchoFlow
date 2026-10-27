@@ -38,6 +38,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 // Apps
 include(":android-app")
 include(":jvm-app")
+include(":common-app")
 
 // Core
 include(":core")
@@ -67,6 +68,11 @@ include(":core:domain")
 include(":core:domain:api")
 include(":core:domain:impl")
 
+// Local-server
+include(":core:local-server")
+include(":core:local-server:api")
+include(":core:local-server:impl")
+
 // Preferences
 include(":core:preferences")
 include(":core:preferences:api")
@@ -74,12 +80,19 @@ include(":core:preferences:impl")
 
 // Network
 include(":core:network")
+include(":core:network:api")
+include(":core:network:impl")
 
 // Feature
 include(":feature")
 
 // Common
 include(":feature:common")
+
+// Home
+include(":feature:home")
+include(":feature:home:api")
+include(":feature:home:impl")
 
 // Navigation
 include(":feature:navigation")
@@ -90,16 +103,16 @@ include(":feature:navigation:impl")
 include(":feature:onboarding")
 include(":feature:onboarding:api")
 include(":feature:onboarding:impl")
-include(":common-app")
-include(":feature:home")
-include(":feature:home:api")
-include(":feature:home:impl")
-include(":core:network:api")
-include(":core:network:impl")
-include(":core:local-server")
-include(":core:local-server:api")
-include(":core:local-server:impl")
+
+// Player
+include(":feature:player")
+
+// Playlist
 include(":feature:playlist")
 include(":feature:playlist:api")
 include(":feature:playlist:impl")
-include(":feature:player")
+
+// Search
+include(":feature:search")
+include(":feature:search:api")
+include(":feature:search:impl")
