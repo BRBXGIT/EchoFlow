@@ -8,16 +8,15 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuite
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteColors
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScope
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.brbx.design_system.components.components.EchoFlowIcon
@@ -126,11 +125,14 @@ private fun DefaultNavigationSuite(
     selectedItem: TopLevelNavKey?,
     onItemClick: (TopLevelNavKey) -> Unit,
     layoutType: NavigationSuiteType,
-    colors: androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteColors,
+    colors: NavigationSuiteColors,
     modifier: Modifier = Modifier,
-) {
-    val suiteItems: NavigationSuiteScope.() -> Unit = remember(items, selectedItem, onItemClick) {
-        {
+) =
+    NavigationSuite(
+        modifier = modifier,
+        layoutType = layoutType,
+        colors = colors,
+        content = {
             items.forEach { item ->
                 val selected = item == selectedItem
                 item(
@@ -150,12 +152,4 @@ private fun DefaultNavigationSuite(
                 )
             }
         }
-    }
-
-    NavigationSuite(
-        modifier = modifier,
-        layoutType = layoutType,
-        colors = colors,
-        content = suiteItems
     )
-}
