@@ -5,7 +5,7 @@ import com.brbx.domain.use_case.SkipToNextTrackUseCase
 import com.brbx.domain.use_case.SkipToPreviousTrackUseCase
 import com.brbx.player.model.PlayerIntent
 
-internal interface SeekController : PlayerDelegate<PlayerIntent.Seek>
+internal interface SeekController : PlayerIntentDelegate<PlayerIntent.Seek>
 
 internal class SeekControllerImpl(
     override val mviScope: PlayerMviScope,

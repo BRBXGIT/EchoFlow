@@ -9,3 +9,6 @@ typealias EchoFlowMviScope<State, Intent, ScreenEffect> =
 
 interface EchoFlowIntentDelegate<State, in Intent : Any, ScreenEffect> :
         IntentDelegate<State, EchoFlowEffect, ScreenEffect, Intent>
+
+interface EchoFlowMviDelegate<State, in Intent : Any, ScreenEffect> :
+        MviDelegate<State, EchoFlowEffect, ScreenEffect, Intent>

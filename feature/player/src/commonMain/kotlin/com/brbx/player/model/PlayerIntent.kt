@@ -1,12 +1,7 @@
 package com.brbx.player.model
 
 sealed interface PlayerIntent {
-    data object ObservePlayerState : PlayerIntent
-
-    sealed interface Playback : PlayerIntent {
-        data object Pause : Playback
-        data object Resume : Playback
-    }
+    data object TogglePlaying : PlayerIntent
 
     sealed interface Seek : PlayerIntent {
         @JvmInline value class SeekTo(val positionMs: Long) : Seek
