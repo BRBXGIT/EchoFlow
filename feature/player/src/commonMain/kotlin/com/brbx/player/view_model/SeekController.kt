@@ -3,6 +3,7 @@ package com.brbx.player.view_model
 import com.brbx.domain.use_case.SeekToPositionUseCase
 import com.brbx.domain.use_case.SkipToNextTrackUseCase
 import com.brbx.domain.use_case.SkipToPreviousTrackUseCase
+import com.brbx.mvi_core.helpers.state
 import com.brbx.player.model.PlayerIntent
 
 internal interface SeekController : PlayerIntentDelegate<PlayerIntent.Seek>
@@ -15,8 +16,16 @@ internal class SeekControllerImpl(
 ) : SeekController {
 
     override fun invoke(intent: PlayerIntent.Seek) = when (intent) {
-        is PlayerIntent.Seek.SeekTo -> seekToPositionUseCase(intent.positionMs)
+        is PlayerIntent.Seek.SeekToProgress -> seekToProgress(intent.progress)
         PlayerIntent.Seek.SkipToNext -> skipToNextTrackUseCase()
         PlayerIntent.Seek.SkipToPrevious -> skipToPreviousTrackUseCase()
+    }
+
+    private fun seekToProgress(progress: Float) {
+        val durationMs = state.progress?.durationMs ?: 0L
+        if (durationMs > 0L) {
+            val targetPositionMs = (progress.coerceIn(0f, 1f) * durationMs).toLong()
+            seekToPositionUseCase(targetPositionMs)
+        }
     }
 }
