@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout. aspectRatio
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -56,92 +55,81 @@ import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
+import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.feature_common.utils.CommonText
 import com.brbx.feature_common.utils.asString
 import com.brbx.feature_common.utils.raw
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
 import dev.chiksmedina.solar.BoldSolar
+import dev.chiksmedina.solar.BrokenSolar
 import dev.chiksmedina.solar.bold.VideoAudioSound
 import dev.chiksmedina.solar.bold.videoaudiosound.Pause
 import dev.chiksmedina.solar.bold.videoaudiosound.Play
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipNext
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipPrevious
+import dev.chiksmedina.solar.broken.Arrows
+import dev.chiksmedina.solar.broken.arrows.AltArrowDown
+import echoflow.feature.player.generated.resources.Res
+import echoflow.feature.player.generated.resources.player_expanded_now_playing_label
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
-
-// TODO: Заменить или синхронизировать со своей доменной моделью состояния экрана плеера
-@Immutable
-data class ExpandedPlayerState(
-    val currentTrack: PlayerTrack,
-    val audioMetadata: String = "44.1 kHz • 64 kbps • MP3",
-    val durationFormatted: String = "02:04",
-    val isPlaying: Boolean = false,
-    val isShuffleEnabled: Boolean = false,
-    val isRepeatEnabled: Boolean = false,
-    val isFavorite: Boolean = false,
-)
 
 @Composable
 fun ExpandedPlayer(
-    state: ExpandedPlayerState,
-    progressProvider: () -> Float, // 0f..1f — чтение отложено до фаз layout/draw
-    currentTimeProvider: () -> String, // Чтение изолировано в листовом компоненте времени
-    onCollapseClick: () -> Unit,
-    onOutputDeviceClick: () -> Unit,
-    onQueueClick: () -> Unit,
-    onLyricsClick: () -> Unit,
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) =
     ExpandedPlayerContainer(modifier = modifier) {
         TopPlayerBar(
-            onCollapseClick = onCollapseClick,
-            onOutputDeviceClick = onOutputDeviceClick,
-            onQueueClick = onQueueClick,
+            onCollapseClick = { /* TODO */ },
+            onOutputDeviceClick = { /* TODO */ },
+            onQueueClick = { /* TODO */ },
         )
         Spacer(modifier = Modifier.height(mDimens.macro2))
         TrackArtwork(
-            poster = state.currentTrack.poster,
-            isPlaying = state.isPlaying,
+            poster = track.poster,
+            isPlaying = status == PlaybackStatus.Playing,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(mDimens.macro3))
         TrackHeader(
-            title = state.currentTrack.title,
-            author = state.currentTrack.author,
-            onLyricsClick = onLyricsClick,
+            title = track.title,
+            author = track.author,
+            onLyricsClick = { /* TODO */ },
         )
         Spacer(modifier = Modifier.height(mDimens.macro1))
         SeekBarSection(
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
-            audioMetadata = state.audioMetadata,
-            durationFormatted = state.durationFormatted,
+            durationFormatted = durationFormatted,
             onSeek = { progress ->
-                // TODO: Подставить свой PlayerIntent для перемотки (например, PlayerIntent.Seek.To(progress))
+                dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
             },
         )
         Spacer(modifier = Modifier.weight(1f))
         MainPlaybackControls(
-            isPlaying = state.isPlaying,
+            isPlaying = status == PlaybackStatus.Playing,
             onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
             onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
             onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
         )
         Spacer(modifier = Modifier.weight(1f))
         SecondaryControlsBar(
-            isShuffleEnabled = state.isShuffleEnabled,
-            isRepeatEnabled = state.isRepeatEnabled,
-            isFavorite = state.isFavorite,
-            onShuffleClick = {
-                // TODO: dispatchIntent(PlayerIntent.ToggleShuffle)
-            },
-            onRepeatClick = {
-                // TODO: dispatchIntent(PlayerIntent.ToggleRepeat)
-            },
-            onFavoriteClick = {
-                // TODO: dispatchIntent(PlayerIntent.ToggleFavorite)
-            },
+            isShuffleEnabled = isShuffleEnabled,
+            isRepeatEnabled = isRepeatEnabled,
+            isFavorite = isFavorite,
+            onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
+            onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
+            onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
         )
     }
 
@@ -190,12 +178,11 @@ private fun TopPlayerBarContainer(
     content: @Composable RowScope.() -> Unit,
 ) =
     Row(
+        content = content,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro8),
         modifier = modifier.fillMaxWidth(),
-    ) {
-        content()
-    }
+    )
 
 @Composable
 private fun RowScope.TopPlayerBarContent(
@@ -204,13 +191,11 @@ private fun RowScope.TopPlayerBarContent(
     onQueueClick: () -> Unit,
 ) {
     SurfaceCircleIconButton(
-        // TODO: Подставить иконку стрелки вниз (например, LinearSolar.Arrows.AltArrowDown)
-        imageVector = null,
+        imageVector = BrokenSolar.Arrows.AltArrowDown,
         onClick = onCollapseClick,
     )
     TopBarTitle(
-        // TODO: Вынести в строковые ресурсы
-        text = "Сейчас играет",
+        text = stringResource(Res.string.player_expanded_now_playing_label),
         modifier = Modifier.weight(1f),
     )
     TopBarActionGroup(
@@ -254,12 +239,11 @@ private fun TopBarActionGroupContainer(
     content: @Composable RowScope.() -> Unit,
 ) =
     Row(
+        content = content,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro1),
         modifier = modifier,
-    ) {
-        content()
-    }
+    )
 
 @Composable
 private fun TopBarActionGroupContent(
@@ -451,7 +435,6 @@ private fun ExpandedTrackLabelsContent(
 private fun SeekBarSection(
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
-    audioMetadata: String,
     durationFormatted: String,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
@@ -460,7 +443,6 @@ private fun SeekBarSection(
         SeekBarSectionContent(
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
-            audioMetadata = audioMetadata,
             durationFormatted = durationFormatted,
             onSeek = onSeek,
         )
@@ -482,7 +464,6 @@ private fun SeekBarSectionContainer(
 private fun SeekBarSectionContent(
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
-    audioMetadata: String,
     durationFormatted: String,
     onSeek: (Float) -> Unit,
 ) {
@@ -493,7 +474,6 @@ private fun SeekBarSectionContent(
     )
     SeekBarLabelsRow(
         currentTimeProvider = currentTimeProvider,
-        audioMetadata = audioMetadata,
         durationFormatted = durationFormatted,
     )
 }
@@ -617,14 +597,12 @@ private fun PhasedSeekBarThumb(
 @Composable
 private fun SeekBarLabelsRow(
     currentTimeProvider: () -> String,
-    audioMetadata: String,
     durationFormatted: String,
     modifier: Modifier = Modifier,
 ) =
     SeekBarLabelsRowContainer(modifier = modifier) {
         SeekBarLabelsRowContent(
             currentTimeProvider = currentTimeProvider,
-            audioMetadata = audioMetadata,
             durationFormatted = durationFormatted,
         )
     }
@@ -645,11 +623,9 @@ private fun SeekBarLabelsRowContainer(
 @Composable
 private fun SeekBarLabelsRowContent(
     currentTimeProvider: () -> String,
-    audioMetadata: String,
     durationFormatted: String,
 ) {
     CurrentTimeLabel(currentTimeProvider = currentTimeProvider)
-    AudioMetadataBadge(metadata = audioMetadata)
     TimeText(text = durationFormatted)
 }
 
@@ -677,49 +653,6 @@ private fun TimeText(
             fontFamily = gFlexFontFamily(),
         ),
         modifier = modifier,
-    )
-}
-
-@Composable
-private fun AudioMetadataBadge(
-    metadata: String,
-    modifier: Modifier = Modifier,
-) =
-    AudioMetadataBadgeContainer(modifier = modifier) {
-        AudioMetadataBadgeContent(metadata = metadata)
-    }
-
-@Composable
-private fun AudioMetadataBadgeContainer(
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) =
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .clip(CircleShape)
-            .background(mColors.surfaceContainerHigh)
-            .padding(
-                horizontal = mDimens.micro6,
-                vertical = mDimens.micro2,
-            ),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
-            content()
-        }
-    }
-
-@Composable
-private fun AudioMetadataBadgeContent(
-    metadata: String,
-) {
-    val contentColor = LocalContentColor.current
-    EllipsedText(
-        text = metadata,
-        color = ColorProducer { contentColor },
-        style = mTypography.labelSmall.copy(
-            fontFamily = gFlexFontFamily(),
-        ),
     )
 }
 
@@ -1147,24 +1080,15 @@ private fun IconOrPlaceholderContent(
 @Composable
 private fun ExpandedPlayerPreview() =
     ExpandedPlayer(
-        state = ExpandedPlayerState(
-            currentTrack = PlayerTrack(
-                poster = "",
-                title = "FREE-FOR-PROFIT_-PI",
-                author = raw("<unknown>"),
-            ),
-            audioMetadata = "44.1 kHz • 64 kbps • MP3",
-            durationFormatted = "02:04",
-            isPlaying = false,
-            isShuffleEnabled = false,
-            isRepeatEnabled = false,
-            isFavorite = false,
+        track = PlayerTrack(
+            id = 2361, poster = "comprehensam", title = "hendrerit", author = raw("")
         ),
-        progressProvider = { 0.02f },
-        currentTimeProvider = { "00:01" },
-        onCollapseClick = {},
-        onOutputDeviceClick = {},
-        onQueueClick = {},
-        onLyricsClick = {},
+        status = PlaybackStatus.Idle,
+        durationFormatted = "02:44",
+        isShuffleEnabled = false,
+        isRepeatEnabled = false,
+        isFavorite = false,
+        progressProvider = { 0.33f },
+        currentTimeProvider = { "00:32" },
         dispatchIntent = {},
     )

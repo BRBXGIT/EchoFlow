@@ -287,7 +287,7 @@ private fun MediaIconButtonContent(
 @Composable
 private fun CollapsedPlayerPreview() =
     CollapsedPlayer(
-        currentTrack = PlayerTrack(poster = "", title = "143 ways to lose your self", author = raw("usedcvnt")),
+        currentTrack = PlayerTrack(poster = "", title = "143 ways to lose your self", author = raw("usedcvnt"), id = 0),
         isPlaying = true,
         modifier = Modifier.fillMaxWidth(),
         dispatchIntent = {}

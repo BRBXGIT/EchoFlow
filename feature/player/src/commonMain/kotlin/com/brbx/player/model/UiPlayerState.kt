@@ -6,7 +6,6 @@ import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.feature_common.utils.CommonText
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlin.time.toDuration
 
 @Immutable
 data class UiPlayerState(
@@ -21,7 +20,7 @@ data class UiPlayerState(
 
 @Immutable
 data class PlayerTrack(
-    val id: Long = 0L,
+    val id: Long,
     val poster: String?,
     val title: String,
     val author: CommonText,
