@@ -4,8 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -26,25 +24,23 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
@@ -81,9 +77,6 @@ import dev.chiksmedina.solar.broken.textformatting.Text
 import dev.chiksmedina.solar.broken.videoaudiosound.Repeat
 import dev.chiksmedina.solar.broken.videoaudiosound.Shuffle
 import dev.chiksmedina.solar.broken.videoaudiosound.Soundwave
-import echoflow.feature.player.generated.resources.Res
-import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 @Composable
 fun ExpandedPlayer(
@@ -98,7 +91,7 @@ fun ExpandedPlayer(
     dispatchIntent: (PlayerIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    ExpandedPlayerContainer(modifier = modifier) {
+    ExpandedPlayerContainer(modifier) {
         TopPlayerBar(
             onCollapseClick = { /* TODO */ },
             onOutputDeviceClick = { /* TODO */ },
@@ -164,7 +157,7 @@ private fun ExpandedPlayerContainer(
     }
 
 // =========================================================================
-// TOP BAR (Кнопка сворачивания, заголовок, сдвоенные кнопки устройств/очереди)
+// TOP BAR
 // =========================================================================
 
 @Composable
@@ -174,7 +167,7 @@ private fun TopPlayerBar(
     onQueueClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    TopPlayerBarContainer(modifier = modifier) {
+    TopPlayerBarContainer(modifier) {
         TopPlayerBarContent(
             onCollapseClick = onCollapseClick,
             onOutputDeviceClick = onOutputDeviceClick,
@@ -236,7 +229,7 @@ private fun TopBarActionGroup(
     onQueueClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    TopBarActionGroupContainer(modifier = modifier) {
+    TopBarActionGroupContainer(modifier) {
         TopBarActionGroupContent(
             onOutputDeviceClick = onOutputDeviceClick,
             onQueueClick = onQueueClick,
@@ -288,7 +281,7 @@ private fun TopBarActionGroupContent(
 }
 
 // =========================================================================
-// ARTWORK (Обложка с анимацией масштаба в фазе отрисовки)
+// ARTWORK
 // =========================================================================
 
 @Composable
@@ -297,10 +290,7 @@ private fun TrackArtwork(
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
 ) =
-    TrackArtworkContainer(
-        isPlaying = isPlaying,
-        modifier = modifier,
-    ) {
+    TrackArtworkContainer(isPlaying, modifier) {
         TrackArtworkContent(poster = poster)
     }
 
@@ -313,7 +303,6 @@ private fun TrackArtworkContainer(
     val scale = animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0.94f,
         animationSpec = mMotion.mediumSpatialSpec(),
-        label = "ArtworkScale",
     )
 
     val materialShape = mShapes.medium
@@ -345,7 +334,7 @@ private fun TrackArtworkContent(
     )
 
 // =========================================================================
-// TRACK HEADER (Название, автор, кнопка текста песни)
+// TRACK HEADER
 // =========================================================================
 
 @Composable
@@ -355,7 +344,7 @@ private fun TrackHeader(
     onLyricsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    TrackHeaderContainer(modifier = modifier) {
+    TrackHeaderContainer(modifier) {
         TrackHeaderContent(
             title = title,
             author = author,
@@ -433,7 +422,7 @@ private fun ExpandedTrackLabelsContent(
 }
 
 // =========================================================================
-// SEEK BAR & METADATA (Ползунок в фазах Layout/Draw, время и бейдж кодека)
+// SEEK BAR & METADATA
 // =========================================================================
 
 @Composable
@@ -444,7 +433,7 @@ private fun SeekBarSection(
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    SeekBarSectionContainer(modifier = modifier) {
+    SeekBarSectionContainer(modifier) {
         SeekBarSectionContent(
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
@@ -459,11 +448,10 @@ private fun SeekBarSectionContainer(
     content: @Composable ColumnScope.() -> Unit,
 ) =
     Column(
+        content = content,
         verticalArrangement = Arrangement.spacedBy(mDimens.micro4),
         modifier = modifier.fillMaxWidth(),
-    ) {
-        content()
-    }
+    )
 
 @Composable
 private fun SeekBarSectionContent(
@@ -472,7 +460,7 @@ private fun SeekBarSectionContent(
     durationFormatted: String,
     onSeek: (Float) -> Unit,
 ) {
-    PhasedSeekBar(
+    PlayerSeekbar(
         progressProvider = progressProvider,
         onSeek = onSeek,
         modifier = Modifier.fillMaxWidth(),
@@ -483,119 +471,28 @@ private fun SeekBarSectionContent(
     )
 }
 
-/**
- * Кастомный SeekBar:
- * - Полоса прогресса и точка на конце рисуются в фазе Draw ([drawWithCache]).
- * - Позиция ползунка (Thumb) вычисляется в фазе Layout ([layout]).
- * Изменение progressProvider() вызывает 0 рекомпозиций.
- */
 @Composable
-private fun PhasedSeekBar(
+private fun PlayerSeekbar(
     progressProvider: () -> Float,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
-) =
-    PhasedSeekBarContainer(
-        progressProvider = progressProvider,
-        onSeek = onSeek,
+) {
+    var isDragging by remember { mutableStateOf(false) }
+    var dragProgress by remember { mutableFloatStateOf(0f) }
+
+    val currentProgress = if (isDragging) dragProgress else progressProvider().coerceIn(0f, 1f) // TODO Check recompositions
+
+    Slider(
+        value = currentProgress,
+        onValueChange = { newProgress ->
+            isDragging = true
+            dragProgress = newProgress
+        },
+        onValueChangeFinished = {
+            isDragging = false
+            onSeek(dragProgress)
+        },
         modifier = modifier,
-    ) {
-        PhasedSeekBarThumb(progressProvider = progressProvider)
-    }
-
-@Composable
-private fun PhasedSeekBarContainer(
-    progressProvider: () -> Float,
-    onSeek: (Float) -> Unit,
-    modifier: Modifier = Modifier,
-    thumb: @Composable () -> Unit,
-) {
-    val activeTrackColor = mColors.primary
-    val inactiveTrackColor = mColors.surfaceContainerHighest
-    val trackHeight = mDimens.micro3
-    val endDotRadius = mDimens.micro1
-
-    Box(
-        contentAlignment = Alignment.CenterStart,
-        modifier = modifier
-            .height(mDimens.macro2)
-            .pointerInput(onSeek) {
-                detectTapGestures { offset ->
-                    val fraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
-                    onSeek(fraction)
-                }
-            }
-            .pointerInput(onSeek) {
-                detectHorizontalDragGestures { change, _ ->
-                    change.consume()
-                    val fraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
-                    onSeek(fraction)
-                }
-            }
-            .drawWithCache {
-                val strokeWidthPx = trackHeight.toPx()
-                val dotRadiusPx = endDotRadius.toPx()
-                val centerY = size.height / 2f
-
-                onDrawBehind {
-                    val progress = progressProvider().coerceIn(0f, 1f)
-                    val activeEndX = size.width * progress
-
-                    // Неактивная часть дорожки
-                    drawLine(
-                        color = inactiveTrackColor,
-                        start = Offset(0f, centerY),
-                        end = Offset(size.width, centerY),
-                        strokeWidth = strokeWidthPx,
-                        cap = StrokeCap.Round,
-                    )
-
-                    // Активная часть дорожки
-                    if (progress > 0f) {
-                        drawLine(
-                            color = activeTrackColor,
-                            start = Offset(0f, centerY),
-                            end = Offset(activeEndX, centerY),
-                            strokeWidth = strokeWidthPx,
-                            cap = StrokeCap.Round,
-                        )
-                    }
-
-                    // Точка в конце трека (как на скриншоте)
-                    drawCircle(
-                        color = activeTrackColor,
-                        radius = dotRadiusPx,
-                        center = Offset(size.width - dotRadiusPx * 2f, centerY),
-                    )
-                }
-            },
-    ) {
-        thumb()
-    }
-}
-
-@Composable
-private fun PhasedSeekBarThumb(
-    progressProvider: () -> Float,
-    modifier: Modifier = Modifier,
-) {
-    val thumbColor = mColors.primary
-    Spacer(
-        modifier = modifier
-            .size(mDimens.micro8)
-            .layout { measurable, constraints ->
-                val placeable = measurable.measure(constraints)
-                val parentWidth = constraints.maxWidth
-                layout(parentWidth, placeable.height) {
-                    val progress = progressProvider().coerceIn(0f, 1f)
-                    val maxOffset = (parentWidth - placeable.width).coerceAtLeast(0)
-                    val xOffset = (maxOffset * progress).roundToInt()
-                    placeable.placeRelative(x = xOffset, y = 0)
-                }
-            }
-            .drawBehind {
-                drawCircle(color = thumbColor)
-            },
     )
 }
 
@@ -605,7 +502,7 @@ private fun SeekBarLabelsRow(
     durationFormatted: String,
     modifier: Modifier = Modifier,
 ) =
-    SeekBarLabelsRowContainer(modifier = modifier) {
+    SeekBarLabelsRowContainer(modifier) {
         SeekBarLabelsRowContent(
             currentTimeProvider = currentTimeProvider,
             durationFormatted = durationFormatted,
@@ -618,12 +515,11 @@ private fun SeekBarLabelsRowContainer(
     content: @Composable RowScope.() -> Unit,
 ) =
     Row(
+        content = content,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = modifier.fillMaxWidth(),
-    ) {
-        content()
-    }
+    )
 
 @Composable
 private fun SeekBarLabelsRowContent(
@@ -634,15 +530,10 @@ private fun SeekBarLabelsRowContent(
     TimeText(text = durationFormatted)
 }
 
-/**
- * Изолированная область рекомпозиции только для текста текущего времени.
- */
 @Composable
 private fun CurrentTimeLabel(
     currentTimeProvider: () -> String,
-) {
-    TimeText(text = currentTimeProvider())
-}
+) = TimeText(text = currentTimeProvider())
 
 @Composable
 private fun TimeText(
@@ -662,7 +553,7 @@ private fun TimeText(
 }
 
 // =========================================================================
-// MAIN PLAYBACK CONTROLS (Крупные кнопки Previous, Play/Pause, Next)
+// MAIN PLAYBACK CONTROLS
 // =========================================================================
 
 @Composable
@@ -673,7 +564,7 @@ private fun MainPlaybackControls(
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    MainPlaybackControlsContainer(modifier = modifier) {
+    MainPlaybackControlsContainer(modifier) {
         MainPlaybackControlsContent(
             isPlaying = isPlaying,
             onPreviousClick = onPreviousClick,
@@ -688,12 +579,11 @@ private fun MainPlaybackControlsContainer(
     content: @Composable RowScope.() -> Unit,
 ) =
     Row(
+        content = content,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro8),
         modifier = modifier,
-    ) {
-        content()
-    }
+    )
 
 @Composable
 private fun MainPlaybackControlsContent(
@@ -722,12 +612,12 @@ private fun LargePlayPauseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    LargePlayPauseButtonContainer(
-        onClick = onClick,
-        modifier = modifier,
-    ) {
+    LargePlayPauseButtonContainer(onClick, modifier) {
         LargePlayPauseButtonContent(isPlaying = isPlaying)
     }
+
+private const val PressedBtnScale = 0.92f
+private const val UnpressedBtnScale = 1f
 
 @Composable
 private fun LargePlayPauseButtonContainer(
@@ -736,14 +626,13 @@ private fun LargePlayPauseButtonContainer(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.92f else 1f,
+    val isPressed = interactionSource.collectIsPressedAsState()
+    val scale = animateFloatAsState(
+        targetValue = if (isPressed.value) PressedBtnScale else UnpressedBtnScale,
         animationSpec = mMotion.pressGestureSpec(),
         label = "PlayPausePressScale",
     )
 
-    // Размер ~88.dp (macro8 + macro6)
     val buttonSize = mDimens.macro8 + mDimens.macro6
 
     Box(
@@ -751,15 +640,14 @@ private fun LargePlayPauseButtonContainer(
         modifier = modifier
             .size(buttonSize)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
                 shape = CircleShape
                 clip = true
             }
             .background(mColors.tertiaryContainer)
             .clickable(
                 interactionSource = interactionSource,
-                indication = null,
                 onClick = onClick,
             ),
     ) {
@@ -785,11 +673,8 @@ private fun LargeStepButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    LargeStepButtonContainer(
-        onClick = onClick,
-        modifier = modifier,
-    ) {
-        LargeStepButtonContent(imageVector = imageVector)
+    LargeStepButtonContainer(onClick, modifier) {
+        LargeStepButtonContent(imageVector)
     }
 
 @Composable
@@ -799,11 +684,10 @@ private fun LargeStepButtonContainer(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.92f else 1f,
+    val isPressed = interactionSource.collectIsPressedAsState()
+    val scale = animateFloatAsState(
+        targetValue = if (isPressed.value) PressedBtnScale else UnpressedBtnScale,
         animationSpec = mMotion.pressGestureSpec(),
-        label = "StepButtonPressScale",
     )
 
     val buttonSize = mDimens.macro8 + mDimens.macro6
@@ -813,15 +697,14 @@ private fun LargeStepButtonContainer(
         modifier = modifier
             .size(buttonSize)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
                 shape = CircleShape
                 clip = true
             }
             .background(mColors.primaryContainer)
             .clickable(
                 interactionSource = interactionSource,
-                indication = null,
                 onClick = onClick,
             ),
     ) {
@@ -842,7 +725,7 @@ private fun LargeStepButtonContent(
     )
 
 // =========================================================================
-// SECONDARY CONTROLS BAR (Нижняя капсула: Shuffle, Repeat, Favorite)
+// SECONDARY CONTROLS BAR
 // =========================================================================
 
 @Composable
@@ -855,7 +738,7 @@ private fun SecondaryControlsBar(
     onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    SecondaryControlsBarContainer(modifier = modifier) {
+    SecondaryControlsBarContainer(modifier) {
         SecondaryControlsBarContent(
             isShuffleEnabled = isShuffleEnabled,
             isRepeatEnabled = isRepeatEnabled,
@@ -949,7 +832,7 @@ private fun SecondaryToggleSegment(
         onClick = onClick,
         modifier = modifier,
     ) {
-        IconOrPlaceholderContent(imageVector = imageVector)
+        IconContent(imageVector = imageVector)
     }
 
 @Composable
@@ -960,10 +843,9 @@ private fun SecondaryToggleSegmentContainer(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val containerColor by animateColorAsState(
+    val containerColor = animateColorAsState(
         targetValue = if (isSelected) mColors.secondaryContainer else mColors.surfaceContainerHigh,
         animationSpec = mMotion.nonSpatialFastSpec(),
-        label = "SegmentBgColor",
     )
     val contentColor = if (isSelected) mColors.onSecondaryContainer else mColors.onSurface
 
@@ -971,8 +853,7 @@ private fun SecondaryToggleSegmentContainer(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
-            // Чтение анимированного цвета внутри drawBehind — без рекомпозиции при смене кадра
-            .drawBehind { drawRect(color = containerColor) }
+            .drawBehind { drawRect(color = containerColor.value) }
             .clickable(onClick = onClick),
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
@@ -991,11 +872,8 @@ private fun SurfaceCircleIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    SurfaceCircleIconButtonContainer(
-        onClick = onClick,
-        modifier = modifier,
-    ) {
-        IconOrPlaceholderContent(imageVector = imageVector)
+    SurfaceCircleIconButtonContainer(onClick, modifier) {
+        IconContent(imageVector = imageVector)
     }
 
 @Composable
@@ -1029,7 +907,7 @@ private fun SegmentedIconButton(
         onClick = onClick,
         modifier = modifier,
     ) {
-        IconOrPlaceholderContent(imageVector = imageVector)
+        IconContent(imageVector = imageVector)
     }
 
 @Composable
@@ -1052,7 +930,7 @@ private fun SegmentedIconButtonContainer(
     }
 
 @Composable
-private fun IconOrPlaceholderContent(imageVector: ImageVector) =
+private fun IconContent(imageVector: ImageVector) =
     EchoFlowIcon(
         imageVector = imageVector,
         tint = LocalContentColor.current,
