@@ -1,6 +1,7 @@
 package com.brbx.player.composable
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -256,15 +258,16 @@ private fun TopBarActionGroupContent(
     onOutputDeviceClick: () -> Unit,
     onQueueClick: () -> Unit,
 ) {
+    val smallRadius = mShapes.smallRadius
     val leftPillShape = RoundedCornerShape(
         topStart = CornerSize(50),
         bottomStart = CornerSize(50),
-        topEnd = CornerSize(mShapes.smallRadius),
-        bottomEnd = CornerSize(mShapes.smallRadius),
+        topEnd = CornerSize(smallRadius),
+        bottomEnd = CornerSize(smallRadius),
     )
     val rightPillShape = RoundedCornerShape(
-        topStart = CornerSize(mShapes.smallRadius),
-        bottomStart = CornerSize(mShapes.smallRadius),
+        topStart = CornerSize(smallRadius),
+        bottomStart = CornerSize(smallRadius),
         topEnd = CornerSize(50),
         bottomEnd = CornerSize(50),
     )
@@ -333,7 +336,7 @@ private fun TrackArtworkContent(
 ) =
     EchoFlowRemoteImage(
         model = poster,
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     )
 
 // =========================================================================
@@ -556,8 +559,11 @@ private fun TimeText(
 }
 
 // =========================================================================
-// MAIN PLAYBACK CONTROLS
+// MAIN PLAYBACK CONTROLS (M3 Toggle & Circle Buttons)
 // =========================================================================
+
+private const val PressedBtnScale = 0.92f
+private const val UnpressedBtnScale = 1f
 
 @Composable
 private fun MainPlaybackControls(
@@ -615,46 +621,63 @@ private fun LargePlayPauseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    LargePlayPauseButtonContainer(onClick, modifier) {
+    LargePlayPauseButtonContainer(
+        isPlaying = isPlaying,
+        onClick = onClick,
+        modifier = modifier,
+    ) {
         LargePlayPauseButtonContent(isPlaying = isPlaying)
     }
 
-private const val PressedBtnScale = 0.92f
-private const val UnpressedBtnScale = 1f
+private val ControlButtonSize @Composable @ReadOnlyComposable get() = mDimens.macro8 + mDimens.macro6
 
 @Composable
 private fun LargePlayPauseButtonContainer(
+    isPlaying: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed = interactionSource.collectIsPressedAsState()
+
     val scale = animateFloatAsState(
         targetValue = if (isPressed.value) PressedBtnScale else UnpressedBtnScale,
         animationSpec = mMotion.pressGestureSpec(),
         label = "PlayPausePressScale",
     )
 
-    val buttonSize = mDimens.macro8 + mDimens.macro6
+    val cornerRadius = animateDpAsState(
+        targetValue = if (isPlaying) mShapes.largeRadius else ControlButtonSize / 2,
+        animationSpec = mMotion.fastSpatialSpec(),
+    )
 
+    val containerColor = animateColorAsState(
+        targetValue = if (isPlaying) mColors.tertiaryContainer else mColors.primaryContainer,
+        animationSpec = mMotion.nonSpatialFastSpec(),
+    )
+    val contentColor = if (isPlaying) mColors.onTertiaryContainer else mColors.onPrimaryContainer
+
+    val width = ControlButtonSize + mDimens.micro8
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(buttonSize)
+            .size(width, height = ControlButtonSize)
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
-                shape = CircleShape
+                shape = RoundedCornerShape(cornerRadius.value)
                 clip = true
             }
-            .background(mColors.tertiaryContainer)
+            .drawBehind {
+                drawRect(color = containerColor.value)
+            }
             .clickable(
                 interactionSource = interactionSource,
                 onClick = onClick,
             ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onTertiaryContainer) {
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
             content()
         }
     }
@@ -688,30 +711,29 @@ private fun LargeStepButtonContainer(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed = interactionSource.collectIsPressedAsState()
+
     val scale = animateFloatAsState(
         targetValue = if (isPressed.value) PressedBtnScale else UnpressedBtnScale,
         animationSpec = mMotion.pressGestureSpec(),
     )
 
-    val buttonSize = mDimens.macro8 + mDimens.macro6
-
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(buttonSize)
+            .size(ControlButtonSize)
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
                 shape = CircleShape
                 clip = true
             }
-            .background(mColors.primaryContainer)
+            .background(mColors.surfaceContainerHigh)
             .clickable(
                 interactionSource = interactionSource,
                 onClick = onClick,
             ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
             content()
         }
     }
@@ -728,8 +750,14 @@ private fun LargeStepButtonContent(
     )
 
 // =========================================================================
-// SECONDARY CONTROLS BAR
+// SECONDARY CONTROLS BAR (M3 Button Group)
 // =========================================================================
+
+private enum class ButtonGroupPosition {
+    Start,
+    Middle,
+    End,
+}
 
 @Composable
 private fun SecondaryControlsBar(
@@ -779,20 +807,6 @@ private fun SecondaryControlsBarContent(
     onRepeatClick: () -> Unit,
     onFavoriteClick: () -> Unit,
 ) {
-    val startSegmentShape = RoundedCornerShape(
-        topStart = CornerSize(50),
-        bottomStart = CornerSize(50),
-        topEnd = CornerSize(mShapes.smallRadius),
-        bottomEnd = CornerSize(mShapes.smallRadius),
-    )
-    val middleSegmentShape = mShapes.small
-    val endSegmentShape = RoundedCornerShape(
-        topStart = CornerSize(mShapes.smallRadius),
-        bottomStart = CornerSize(mShapes.smallRadius),
-        topEnd = CornerSize(50),
-        bottomEnd = CornerSize(50),
-    )
-
     val itemModifier = Modifier.size(
         width = mDimens.macro8 + mDimens.macro3,
         height = mDimens.macro8,
@@ -801,21 +815,21 @@ private fun SecondaryControlsBarContent(
     SecondaryToggleSegment(
         imageVector = BrokenSolar.VideoAudioSound.Shuffle,
         isSelected = isShuffleEnabled,
-        shape = startSegmentShape,
+        position = ButtonGroupPosition.Start,
         onClick = onShuffleClick,
         modifier = itemModifier,
     )
     SecondaryToggleSegment(
         imageVector = BrokenSolar.VideoAudioSound.Repeat,
         isSelected = isRepeatEnabled,
-        shape = middleSegmentShape,
+        position = ButtonGroupPosition.Middle,
         onClick = onRepeatClick,
         modifier = itemModifier,
     )
     SecondaryToggleSegment(
         imageVector = BrokenSolar.Like.Heart,
         isSelected = isFavorite,
-        shape = endSegmentShape,
+        position = ButtonGroupPosition.End,
         onClick = onFavoriteClick,
         modifier = itemModifier,
     )
@@ -825,13 +839,13 @@ private fun SecondaryControlsBarContent(
 private fun SecondaryToggleSegment(
     imageVector: ImageVector,
     isSelected: Boolean,
-    shape: Shape,
+    position: ButtonGroupPosition,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
     SecondaryToggleSegmentContainer(
         isSelected = isSelected,
-        shape = shape,
+        position = position,
         onClick = onClick,
         modifier = modifier,
     ) {
@@ -841,11 +855,35 @@ private fun SecondaryToggleSegment(
 @Composable
 private fun SecondaryToggleSegmentContainer(
     isSelected: Boolean,
-    shape: Shape,
+    position: ButtonGroupPosition,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val fullRoundRadius = mDimens.macro8 / 2
+    val innerCornerRadius = mShapes.smallRadius
+
+    val targetStartRadius = if (isSelected || position == ButtonGroupPosition.Start) {
+        fullRoundRadius
+    } else {
+        innerCornerRadius
+    }
+
+    val targetEndRadius = if (isSelected || position == ButtonGroupPosition.End) {
+        fullRoundRadius
+    } else {
+        innerCornerRadius
+    }
+
+    val startRadius = animateDpAsState(
+        targetValue = targetStartRadius,
+        animationSpec = mMotion.fastSpatialSpec(),
+    )
+    val endRadius = animateDpAsState(
+        targetValue = targetEndRadius,
+        animationSpec = mMotion.fastSpatialSpec(),
+    )
+
     val containerColor = animateColorAsState(
         targetValue = if (isSelected) mColors.secondaryContainer else mColors.surfaceContainerHigh,
         animationSpec = mMotion.nonSpatialFastSpec(),
@@ -855,8 +893,18 @@ private fun SecondaryToggleSegmentContainer(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .clip(shape)
-            .drawBehind { drawRect(color = containerColor.value) }
+            .graphicsLayer {
+                shape = RoundedCornerShape(
+                    topStart = startRadius.value,
+                    bottomStart = startRadius.value,
+                    topEnd = endRadius.value,
+                    bottomEnd = endRadius.value,
+                )
+                clip = true
+            }
+            .drawBehind {
+                drawRect(color = containerColor.value)
+            }
             .clickable(onClick = onClick),
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
@@ -949,12 +997,15 @@ private fun IconContent(imageVector: ImageVector) =
 private fun ExpandedPlayerPreview() =
     ExpandedPlayer(
         track = PlayerTrack(
-            id = 2361, poster = "comprehensam", title = "hendrerit", author = raw("usedcvnt")
+            id = 2361,
+            poster = "comprehensam",
+            title = "hendrerit",
+            author = raw("usedcvnt"),
         ),
         status = PlaybackStatus.Playing,
         durationFormatted = "02:44",
-        isShuffleEnabled = false,
-        isRepeatEnabled = false,
+        isShuffleEnabled = true,
+        isRepeatEnabled = true,
         isFavorite = false,
         progressProvider = { 0.33f },
         currentTimeProvider = { "00:32" },
