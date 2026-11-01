@@ -75,10 +75,10 @@ private fun PlayerContainer(
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro8),
         modifier = modifier
             .clip(CircleShape)
-            .background(mColors.tertiaryContainer)
+            .background(mColors.surfaceContainerHigh)
             .padding(all = mDimens.micro8),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onTertiaryContainer) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
             content()
         }
     }
@@ -197,10 +197,10 @@ private fun PlayPauseButtonContainer(
         modifier = modifier
             .size(mDimens.macro6)
             .clip(CircleShape)
-            .background(mColors.secondaryContainer)
+            .background(mColors.primary)
             .clickable(onClick = onClick)
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSecondaryContainer) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onPrimary) {
             content()
         }
     }

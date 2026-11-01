@@ -150,13 +150,13 @@ private fun ExpandedPlayerContainer(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
-            .background(mColors.surface)
+            .background(mColors.surfaceContainerLow)
             .padding(
                 horizontal = mDimens.macro2,
                 vertical = mDimens.micro8,
             ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
             content()
         }
     }
@@ -653,10 +653,10 @@ private fun LargePlayPauseButtonContainer(
     )
 
     val containerColor = animateColorAsState(
-        targetValue = if (isPlaying) mColors.tertiaryContainer else mColors.primaryContainer,
+        targetValue = if (isPlaying) mColors.primary else mColors.primaryContainer,
         animationSpec = mMotion.nonSpatialFastSpec(),
     )
-    val contentColor = if (isPlaying) mColors.onTertiaryContainer else mColors.onPrimaryContainer
+    val contentColor = if (isPlaying) mColors.onPrimary else mColors.onPrimaryContainer
 
     val width = ControlButtonSize + mDimens.micro8
     Box(
@@ -727,13 +727,13 @@ private fun LargeStepButtonContainer(
                 shape = CircleShape
                 clip = true
             }
-            .background(mColors.surfaceContainerHigh)
+            .background(mColors.secondaryContainer)
             .clickable(
                 interactionSource = interactionSource,
                 onClick = onClick,
             ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onSecondaryContainer) {
             content()
         }
     }
@@ -790,10 +790,10 @@ private fun SecondaryControlsBarContainer(
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro2),
         modifier = modifier
             .clip(CircleShape)
-            .background(mColors.surfaceContainerLowest)
+            .background(mColors.surfaceContainer)
             .padding(all = mDimens.micro4),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
             content()
         }
     }
@@ -885,10 +885,10 @@ private fun SecondaryToggleSegmentContainer(
     )
 
     val containerColor = animateColorAsState(
-        targetValue = if (isSelected) mColors.secondaryContainer else mColors.surfaceContainerHigh,
+        targetValue = if (isSelected) mColors.tertiaryContainer else mColors.surfaceContainerHighest,
         animationSpec = mMotion.nonSpatialFastSpec(),
     )
-    val contentColor = if (isSelected) mColors.onSecondaryContainer else mColors.onSurface
+    val contentColor = if (isSelected) mColors.onTertiaryContainer else mColors.onSurfaceVariant
 
     Box(
         contentAlignment = Alignment.Center,
@@ -938,10 +938,10 @@ private fun SurfaceCircleIconButtonContainer(
         modifier = modifier
             .size(mDimens.macro7)
             .clip(CircleShape)
-            .background(mColors.surfaceContainerHigh)
+            .background(mColors.surfaceContainerHighest)
             .clickable(onClick = onClick),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
             content()
         }
     }
@@ -972,10 +972,10 @@ private fun SegmentedIconButtonContainer(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
-            .background(mColors.surfaceContainerHigh)
+            .background(mColors.surfaceContainerHighest)
             .clickable(onClick = onClick),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
             content()
         }
     }
