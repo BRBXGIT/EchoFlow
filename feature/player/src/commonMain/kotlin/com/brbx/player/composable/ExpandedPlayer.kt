@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
@@ -69,9 +70,18 @@ import dev.chiksmedina.solar.bold.videoaudiosound.Play
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipNext
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipPrevious
 import dev.chiksmedina.solar.broken.Arrows
+import dev.chiksmedina.solar.broken.Like
+import dev.chiksmedina.solar.broken.List
+import dev.chiksmedina.solar.broken.TextFormatting
+import dev.chiksmedina.solar.broken.VideoAudioSound
 import dev.chiksmedina.solar.broken.arrows.AltArrowDown
+import dev.chiksmedina.solar.broken.like.Heart
+import dev.chiksmedina.solar.broken.list.Playlist2
+import dev.chiksmedina.solar.broken.textformatting.Text
+import dev.chiksmedina.solar.broken.videoaudiosound.Repeat
+import dev.chiksmedina.solar.broken.videoaudiosound.Shuffle
+import dev.chiksmedina.solar.broken.videoaudiosound.Soundwave
 import echoflow.feature.player.generated.resources.Res
-import echoflow.feature.player.generated.resources.player_expanded_now_playing_label
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -195,7 +205,7 @@ private fun RowScope.TopPlayerBarContent(
         onClick = onCollapseClick,
     )
     TopBarTitle(
-        text = stringResource(Res.string.player_expanded_now_playing_label),
+        text = "Now playing", // TODO
         modifier = Modifier.weight(1f),
     )
     TopBarActionGroup(
@@ -264,15 +274,13 @@ private fun TopBarActionGroupContent(
     )
 
     SegmentedIconButton(
-        // TODO: Подставить иконку выбора аудиоустройства (динамик/телефон)
-        imageVector = null,
+        imageVector = BrokenSolar.VideoAudioSound.Soundwave,
         shape = leftPillShape,
         onClick = onOutputDeviceClick,
         modifier = Modifier.size(width = mDimens.macro8, height = mDimens.macro7),
     )
     SegmentedIconButton(
-        // TODO: Подставить иконку очереди воспроизведения (Playlist)
-        imageVector = null,
+        imageVector = BrokenSolar.List.Playlist2,
         shape = rightPillShape,
         onClick = onQueueClick,
         modifier = Modifier.size(width = mDimens.macro8, height = mDimens.macro7),
@@ -302,22 +310,21 @@ private fun TrackArtworkContainer(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val scale by animateFloatAsState(
+    val scale = animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0.94f,
         animationSpec = mMotion.mediumSpatialSpec(),
         label = "ArtworkScale",
     )
 
-    val shape = mShapes.extraLarge
+    val materialShape = mShapes.medium
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .aspectRatio(1f)
-            .clip(shape)
             .graphicsLayer {
-                // Чтение анимации в drawing phase — без рекомпозиции
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
+                shape = materialShape
                 clip = true
             }
             .background(mColors.surfaceContainerHighest),
@@ -331,12 +338,11 @@ private fun TrackArtworkContainer(
 @Composable
 private fun TrackArtworkContent(
     poster: String?,
-) {
+) =
     EchoFlowRemoteImage(
         model = poster,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
     )
-}
 
 // =========================================================================
 // TRACK HEADER (Название, автор, кнопка текста песни)
@@ -382,8 +388,7 @@ private fun RowScope.TrackHeaderContent(
         modifier = Modifier.weight(1f),
     )
     SurfaceCircleIconButton(
-        // TODO: Подставить иконку текста песни (Lyrics)
-        imageVector = null,
+        imageVector = BrokenSolar.TextFormatting.Text,
         onClick = onLyricsClick,
     )
 }
@@ -908,24 +913,21 @@ private fun SecondaryControlsBarContent(
     )
 
     SecondaryToggleSegment(
-        // TODO: Подставить иконку Shuffle (например, LinearSolar.VideoAudioSound.Shuffle)
-        imageVector = null,
+        imageVector = BrokenSolar.VideoAudioSound.Shuffle,
         isSelected = isShuffleEnabled,
         shape = startSegmentShape,
         onClick = onShuffleClick,
         modifier = itemModifier,
     )
     SecondaryToggleSegment(
-        // TODO: Подставить иконку Repeat (например, LinearSolar.VideoAudioSound.Repeat)
-        imageVector = null,
+        imageVector = BrokenSolar.VideoAudioSound.Repeat,
         isSelected = isRepeatEnabled,
         shape = middleSegmentShape,
         onClick = onRepeatClick,
         modifier = itemModifier,
     )
     SecondaryToggleSegment(
-        // TODO: Подставить иконку Heart / Favorite
-        imageVector = null,
+        imageVector = BrokenSolar.Like.Heart,
         isSelected = isFavorite,
         shape = endSegmentShape,
         onClick = onFavoriteClick,
@@ -935,7 +937,7 @@ private fun SecondaryControlsBarContent(
 
 @Composable
 private fun SecondaryToggleSegment(
-    imageVector: ImageVector?,
+    imageVector: ImageVector,
     isSelected: Boolean,
     shape: Shape,
     onClick: () -> Unit,
@@ -985,7 +987,7 @@ private fun SecondaryToggleSegmentContainer(
 
 @Composable
 private fun SurfaceCircleIconButton(
-    imageVector: ImageVector?,
+    imageVector: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
@@ -1017,7 +1019,7 @@ private fun SurfaceCircleIconButtonContainer(
 
 @Composable
 private fun SegmentedIconButton(
-    imageVector: ImageVector?,
+    imageVector: ImageVector,
     shape: Shape,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1050,27 +1052,12 @@ private fun SegmentedIconButtonContainer(
     }
 
 @Composable
-private fun IconOrPlaceholderContent(
-    imageVector: ImageVector?,
-) {
-    if (imageVector != null) {
-        EchoFlowIcon(
-            imageVector = imageVector,
-            tint = LocalContentColor.current,
-            modifier = Modifier.size(mDimens.macro1),
-        )
-    } else {
-        // TODO: Удалить placeholder после подстановки всех Solar-иконок
-        val tint = LocalContentColor.current
-        Spacer(
-            modifier = Modifier
-                .size(mDimens.micro8)
-                .drawBehind {
-                    drawCircle(color = tint.copy(alpha = 0.5f))
-                },
-        )
-    }
-}
+private fun IconOrPlaceholderContent(imageVector: ImageVector) =
+    EchoFlowIcon(
+        imageVector = imageVector,
+        tint = LocalContentColor.current,
+        modifier = Modifier.size(mDimens.macro1),
+    )
 
 // =========================================================================
 // PREVIEW
@@ -1081,9 +1068,9 @@ private fun IconOrPlaceholderContent(
 private fun ExpandedPlayerPreview() =
     ExpandedPlayer(
         track = PlayerTrack(
-            id = 2361, poster = "comprehensam", title = "hendrerit", author = raw("")
+            id = 2361, poster = "comprehensam", title = "hendrerit", author = raw("usedcvnt")
         ),
-        status = PlaybackStatus.Idle,
+        status = PlaybackStatus.Playing,
         durationFormatted = "02:44",
         isShuffleEnabled = false,
         isRepeatEnabled = false,
