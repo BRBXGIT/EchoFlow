@@ -77,6 +77,9 @@ import dev.chiksmedina.solar.broken.textformatting.Text
 import dev.chiksmedina.solar.broken.videoaudiosound.Repeat
 import dev.chiksmedina.solar.broken.videoaudiosound.Shuffle
 import dev.chiksmedina.solar.broken.videoaudiosound.Soundwave
+import echoflow.feature.player.generated.resources.Res
+import echoflow.feature.player.generated.resources.player_expanded_now_playing_label
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ExpandedPlayer(
@@ -198,7 +201,7 @@ private fun RowScope.TopPlayerBarContent(
         onClick = onCollapseClick,
     )
     TopBarTitle(
-        text = "Now playing", // TODO
+        text = stringResource(Res.string.player_expanded_now_playing_label),
         modifier = Modifier.weight(1f),
     )
     TopBarActionGroup(
