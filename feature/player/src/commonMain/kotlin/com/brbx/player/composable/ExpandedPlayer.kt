@@ -1073,9 +1073,6 @@ private fun IconContent(imageVector: ImageVector) =
 // =========================================================================
 
 @Composable
-private fun getSystemPaddings(): PaddingValues = WindowInsets.statusBars.asPaddingValues()
-
-@Composable
 private fun ColumnScope.FullWeightSpacer() = Spacer(modifier = Modifier.weight(1f))
 
 @Composable
