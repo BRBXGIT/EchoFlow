@@ -12,15 +12,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +33,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -38,11 +44,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
@@ -82,6 +91,7 @@ import dev.chiksmedina.solar.broken.videoaudiosound.Soundwave
 import echoflow.feature.player.generated.resources.Res
 import echoflow.feature.player.generated.resources.player_expanded_now_playing_label
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 @Composable
 fun ExpandedPlayer(
@@ -102,19 +112,18 @@ fun ExpandedPlayer(
             onOutputDeviceClick = { /* TODO */ },
             onQueueClick = { /* TODO */ },
         )
-        Spacer(modifier = Modifier.height(mDimens.macro2))
+        FullWeightSpacer()
         TrackArtwork(
             poster = track.poster,
             isPlaying = status == PlaybackStatus.Playing,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(modifier = Modifier.height(mDimens.macro3))
         TrackHeader(
             title = track.title,
             author = track.author,
             onLyricsClick = { /* TODO */ },
         )
-        Spacer(modifier = Modifier.height(mDimens.macro1))
+        FullWeightSpacer()
         SeekBarSection(
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
@@ -123,14 +132,14 @@ fun ExpandedPlayer(
                 dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
             },
         )
-        Spacer(modifier = Modifier.weight(1f))
+        Micro8Spacer()
         MainPlaybackControls(
             isPlaying = status == PlaybackStatus.Playing,
             onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
             onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
             onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
         )
-        Spacer(modifier = Modifier.weight(1f))
+        Micro8Spacer()
         SecondaryControlsBar(
             isShuffleEnabled = isShuffleEnabled,
             isRepeatEnabled = isRepeatEnabled,
@@ -151,12 +160,13 @@ private fun ExpandedPlayerContainer(
         modifier = modifier
             .fillMaxSize()
             .background(mColors.surfaceContainerLow)
+            .systemBarsPadding()
             .padding(
                 horizontal = mDimens.macro2,
                 vertical = mDimens.micro8,
             ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
             content()
         }
     }
@@ -189,7 +199,7 @@ private fun TopPlayerBarContainer(
         content = content,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro8),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth()
     )
 
 @Composable
@@ -455,7 +465,7 @@ private fun SeekBarSectionContainer(
 ) =
     Column(
         content = content,
-        verticalArrangement = Arrangement.spacedBy(mDimens.micro4),
+        verticalArrangement = Arrangement.spacedBy(mDimens.micro1),
         modifier = modifier.fillMaxWidth(),
     )
 
@@ -562,6 +572,30 @@ private fun TimeText(
 // MAIN PLAYBACK CONTROLS (M3 Toggle & Circle Buttons)
 // =========================================================================
 
+@Immutable
+data class ColorPair(
+    val container: Color,
+    val content: Color,
+)
+
+private val PrimaryControlColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.primary,
+        content = mColors.onPrimary,
+    )
+
+private val SecondaryControlColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.secondary,
+        content = mColors.onSecondary,
+    )
+
+private val TertiaryControlColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.tertiary,
+        content = mColors.onTertiary,
+    )
+
 private const val PressedBtnScale = 0.92f
 private const val UnpressedBtnScale = 1f
 
@@ -630,6 +664,7 @@ private fun LargePlayPauseButton(
     }
 
 private val ControlButtonSize @Composable @ReadOnlyComposable get() = mDimens.macro8 + mDimens.macro6
+private val ControlButtonRadius @Composable @ReadOnlyComposable get() = mShapes.largeRadius
 
 @Composable
 private fun LargePlayPauseButtonContainer(
@@ -648,21 +683,22 @@ private fun LargePlayPauseButtonContainer(
     )
 
     val cornerRadius = animateDpAsState(
-        targetValue = if (isPlaying) mShapes.largeRadius else ControlButtonSize / 2,
+        targetValue = if (isPlaying) ControlButtonRadius else ControlButtonSize / 2,
         animationSpec = mMotion.fastSpatialSpec(),
     )
 
+    val secondaryPair = PrimaryControlColors
+    val tertiaryPair = TertiaryControlColors
     val containerColor = animateColorAsState(
-        targetValue = if (isPlaying) mColors.primary else mColors.primaryContainer,
+        targetValue = if (isPlaying) secondaryPair.container else tertiaryPair.container,
         animationSpec = mMotion.nonSpatialFastSpec(),
     )
-    val contentColor = if (isPlaying) mColors.onPrimary else mColors.onPrimaryContainer
+    val contentColor = if (isPlaying) secondaryPair.content else tertiaryPair.content
 
-    val width = ControlButtonSize + mDimens.micro8
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(width, height = ControlButtonSize)
+            .size(ControlButtonSize)
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
@@ -683,6 +719,8 @@ private fun LargePlayPauseButtonContainer(
     }
 }
 
+private val PlayPauseButtonIconSize @Composable @ReadOnlyComposable get() = mDimens.macro4
+
 @Composable
 private fun LargePlayPauseButtonContent(
     isPlaying: Boolean,
@@ -690,7 +728,7 @@ private fun LargePlayPauseButtonContent(
     EchoFlowIcon(
         imageVector = if (isPlaying) BoldSolar.VideoAudioSound.Pause else BoldSolar.VideoAudioSound.Play,
         tint = LocalContentColor.current,
-        modifier = Modifier.size(mDimens.macro3),
+        modifier = Modifier.size(PlayPauseButtonIconSize),
     )
 
 @Composable
@@ -702,6 +740,8 @@ private fun LargeStepButton(
     LargeStepButtonContainer(onClick, modifier) {
         LargeStepButtonContent(imageVector)
     }
+
+private const val StepButtonSizeDivider = 1.2
 
 @Composable
 private fun LargeStepButtonContainer(
@@ -717,47 +757,84 @@ private fun LargeStepButtonContainer(
         animationSpec = mMotion.pressGestureSpec(),
     )
 
+    val primaryPair = PrimaryControlColors
+    val radius = ControlButtonRadius
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(ControlButtonSize)
+            .size(getStepButtonSize())
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
-                shape = CircleShape
+                shape = RoundedCornerShape(radius)
                 clip = true
             }
-            .background(mColors.secondaryContainer)
+            .background(primaryPair.container)
             .clickable(
                 interactionSource = interactionSource,
                 onClick = onClick,
             ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSecondaryContainer) {
+        CompositionLocalProvider(LocalContentColor provides primaryPair.content) {
             content()
         }
     }
 }
 
 @Composable
-private fun LargeStepButtonContent(
-    imageVector: ImageVector,
-) =
+private fun LargeStepButtonContent(imageVector: ImageVector) =
     EchoFlowIcon(
         imageVector = imageVector,
         tint = LocalContentColor.current,
-        modifier = Modifier.size(mDimens.macro2),
+        modifier = Modifier.size(getStepButtonIconSize()),
     )
+
+@Composable
+private fun getStepButtonSize(): Dp = modifySize(ControlButtonSize)
+
+@Composable
+private fun getStepButtonIconSize(): Dp = modifySize(PlayPauseButtonIconSize)
+
+private fun modifySize(size: Dp): Dp = (size.value / StepButtonSizeDivider).roundToInt().dp
 
 // =========================================================================
 // SECONDARY CONTROLS BAR (M3 Button Group)
 // =========================================================================
 
 private enum class ButtonGroupPosition {
-    Start,
-    Middle,
-    End,
+    Start {
+        @Composable
+        override fun getColorPair(isSelected: Boolean): ColorPair =
+            getColorPairInternal(isSelected, PrimaryControlColors)
+    },
+    Middle {
+        @Composable
+        override fun getColorPair(isSelected: Boolean): ColorPair =
+            getColorPairInternal(isSelected, SecondaryControlColors)
+    },
+    End {
+        @Composable
+        override fun getColorPair(isSelected: Boolean): ColorPair =
+            getColorPairInternal(isSelected, TertiaryControlColors)
+    };
+
+    @Composable
+    abstract fun getColorPair(isSelected: Boolean): ColorPair
+
+    @Composable
+    protected fun getColorPairInternal(
+        isSelected: Boolean,
+        activePair: ColorPair,
+    ): ColorPair =
+        ColorPair(
+            container = if (isSelected) activePair.container else mColors.surfaceContainerHighest,
+            content = if (isSelected) activePair.content else mColors.onSurface,
+        )
 }
+
+private val SecondaryButtonWidth @Composable @ReadOnlyComposable get() = mDimens.macro8 + mDimens.macro3
+private val SecondaryButtonHeight @Composable @ReadOnlyComposable get() = mDimens.macro8 + mDimens.micro3
+private val SecondaryButtonRadius @Composable @ReadOnlyComposable get() = SecondaryButtonHeight / 2
 
 @Composable
 private fun SecondaryControlsBar(
@@ -790,7 +867,7 @@ private fun SecondaryControlsBarContainer(
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro2),
         modifier = modifier
             .clip(CircleShape)
-            .background(mColors.surfaceContainer)
+            .background(mColors.surfaceContainerHigh)
             .padding(all = mDimens.micro4),
     ) {
         CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
@@ -808,8 +885,8 @@ private fun SecondaryControlsBarContent(
     onFavoriteClick: () -> Unit,
 ) {
     val itemModifier = Modifier.size(
-        width = mDimens.macro8 + mDimens.macro3,
-        height = mDimens.macro8,
+        width = SecondaryButtonWidth,
+        height = SecondaryButtonHeight,
     )
 
     SecondaryToggleSegment(
@@ -849,7 +926,7 @@ private fun SecondaryToggleSegment(
         onClick = onClick,
         modifier = modifier,
     ) {
-        IconContent(imageVector = imageVector)
+        IconContent(imageVector)
     }
 
 @Composable
@@ -860,7 +937,7 @@ private fun SecondaryToggleSegmentContainer(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val fullRoundRadius = mDimens.macro8 / 2
+    val fullRoundRadius = SecondaryButtonRadius
     val innerCornerRadius = mShapes.smallRadius
 
     val targetStartRadius = if (isSelected || position == ButtonGroupPosition.Start) {
@@ -884,11 +961,12 @@ private fun SecondaryToggleSegmentContainer(
         animationSpec = mMotion.fastSpatialSpec(),
     )
 
+    val colorPair = position.getColorPair(isSelected)
     val containerColor = animateColorAsState(
-        targetValue = if (isSelected) mColors.tertiaryContainer else mColors.surfaceContainerHighest,
+        targetValue = colorPair.container,
         animationSpec = mMotion.nonSpatialFastSpec(),
     )
-    val contentColor = if (isSelected) mColors.onTertiaryContainer else mColors.onSurfaceVariant
+    val contentColor = colorPair.content
 
     Box(
         contentAlignment = Alignment.Center,
@@ -927,6 +1005,8 @@ private fun SurfaceCircleIconButton(
         IconContent(imageVector = imageVector)
     }
 
+private const val SurfaceIconAlpha = 0.7f
+
 @Composable
 private fun SurfaceCircleIconButtonContainer(
     onClick: () -> Unit,
@@ -938,7 +1018,7 @@ private fun SurfaceCircleIconButtonContainer(
         modifier = modifier
             .size(mDimens.macro7)
             .clip(CircleShape)
-            .background(mColors.surfaceContainerHighest)
+            .background(mColors.surfaceContainerHighest.copy(alpha = SurfaceIconAlpha))
             .clickable(onClick = onClick),
     ) {
         CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
@@ -972,7 +1052,7 @@ private fun SegmentedIconButtonContainer(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
-            .background(mColors.surfaceContainerHighest)
+            .background(mColors.surfaceContainerHighest.copy(alpha = SurfaceIconAlpha))
             .clickable(onClick = onClick),
     ) {
         CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
@@ -989,6 +1069,19 @@ private fun IconContent(imageVector: ImageVector) =
     )
 
 // =========================================================================
+// Helpers
+// =========================================================================
+
+@Composable
+private fun getSystemPaddings(): PaddingValues = WindowInsets.statusBars.asPaddingValues()
+
+@Composable
+private fun ColumnScope.FullWeightSpacer() = Spacer(modifier = Modifier.weight(1f))
+
+@Composable
+private fun Micro8Spacer() = Spacer(modifier = Modifier.height(mDimens.micro8))
+
+// =========================================================================
 // PREVIEW
 // =========================================================================
 
@@ -1002,7 +1095,7 @@ private fun ExpandedPlayerPreview() =
             title = "hendrerit",
             author = raw("usedcvnt"),
         ),
-        status = PlaybackStatus.Playing,
+        status = PlaybackStatus.Stopped,
         durationFormatted = "02:44",
         isShuffleEnabled = true,
         isRepeatEnabled = true,

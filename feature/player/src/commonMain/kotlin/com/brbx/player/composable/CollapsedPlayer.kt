@@ -78,7 +78,7 @@ private fun PlayerContainer(
             .background(mColors.surfaceContainerHigh)
             .padding(all = mDimens.micro8),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
             content()
         }
     }
@@ -102,7 +102,7 @@ private fun TrackLabels(
     author: CommonText,
     modifier: Modifier = Modifier,
 ) =
-    Column(modifier = modifier) {
+    Column(modifier) {
         TrackLabelsContent(
             title = title,
             author = author,
@@ -197,10 +197,10 @@ private fun PlayPauseButtonContainer(
         modifier = modifier
             .size(mDimens.macro6)
             .clip(CircleShape)
-            .background(mColors.primary)
+            .background(mColors.tertiary)
             .clickable(onClick = onClick)
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onPrimary) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onTertiary) {
             content()
         }
     }
@@ -213,7 +213,7 @@ private fun PlayPauseButtonContent(
         imageVector = if (isPlaying) BoldSolar.VideoAudioSound.Pause else BoldSolar.VideoAudioSound.Play,
         tint = LocalContentColor.current,
         modifier = Modifier
-            .size(mDimens.macro2)
+            .size(mDimens.macro1)
             .padding(mDimens.micro1)
     )
 
@@ -245,10 +245,7 @@ private fun MediaIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    MediaIconButtonContainer(
-        onClick = onClick,
-        modifier = modifier,
-    ) {
+    MediaIconButtonContainer(onClick, modifier) {
         MediaIconButtonContent(imageVector = imageVector)
     }
 
@@ -263,10 +260,10 @@ private fun MediaIconButtonContainer(
         modifier = modifier
             .size(mDimens.macro4)
             .clip(CircleShape)
-            .background(mColors.secondaryContainer)
+            .background(mColors.tertiary)
             .clickable(onClick = onClick)
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSecondaryContainer) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onTertiary) {
             content()
         }
     }
@@ -279,7 +276,7 @@ private fun MediaIconButtonContent(
         imageVector = imageVector,
         tint = LocalContentColor.current,
         modifier = Modifier
-            .size(mDimens.macro1)
+            .size(mDimens.micro8)
             .padding(mDimens.micro1)
     )
 

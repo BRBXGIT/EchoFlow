@@ -5,17 +5,25 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.common_app.composable.NavSuite
 import com.brbx.common_app.model.AppEffect
 import com.brbx.common_app.view_model.AppViewModel
 import com.brbx.design_system.components.di.LocalCurrentPlayingTrackId
 import com.brbx.design_system.components.di.LocalCurrentPlayingTrackPaused
+import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.feature_common.composable.HandleEchoFlowEffects
+import com.brbx.feature_common.utils.raw
 import com.brbx.navigation.EchoFlowNavGraph
 import com.brbx.navigation.LocalNavigator
 import com.brbx.navigation.Navigator
 import com.brbx.navigation.rememberNavigator
+import com.brbx.player.composable.ExpandablePlayer
+import com.brbx.player.composable.PlayerSheetState
+import com.brbx.player.composable.PlayerSheetValue
+import com.brbx.player.model.PlayerTrack
 import com.brbx.player.view_model.PlayerViewModel
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.serialization.modules.SerializersModule
@@ -49,6 +57,20 @@ fun EchoFlowApp(deeplink: String?) {
             EchoFlowNavGraph()
         }
     }
+
+    ExpandablePlayer(
+        track = PlayerTrack(
+            id = 9662, poster = "vis", title = "graeco", author = raw("faffdsf")
+        ),
+        status = PlaybackStatus.Playing,
+        durationFormatted = "vix",
+        isShuffleEnabled = false,
+        isRepeatEnabled = false,
+        isFavorite = false,
+        progressProvider = { 0.33f },
+        currentTimeProvider = { "03:44" },
+        dispatchIntent = {},
+    )
 }
 
 @Composable
