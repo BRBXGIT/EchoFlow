@@ -44,8 +44,8 @@ import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
-import com.brbx.design_system.components.components.currentPlayingTrackId
 import com.brbx.design_system.components.containers.ScrollableLazyHorizontalStaggeredGrid
+import com.brbx.design_system.components.di.currentPlayingTrackId
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -181,7 +181,8 @@ private fun RecentTracksGrid(
     rowCount: Int,
     onTrackClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-) =
+) {
+    val currentPlayingId = currentPlayingTrackId
     TracksCrossfade(
         modifier = modifier,
         loading = recentLoading,
@@ -192,7 +193,7 @@ private fun RecentTracksGrid(
                 modifier = Modifier.fillMaxWidth(),
                 rowCount = rowCount,
             ) {
-                tracks(currentTracks, onTrackClick)
+                tracks(currentPlayingId, currentTracks, onTrackClick)
             }
         },
         loadingContent = {
@@ -206,6 +207,7 @@ private fun RecentTracksGrid(
             ) { loading() }
         },
     )
+}
 
 @Composable
 private fun Empty() =
@@ -222,12 +224,15 @@ private fun Empty() =
         )
     }
 
-private fun LazyStaggeredGridScope.tracks(tracks: ImmutableList<TrackItem>, onTrackClick: (Int) -> Unit) =
+private fun LazyStaggeredGridScope.tracks(
+    currentPlayingId: Long?,
+    tracks: ImmutableList<TrackItem>,
+    onTrackClick: (Int) -> Unit
+) =
     itemsIndexed(
         items = tracks,
         key = { _, track -> track.id },
     ) { index, track ->
-        val currentPlayingId = currentPlayingTrackId
         val itemWidth = remember(track.id) { calculateTrackContentWidth(key = track.id) }
         RecentTrackItem(
             track = track,

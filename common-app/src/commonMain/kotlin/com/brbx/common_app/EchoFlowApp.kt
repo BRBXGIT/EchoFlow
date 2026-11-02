@@ -9,8 +9,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.common_app.composable.NavSuite
 import com.brbx.common_app.model.AppEffect
 import com.brbx.common_app.view_model.AppViewModel
-import com.brbx.design_system.components.components.LocalCurrentPlayingTrackId
-import com.brbx.design_system.components.components.LocalCurrentPlayingTrackPaused
+import com.brbx.design_system.components.di.LocalCurrentPlayingTrackId
+import com.brbx.design_system.components.di.LocalCurrentPlayingTrackPaused
 import com.brbx.feature_common.composable.HandleEchoFlowEffects
 import com.brbx.navigation.EchoFlowNavGraph
 import com.brbx.navigation.LocalNavigator

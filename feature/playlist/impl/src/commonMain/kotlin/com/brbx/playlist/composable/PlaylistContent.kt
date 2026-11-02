@@ -40,8 +40,8 @@ import com.brbx.design_system.components.components.ButtonWithIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
-import com.brbx.design_system.components.components.currentPlayingTrackId
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
+import com.brbx.design_system.components.di.currentPlayingTrackId
 import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -78,6 +78,7 @@ internal fun PlaylistContent(
 ) {
     val listState = rememberLazyListState()
 
+    val currentPlayingTrackId = currentPlayingTrackId
     PaginatedLazyColumn(
         state = listState,
         modifier = modifier,
@@ -91,6 +92,7 @@ internal fun PlaylistContent(
         ),
     ) {
         playlistContent(
+            currentPlayingId = currentPlayingTrackId,
             listState = listState,
             playlistName = playlistName,
             tracks = tracks,
@@ -107,6 +109,7 @@ internal fun PlaylistContent(
 }
 
 private fun LazyListScope.playlistContent(
+    currentPlayingId: Long?,
     playlistName: String,
     tracks: ImmutableList<TrackItem>,
     listState: LazyListState,
@@ -155,7 +158,6 @@ private fun LazyListScope.playlistContent(
         items = tracks,
         key = { index, item -> "${item.id}_$index" },
     ) { index, track ->
-        val currentPlayingId = currentPlayingTrackId
         TrackItem(
             onClick = { onTrackClick(index) },
             trackItem = track,

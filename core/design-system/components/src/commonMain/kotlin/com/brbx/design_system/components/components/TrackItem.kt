@@ -43,6 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.design_system.components.di.currentPlayingTrackId
+import com.brbx.design_system.components.di.currentPlayingTrackPaused
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -53,12 +55,6 @@ import echoflow.core.design_system.components.generated.resources.unknown_artist
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.sin
-
-val LocalCurrentPlayingTrackId = compositionLocalOf<Long?> { null }
-val LocalCurrentPlayingTrackPaused = compositionLocalOf<Boolean?> { null }
-
-val currentPlayingTrackId @Composable @ReadOnlyComposable get() = LocalCurrentPlayingTrackId.current
-val currentPlayingTrackPaused @Composable @ReadOnlyComposable get() = LocalCurrentPlayingTrackPaused.current
 
 @Immutable
 data class TrackItem(
