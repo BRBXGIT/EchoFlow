@@ -42,7 +42,7 @@ import dev.chiksmedina.solar.bold.videoaudiosound.SkipNext
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipPrevious
 
 @Composable
-fun CollapsedPlayer(
+internal fun CollapsedPlayer(
     currentTrack: PlayerTrack,
     isPlaying: Boolean,
     modifier: Modifier = Modifier,

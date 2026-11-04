@@ -90,7 +90,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 @Composable
-fun ExpandedPlayer(
+internal fun ExpandedPlayer(
     track: PlayerTrack,
     status: PlaybackStatus,
     durationFormatted: String,
