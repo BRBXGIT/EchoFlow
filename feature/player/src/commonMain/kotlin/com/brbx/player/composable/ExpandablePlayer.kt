@@ -2,9 +2,7 @@ package com.brbx.player.composable
 
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -35,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
+import com.brbx.design_system.theme.mMotion
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
@@ -43,47 +42,64 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+@Composable
+fun rememberPlayerSheetState(
+    initialValue: PlayerSheetValue = PlayerSheetValue.Collapsed,
+): PlayerSheetState {
+    val scope = rememberCoroutineScope()
+    val animationSpec = mMotion.mediumSpatialSpec<Float>()
+    return remember(scope) {
+        PlayerSheetStateImpl(
+            initialValue = initialValue,
+            coroutineScope = scope,
+            animationSpec = animationSpec
+        )
+    }
+}
+
 enum class PlayerSheetValue {
     Collapsed,
     Expanded,
 }
 
 @Stable
-class PlayerSheetState(
+interface PlayerSheetState {
+    val dragRangePx: Float
+    val progress: Float
+    val isExpanded: Boolean
+    val draggableState: DraggableState
+
+    fun onDragStarted()
+    fun onDragStopped(velocityPxPerSec: Float)
+    fun expand()
+    fun collapse()
+    fun toggle()
+}
+
+@Stable
+private class PlayerSheetStateImpl(
     initialValue: PlayerSheetValue = PlayerSheetValue.Collapsed,
     private val coroutineScope: CoroutineScope,
-    private val animationSpec: AnimationSpec<Float> = spring(
-        dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = Spring.StiffnessMediumLow,
-    ),
-) {
+    private val animationSpec: AnimationSpec<Float>,
+) : PlayerSheetState {
     private var _progress by mutableFloatStateOf(
         if (initialValue == PlayerSheetValue.Expanded) 1f else 0f
     )
     private var settleJob: Job? = null
 
-    internal var dragRangePx: Float = 1f
-
-    /**
-     * Прогресс открытия плеера: 0f — свернут, 1f — развернут.
-     * Чтение внутри layout / draw / graphicsLayer не вызывает рекомпозицию.
-     */
-    val progress: Float
-        get() = _progress
-
-    val isExpanded: Boolean
-        get() = _progress > 0.5f
-
-    internal val draggableState = DraggableState { deltaPx ->
+    override var dragRangePx = 1f
+    override val progress get() = _progress
+    override val isExpanded get() = progress > 0.5f
+    override val draggableState = DraggableState { deltaPx ->
         val range = dragRangePx.coerceAtLeast(1f)
         _progress = (_progress - deltaPx / range).coerceIn(0f, 1f)
     }
 
-    internal fun onDragStarted() {
+    override fun onDragStarted() {
         settleJob?.cancel()
     }
 
-    internal fun onDragStopped(velocityPxPerSec: Float) {
+    override fun onDragStopped(velocityPxPerSec: Float) {
         val range = dragRangePx.coerceAtLeast(1f)
         val velocityProgress = -velocityPxPerSec / range
 
@@ -96,11 +112,11 @@ class PlayerSheetState(
         animateTo(targetValue, velocityProgress)
     }
 
-    fun expand() = animateTo(1f)
+    override fun expand() = animateTo(1f)
 
-    fun collapse() = animateTo(0f)
+    override fun collapse() = animateTo(0f)
 
-    fun toggle() = if (isExpanded) collapse() else expand()
+    override fun toggle() = if (isExpanded) collapse() else expand()
 
     private fun animateTo(target: Float, initialVelocity: Float = 0f) {
         settleJob?.cancel()
@@ -122,23 +138,6 @@ class PlayerSheetState(
     }
 }
 
-@Composable
-fun rememberPlayerSheetState(
-    initialValue: PlayerSheetValue = PlayerSheetValue.Collapsed,
-): PlayerSheetState {
-    val scope = rememberCoroutineScope()
-    return remember(scope) {
-        PlayerSheetState(
-            initialValue = initialValue,
-            coroutineScope = scope,
-        )
-    }
-}
-
-/**
- * Готовый компонент плеера, объединяющий [CollapsedPlayer] и [ExpandedPlayer]
- * с бесшовной жеcтовой анимацией открытия/закрытия.
- */
 @Composable
 fun ExpandablePlayer(
     track: PlayerTrack,
@@ -185,11 +184,8 @@ fun ExpandablePlayer(
     )
 }
 
-/**
- * Универсальный контейнер морфинга между свернутым и развернутым UI плеера.
- */
 @Composable
-fun ExpandablePlayerContainer(
+private fun ExpandablePlayerContainer(
     state: PlayerSheetState,
     collapsedContent: @Composable () -> Unit,
     expandedContent: @Composable () -> Unit,
