@@ -56,10 +56,12 @@ fun ExpandablePlayer(
     modifier: Modifier = Modifier,
     state: PlayerSheetState = rememberPlayerSheetState(),
     collapsedHorizontalPadding: Dp = mDimens.micro8,
+    collapsedBottomPadding: Dp = mDimens.macro8,
 ) =
     ExpandablePlayerContainer(
         state = state,
         collapsedHorizontalPadding = collapsedHorizontalPadding,
+        collapsedBottomPadding = collapsedBottomPadding,
         modifier = modifier,
         collapsedContent = {
             CollapsedPlayer(
@@ -188,7 +190,7 @@ private fun ExpandablePlayerContainer(
     expandedContent: @Composable () -> Unit,
     modifier: Modifier,
     collapsedHorizontalPadding: Dp,
-    collapsedBottomPadding: Dp = mDimens.macro8,
+    collapsedBottomPadding: Dp,
     draggingCornerRadius: Dp = 28.dp,
     scrimColor: Color = Color.Black,
 ) {
@@ -296,8 +298,8 @@ private fun ExpandablePlayerContainer(
                 val progress = state.progress
                 val currentTop = lerp(collapsedTop.toFloat(), 0f, progress).roundToInt()
 
-                val collapsedAlpha = (1f - (progress / 0.25f)).coerceIn(0f, 1f)
-                val expandedAlpha = ((progress - 0.08f) / 0.57f).coerceIn(0f, 1f)
+                val collapsedAlpha = 1f - FastOutSlowInEasing.transform((progress / 0.4f).coerceIn(0f, 1f))
+                val expandedAlpha = FastOutSlowInEasing.transform(((progress - 0.2f) / 0.6f).coerceIn(0f, 1f))
 
                 val sideFraction = ((progress - 0.15f) / 0.4f).coerceIn(0f, 1f)
                 val collapsedX = lerp(horizontalPadPx.toFloat(), 0f, sideFraction).roundToInt()
