@@ -142,7 +142,7 @@ private fun Buttons(
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    ButtonsContainer(modifier = modifier) {
+    ButtonsContainer(modifier) {
         ButtonsContent(
             isPlaying = isPlaying,
             onPreviousClick = onPreviousClick,
@@ -199,10 +199,10 @@ private fun PlayPauseButtonContainer(
         modifier = modifier
             .size(mDimens.macro6)
             .clip(CircleShape)
-            .background(mColors.tertiary)
+            .background(mColors.primary)
             .clickable(onClick = onClick)
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onTertiary) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onPrimary) {
             content()
         }
     }
@@ -262,10 +262,10 @@ private fun MediaIconButtonContainer(
         modifier = modifier
             .size(mDimens.macro4)
             .clip(CircleShape)
-            .background(mColors.tertiary)
+            .background(mColors.primary)
             .clickable(onClick = onClick)
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onTertiary) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onPrimary) {
             content()
         }
     }
