@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,6 +56,7 @@ import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.MarqueeText
 import com.brbx.design_system.components.components.WavySlider
+import com.brbx.design_system.components.utils.rememberIsLargeScreen
 import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -92,6 +96,10 @@ import kotlin.math.roundToInt
 
 internal val ExpandedContainerColor @Composable get() = mColors.surfaceContainerLow
 
+private val WideContentMaxWidth = 1240.dp
+private val WideArtworkMaxSize = 480.dp
+private val WideControlDeckMaxWidth = 540.dp
+
 @Composable
 internal fun ExpandedPlayer(
     track: PlayerTrack,
@@ -104,72 +112,483 @@ internal fun ExpandedPlayer(
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
     modifier: Modifier = Modifier,
+    onCollapseClick: () -> Unit = {},
 ) =
-    ExpandedPlayerContainer(modifier) {
-        TopPlayerBar(
-            onCollapseClick = { /* TODO */ },
-            onOutputDeviceClick = { /* TODO */ },
-            onQueueClick = { /* TODO */ },
-        )
-        FullWeightSpacer()
-        TrackArtwork(
-            poster = track.poster,
-            isPlaying = status.isPlaying(),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(mDimens.micro4))
-        TrackHeader(
-            title = track.title,
-            author = track.author,
-            onLyricsClick = { /* TODO */ },
-        )
-        FullWeightSpacer()
-        SeekBarSection(
-            progressProvider = progressProvider,
-            currentTimeProvider = currentTimeProvider,
-            durationFormatted = durationFormatted,
-            onSeek = { progress ->
-                dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
-            },
-        )
-        Micro8Spacer()
-        MainPlaybackControls(
-            isPlaying = status.isPlaying(),
-            onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
-            onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
-            onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
-        )
-        Micro8Spacer()
-        SecondaryControlsBar(
-            isShuffleEnabled = isShuffleEnabled,
-            isRepeatEnabled = isRepeatEnabled,
-            isFavorite = isFavorite,
-            onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
-            onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
-            onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
-        )
+    ExpandedPlayerAdaptiveContainer(modifier) {
+        val isLargeScreen = rememberIsLargeScreen()
+
+        if (isLargeScreen) {
+            WideExpandedPlayer(
+                track = track,
+                status = status,
+                durationFormatted = durationFormatted,
+                isShuffleEnabled = isShuffleEnabled,
+                isRepeatEnabled = isRepeatEnabled,
+                isFavorite = isFavorite,
+                progressProvider = progressProvider,
+                currentTimeProvider = currentTimeProvider,
+                dispatchIntent = dispatchIntent,
+                onCollapseClick = onCollapseClick,
+            )
+        } else {
+            CompactExpandedPlayer(
+                track = track,
+                status = status,
+                durationFormatted = durationFormatted,
+                isShuffleEnabled = isShuffleEnabled,
+                isRepeatEnabled = isRepeatEnabled,
+                isFavorite = isFavorite,
+                progressProvider = progressProvider,
+                currentTimeProvider = currentTimeProvider,
+                dispatchIntent = dispatchIntent,
+                onCollapseClick = onCollapseClick,
+            )
+        }
     }
 
 @Composable
-private fun ExpandedPlayerContainer(
+private fun ExpandedPlayerAdaptiveContainer(
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable BoxScope.() -> Unit,
 ) =
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(ExpandedContainerColor)
-            .systemBarsPadding()
-            .padding(
-                horizontal = mDimens.macro2,
-                vertical = mDimens.micro8,
-            ),
+            .systemBarsPadding(),
     ) {
         CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
             content()
         }
     }
+
+// =========================================================================
+// COMPACT LAYOUT (PHONES & PORTRAIT WINDOWS)
+// =========================================================================
+
+@Composable
+private fun CompactExpandedPlayer(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    onCollapseClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) =
+    CompactExpandedPlayerContainer(modifier) {
+        CompactExpandedPlayerContent(
+            track = track,
+            status = status,
+            durationFormatted = durationFormatted,
+            isShuffleEnabled = isShuffleEnabled,
+            isRepeatEnabled = isRepeatEnabled,
+            isFavorite = isFavorite,
+            progressProvider = progressProvider,
+            currentTimeProvider = currentTimeProvider,
+            dispatchIntent = dispatchIntent,
+            onCollapseClick = onCollapseClick,
+        )
+    }
+
+@Composable
+private fun CompactExpandedPlayerContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) =
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        content = content,
+        modifier = modifier
+            .fillMaxSize()
+            .padding(
+                horizontal = mDimens.macro2,
+                vertical = mDimens.micro8,
+            ),
+    )
+
+@Composable
+private fun ColumnScope.CompactExpandedPlayerContent(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    onCollapseClick: () -> Unit,
+) {
+    TopPlayerBar(
+        onCollapseClick = onCollapseClick,
+        onOutputDeviceClick = { /* TODO */ },
+        onQueueClick = { /* TODO */ },
+    )
+    CompactArtworkStage(
+        poster = track.poster,
+        isPlaying = status.isPlaying(),
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth(),
+    )
+    Spacer(modifier = Modifier.height(mDimens.micro4))
+    TrackHeader(
+        title = track.title,
+        author = track.author,
+        onLyricsClick = { /* TODO */ },
+    )
+    Spacer(modifier = Modifier.height(mDimens.macro1))
+    SeekBarSection(
+        progressProvider = progressProvider,
+        currentTimeProvider = currentTimeProvider,
+        durationFormatted = durationFormatted,
+        onSeek = { progress ->
+            dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
+        },
+    )
+    Micro8Spacer()
+    MainPlaybackControls(
+        isPlaying = status.isPlaying(),
+        onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
+        onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
+        onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
+    )
+    Micro8Spacer()
+    SecondaryControlsBar(
+        isShuffleEnabled = isShuffleEnabled,
+        isRepeatEnabled = isRepeatEnabled,
+        isFavorite = isFavorite,
+        onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
+        onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
+        onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
+    )
+}
+
+@Composable
+private fun CompactArtworkStage(
+    poster: String?,
+    isPlaying: Boolean,
+    modifier: Modifier = Modifier,
+) =
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.padding(vertical = mDimens.micro8),
+    ) {
+        TrackArtwork(
+            poster = poster,
+            isPlaying = isPlaying,
+        )
+    }
+
+// =========================================================================
+// WIDE LAYOUT (DESKTOP, JVM, TABLETS & LANDSCAPE)
+// =========================================================================
+
+@Composable
+private fun WideExpandedPlayer(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    onCollapseClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) =
+    WideExpandedPlayerContainer(modifier) {
+        WideExpandedPlayerContent(
+            track = track,
+            status = status,
+            durationFormatted = durationFormatted,
+            isShuffleEnabled = isShuffleEnabled,
+            isRepeatEnabled = isRepeatEnabled,
+            isFavorite = isFavorite,
+            progressProvider = progressProvider,
+            currentTimeProvider = currentTimeProvider,
+            dispatchIntent = dispatchIntent,
+            onCollapseClick = onCollapseClick,
+        )
+    }
+
+@Composable
+private fun WideExpandedPlayerContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) =
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        content = content,
+        modifier = modifier
+            .fillMaxSize()
+            .padding(
+                horizontal = mDimens.macro4,
+                vertical = mDimens.macro1,
+            ),
+    )
+
+@Composable
+private fun ColumnScope.WideExpandedPlayerContent(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    onCollapseClick: () -> Unit,
+) {
+    TopPlayerBar(
+        onCollapseClick = onCollapseClick,
+        onOutputDeviceClick = { /* TODO */ },
+        onQueueClick = { /* TODO */ },
+        modifier = Modifier.widthIn(max = WideContentMaxWidth),
+    )
+    Spacer(modifier = Modifier.height(mDimens.macro1))
+    WidePlayerBody(
+        track = track,
+        status = status,
+        durationFormatted = durationFormatted,
+        isShuffleEnabled = isShuffleEnabled,
+        isRepeatEnabled = isRepeatEnabled,
+        isFavorite = isFavorite,
+        progressProvider = progressProvider,
+        currentTimeProvider = currentTimeProvider,
+        dispatchIntent = dispatchIntent,
+        modifier = Modifier
+            .weight(1f)
+            .widthIn(max = WideContentMaxWidth),
+    )
+}
+
+@Composable
+private fun WidePlayerBody(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) =
+    WidePlayerBodyContainer(modifier) {
+        WidePlayerBodyContent(
+            track = track,
+            status = status,
+            durationFormatted = durationFormatted,
+            isShuffleEnabled = isShuffleEnabled,
+            isRepeatEnabled = isRepeatEnabled,
+            isFavorite = isFavorite,
+            progressProvider = progressProvider,
+            currentTimeProvider = currentTimeProvider,
+            dispatchIntent = dispatchIntent,
+        )
+    }
+
+@Composable
+private fun WidePlayerBodyContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) =
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(mDimens.macro4),
+        content = content,
+        modifier = modifier.fillMaxSize(),
+    )
+
+@Composable
+private fun RowScope.WidePlayerBodyContent(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+) {
+    WideArtworkPane(
+        poster = track.poster,
+        isPlaying = status.isPlaying(),
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight(),
+    )
+    WideControlDeckPane(
+        track = track,
+        status = status,
+        durationFormatted = durationFormatted,
+        isShuffleEnabled = isShuffleEnabled,
+        isRepeatEnabled = isRepeatEnabled,
+        isFavorite = isFavorite,
+        progressProvider = progressProvider,
+        currentTimeProvider = currentTimeProvider,
+        dispatchIntent = dispatchIntent,
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight(),
+    )
+}
+
+@Composable
+private fun WideArtworkPane(
+    poster: String?,
+    isPlaying: Boolean,
+    modifier: Modifier = Modifier,
+) =
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.padding(all = mDimens.micro8),
+    ) {
+        TrackArtwork(
+            poster = poster,
+            isPlaying = isPlaying,
+            modifier = Modifier.sizeIn(
+                maxWidth = WideArtworkMaxSize,
+                maxHeight = WideArtworkMaxSize,
+            ),
+        )
+    }
+
+@Composable
+private fun WideControlDeckPane(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) =
+    WideControlDeckPaneContainer(modifier) {
+        WideControlDeckCard(
+            track = track,
+            status = status,
+            durationFormatted = durationFormatted,
+            isShuffleEnabled = isShuffleEnabled,
+            isRepeatEnabled = isRepeatEnabled,
+            isFavorite = isFavorite,
+            progressProvider = progressProvider,
+            currentTimeProvider = currentTimeProvider,
+            dispatchIntent = dispatchIntent,
+        )
+    }
+
+@Composable
+private fun WideControlDeckPaneContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) =
+    Box(
+        contentAlignment = Alignment.Center,
+        content = content,
+        modifier = modifier,
+    )
+
+@Composable
+private fun WideControlDeckCard(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) =
+    WideControlDeckCardContainer(modifier) {
+        WideControlDeckCardContent(
+            track = track,
+            status = status,
+            durationFormatted = durationFormatted,
+            isShuffleEnabled = isShuffleEnabled,
+            isRepeatEnabled = isRepeatEnabled,
+            isFavorite = isFavorite,
+            progressProvider = progressProvider,
+            currentTimeProvider = currentTimeProvider,
+            dispatchIntent = dispatchIntent,
+        )
+    }
+
+@Composable
+private fun WideControlDeckCardContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) =
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(mDimens.macro1),
+        content = content,
+        modifier = modifier
+            .widthIn(max = WideControlDeckMaxWidth)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(mShapes.extraLargeRadius))
+            .background(mColors.surfaceContainer)
+            .padding(
+                horizontal = mDimens.macro3,
+                vertical = mDimens.macro3,
+            ),
+    )
+
+@Composable
+private fun WideControlDeckCardContent(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+) {
+    TrackHeader(
+        title = track.title,
+        author = track.author,
+        onLyricsClick = { /* TODO */ },
+    )
+    SeekBarSection(
+        progressProvider = progressProvider,
+        currentTimeProvider = currentTimeProvider,
+        durationFormatted = durationFormatted,
+        onSeek = { progress ->
+            dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
+        },
+    )
+    MainPlaybackControls(
+        isPlaying = status.isPlaying(),
+        onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
+        onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
+        onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
+    )
+    SecondaryControlsBar(
+        isShuffleEnabled = isShuffleEnabled,
+        isRepeatEnabled = isRepeatEnabled,
+        isFavorite = isFavorite,
+        onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
+        onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
+        onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
+    )
+}
 
 // =========================================================================
 // TOP BAR
@@ -199,7 +618,7 @@ private fun TopPlayerBarContainer(
         content = content,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro8),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     )
 
 @Composable
@@ -376,10 +795,9 @@ private fun TrackHeaderContainer(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro8),
+        content = content,
         modifier = modifier.fillMaxWidth(),
-    ) {
-        content()
-    }
+    )
 
 @Composable
 private fun RowScope.TrackHeaderContent(
@@ -496,7 +914,7 @@ private fun PlayerSeekbar(
     var isDragging by remember { mutableStateOf(false) }
     var dragProgress by remember { mutableFloatStateOf(0f) }
 
-    val currentProgress = if (isDragging) dragProgress else progressProvider().coerceIn(0f, 1f) // TODO Check recompositions
+    val currentProgress = if (isDragging) dragProgress else progressProvider().coerceIn(0f, 1f)
 
     WavySlider(
         value = currentProgress,
@@ -1071,9 +1489,6 @@ private fun IconContent(imageVector: ImageVector) =
 // =========================================================================
 // Helpers
 // =========================================================================
-
-@Composable
-private fun ColumnScope.FullWeightSpacer() = Spacer(modifier = Modifier.weight(1f))
 
 @Composable
 private fun Micro8Spacer() = Spacer(modifier = Modifier.height(mDimens.micro8))
