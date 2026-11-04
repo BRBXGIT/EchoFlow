@@ -43,6 +43,49 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
+fun ExpandablePlayer(
+    track: PlayerTrack,
+    status: PlaybackStatus,
+    durationFormatted: String,
+    isShuffleEnabled: Boolean,
+    isRepeatEnabled: Boolean,
+    isFavorite: Boolean,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    state: PlayerSheetState = rememberPlayerSheetState(),
+    collapsedHorizontalPadding: Dp = mDimens.micro8,
+) =
+    ExpandablePlayerContainer(
+        state = state,
+        collapsedHorizontalPadding = collapsedHorizontalPadding,
+        modifier = modifier,
+        collapsedContent = {
+            CollapsedPlayer(
+                currentTrack = track,
+                isPlaying = status == PlaybackStatus.Playing,
+                dispatchIntent = dispatchIntent,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        expandedContent = {
+            ExpandedPlayer(
+                track = track,
+                status = status,
+                durationFormatted = durationFormatted,
+                isShuffleEnabled = isShuffleEnabled,
+                isRepeatEnabled = isRepeatEnabled,
+                isFavorite = isFavorite,
+                progressProvider = progressProvider,
+                currentTimeProvider = currentTimeProvider,
+                dispatchIntent = dispatchIntent,
+                modifier = Modifier.fillMaxSize(),
+            )
+        },
+    )
+
+@Composable
 fun rememberPlayerSheetState(
     initialValue: PlayerSheetValue = PlayerSheetValue.Collapsed,
 ): PlayerSheetState {
@@ -64,7 +107,7 @@ enum class PlayerSheetValue {
 
 @Stable
 interface PlayerSheetState {
-    val dragRangePx: Float
+    var dragRangePx: Float
     val progress: Float
     val isExpanded: Boolean
     val draggableState: DraggableState
@@ -139,59 +182,12 @@ private class PlayerSheetStateImpl(
 }
 
 @Composable
-fun ExpandablePlayer(
-    track: PlayerTrack,
-    status: PlaybackStatus,
-    durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
-    progressProvider: () -> Float,
-    currentTimeProvider: () -> String,
-    dispatchIntent: (PlayerIntent) -> Unit,
-    modifier: Modifier = Modifier,
-    state: PlayerSheetState = rememberPlayerSheetState(),
-    collapsedBottomPadding: Dp = mDimens.macro8, // Отступ снизу (например, над BottomBar)
-    collapsedHorizontalPadding: Dp = mDimens.micro8,
-) {
-    ExpandablePlayerContainer(
-        state = state,
-        collapsedBottomPadding = collapsedBottomPadding,
-        collapsedHorizontalPadding = collapsedHorizontalPadding,
-        modifier = modifier,
-        collapsedContent = {
-            CollapsedPlayer(
-                currentTrack = track,
-                isPlaying = status == PlaybackStatus.Playing,
-                dispatchIntent = dispatchIntent,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        },
-        expandedContent = {
-            ExpandedPlayer(
-                track = track,
-                status = status,
-                durationFormatted = durationFormatted,
-                isShuffleEnabled = isShuffleEnabled,
-                isRepeatEnabled = isRepeatEnabled,
-                isFavorite = isFavorite,
-                progressProvider = progressProvider,
-                currentTimeProvider = currentTimeProvider,
-                dispatchIntent = dispatchIntent,
-                modifier = Modifier.fillMaxSize(),
-            )
-        },
-    )
-}
-
-@Composable
 private fun ExpandablePlayerContainer(
     state: PlayerSheetState,
     collapsedContent: @Composable () -> Unit,
     expandedContent: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    collapsedBottomPadding: Dp = mDimens.macro8,
-    collapsedHorizontalPadding: Dp = mDimens.micro8,
+    modifier: Modifier,
+    collapsedHorizontalPadding: Dp,
     draggingCornerRadius: Dp = 28.dp,
     scrimColor: Color = Color.Black,
 ) {
@@ -207,7 +203,6 @@ private fun ExpandablePlayerContainer(
     )
 
     Box(modifier = modifier.fillMaxSize()) {
-        // Затемнение фона позади плеера (рисуется только в фазе Draw)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -224,8 +219,8 @@ private fun ExpandablePlayerContainer(
 
         Layout(
             contents = listOf(
-                { Box(modifier = dragModifier) { collapsedContent() } },
-                { Box(modifier = dragModifier) { expandedContent() } },
+                { Box(dragModifier) { collapsedContent() } },
+                { Box(dragModifier) { expandedContent() } },
             ),
             modifier = Modifier
                 .fillMaxSize()
@@ -235,27 +230,20 @@ private fun ExpandablePlayerContainer(
                     val maxHeight = size.height
 
                     val horizontalPadPx = collapsedHorizontalPadding.toPx()
-                    val bottomPadPx = collapsedBottomPadding.toPx()
 
-                    // Высота свернутого плеера вычисляется из диапазона драга
                     val collapsedTop = state.dragRangePx
-                    val collapsedBottom = (maxHeight - bottomPadPx).coerceAtLeast(collapsedTop)
-                    val collapsedHeight = (collapsedBottom - collapsedTop).coerceAtLeast(1f)
+                    val collapsedHeight = (maxHeight - collapsedTop).coerceAtLeast(1f)
 
-                    // Верхняя грань идет 1-в-1 за пальцем
                     val currentTop = lerp(collapsedTop, 0f, progress)
 
-                    // Нижняя грань сначала держится над навигацией, затем перекрывает экран
                     val bottomFraction = FastOutSlowInEasing.transform(
                         ((progress - 0.2f) / 0.45f).coerceIn(0f, 1f)
                     )
-                    val currentBottom = lerp(collapsedBottom, maxHeight, bottomFraction)
+                    val currentBottom = lerp(maxHeight, maxHeight, bottomFraction)
 
-                    // Боковые отступы плавно уходят в 0
                     val sideFraction = ((progress - 0.15f) / 0.4f).coerceIn(0f, 1f)
                     val currentHorizontalInset = lerp(horizontalPadPx, 0f, sideFraction)
 
-                    // Радиус скругления: Капсула -> Карточка при свайпе -> 0dp на полном экране
                     val pillRadius = collapsedHeight / 2f
                     val cardRadius = draggingCornerRadius.toPx()
                     val currentRadius = when {
@@ -287,7 +275,6 @@ private fun ExpandablePlayerContainer(
             val maxHeight = constraints.maxHeight
 
             val horizontalPadPx = collapsedHorizontalPadding.roundToPx()
-            val bottomPadPx = collapsedBottomPadding.roundToPx()
 
             val collapsedWidth = (maxWidth - horizontalPadPx * 2).coerceAtLeast(0)
             val collapsedPlaceable = collapsedMeasurables.first().measure(
@@ -298,23 +285,19 @@ private fun ExpandablePlayerContainer(
             )
 
             val collapsedHeight = collapsedPlaceable.height
-            val collapsedTop = (maxHeight - bottomPadPx - collapsedHeight).coerceAtLeast(0)
+            val collapsedTop = (maxHeight - collapsedHeight).coerceAtLeast(0)
             state.dragRangePx = collapsedTop.toFloat()
 
             layout(maxWidth, maxHeight) {
                 val progress = state.progress
                 val currentTop = lerp(collapsedTop.toFloat(), 0f, progress).roundToInt()
 
-                // Collapsed быстро исчезает в начале движения (0% -> 25%)
                 val collapsedAlpha = (1f - (progress / 0.25f)).coerceIn(0f, 1f)
-                // Expanded плавно проявляется следом (8% -> 65%)
                 val expandedAlpha = ((progress - 0.08f) / 0.57f).coerceIn(0f, 1f)
 
                 val sideFraction = ((progress - 0.15f) / 0.4f).coerceIn(0f, 1f)
                 val collapsedX = lerp(horizontalPadPx.toFloat(), 0f, sideFraction).roundToInt()
 
-                // Когда плеер полностью свернут (progress == 0f), уводим ExpandedPlayer
-                // за нижнюю границу экрана, чтобы он не перехватывал клики по экрану
                 val expandedY = if (progress <= 0.001f) maxHeight else currentTop
 
                 expandedPlaceable.placeWithLayer(
