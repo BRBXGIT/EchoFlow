@@ -60,6 +60,7 @@ import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
 import com.brbx.domain.model.enums.PlaybackStatus
+import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.utils.CommonText
 import com.brbx.feature_common.utils.asString
 import com.brbx.feature_common.utils.raw
@@ -89,6 +90,8 @@ import echoflow.feature.player.generated.resources.player_expanded_now_playing_l
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
+internal val ExpandedContainerColor @Composable get() = mColors.surfaceContainerLow
+
 @Composable
 internal fun ExpandedPlayer(
     track: PlayerTrack,
@@ -111,9 +114,10 @@ internal fun ExpandedPlayer(
         FullWeightSpacer()
         TrackArtwork(
             poster = track.poster,
-            isPlaying = status == PlaybackStatus.Playing,
+            isPlaying = status.isPlaying(),
             modifier = Modifier.fillMaxWidth(),
         )
+        Spacer(modifier = Modifier.height(mDimens.micro4))
         TrackHeader(
             title = track.title,
             author = track.author,
@@ -130,7 +134,7 @@ internal fun ExpandedPlayer(
         )
         Micro8Spacer()
         MainPlaybackControls(
-            isPlaying = status == PlaybackStatus.Playing,
+            isPlaying = status.isPlaying(),
             onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
             onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
             onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
@@ -155,7 +159,7 @@ private fun ExpandedPlayerContainer(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
-            .background(mColors.surfaceContainerLow)
+            .background(ExpandedContainerColor)
             .systemBarsPadding()
             .padding(
                 horizontal = mDimens.macro2,

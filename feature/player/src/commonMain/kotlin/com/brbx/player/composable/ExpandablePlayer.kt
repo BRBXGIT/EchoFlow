@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
 import com.brbx.domain.model.enums.PlaybackStatus
+import com.brbx.domain.model.enums.isPlaying
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
 import kotlinx.coroutines.CoroutineScope
@@ -64,7 +64,7 @@ fun ExpandablePlayer(
         collapsedContent = {
             CollapsedPlayer(
                 currentTrack = track,
-                isPlaying = status == PlaybackStatus.Playing,
+                isPlaying = status.isPlaying(),
                 dispatchIntent = dispatchIntent,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -90,7 +90,7 @@ fun rememberPlayerSheetState(
     initialValue: PlayerSheetValue = PlayerSheetValue.Collapsed,
 ): PlayerSheetState {
     val scope = rememberCoroutineScope()
-    val animationSpec = mMotion.mediumSpatialSpec<Float>()
+    val animationSpec = mMotion.slowSpatialSpec<Float>()
     return remember(scope) {
         PlayerSheetStateImpl(
             initialValue = initialValue,
@@ -188,11 +188,12 @@ private fun ExpandablePlayerContainer(
     expandedContent: @Composable () -> Unit,
     modifier: Modifier,
     collapsedHorizontalPadding: Dp,
+    collapsedBottomPadding: Dp = mDimens.macro8,
     draggingCornerRadius: Dp = 28.dp,
     scrimColor: Color = Color.Black,
 ) {
-    val collapsedBgColor = mColors.surfaceContainerHigh
-    val expandedBgColor = mColors.surfaceContainerLow
+    val collapsedBgColor = CollapsedContainerColor
+    val expandedBgColor = ExpandedContainerColor
     val clipPath = remember { Path() }
 
     val dragModifier = Modifier.draggable(
@@ -230,16 +231,18 @@ private fun ExpandablePlayerContainer(
                     val maxHeight = size.height
 
                     val horizontalPadPx = collapsedHorizontalPadding.toPx()
+                    val bottomPadPx = collapsedBottomPadding.toPx()
 
                     val collapsedTop = state.dragRangePx
-                    val collapsedHeight = (maxHeight - collapsedTop).coerceAtLeast(1f)
+                    val collapsedBottom = (maxHeight - bottomPadPx).coerceAtLeast(collapsedTop)
+                    val collapsedHeight = (collapsedBottom - collapsedTop).coerceAtLeast(1f)
 
                     val currentTop = lerp(collapsedTop, 0f, progress)
 
                     val bottomFraction = FastOutSlowInEasing.transform(
                         ((progress - 0.2f) / 0.45f).coerceIn(0f, 1f)
                     )
-                    val currentBottom = lerp(maxHeight, maxHeight, bottomFraction)
+                    val currentBottom = lerp(collapsedBottom, maxHeight, bottomFraction)
 
                     val sideFraction = ((progress - 0.15f) / 0.4f).coerceIn(0f, 1f)
                     val currentHorizontalInset = lerp(horizontalPadPx, 0f, sideFraction)
@@ -275,6 +278,7 @@ private fun ExpandablePlayerContainer(
             val maxHeight = constraints.maxHeight
 
             val horizontalPadPx = collapsedHorizontalPadding.roundToPx()
+            val bottomPadPx = collapsedBottomPadding.roundToPx()
 
             val collapsedWidth = (maxWidth - horizontalPadPx * 2).coerceAtLeast(0)
             val collapsedPlaceable = collapsedMeasurables.first().measure(
@@ -285,7 +289,7 @@ private fun ExpandablePlayerContainer(
             )
 
             val collapsedHeight = collapsedPlaceable.height
-            val collapsedTop = (maxHeight - collapsedHeight).coerceAtLeast(0)
+            val collapsedTop = (maxHeight - bottomPadPx - collapsedHeight).coerceAtLeast(0)
             state.dragRangePx = collapsedTop.toFloat()
 
             layout(maxWidth, maxHeight) {

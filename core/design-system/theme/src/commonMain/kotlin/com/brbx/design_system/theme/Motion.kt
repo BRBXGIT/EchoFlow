@@ -264,7 +264,7 @@ private object MotionTokens {
      * Lower values create weight and smoothness; higher values create crisp immediacy.
      */
     object Stiffness {
-        const val VeryLow = 260f     // Large sheets, full-screen transitions
+        const val VeryLow = 300f     // Large sheets, full-screen transitions
         const val Low = 380f         // Cascading lists, ambient soft effects
         const val MediumLow = 500f   // Standard cards, dropdowns (M3 Expressive sweet spot)
         const val Medium = 650f      // Structural enter, playful badges/likes
@@ -281,7 +281,7 @@ private object MotionTokens {
         const val MediumBouncy = 0.62f             // Crisp M3 Expressive bounce for small controls
         const val SlightBouncy = 0.70f             // Elastic inertial settle after swipe/fling
         const val Organic = 0.78f                  // Subtle, natural micro-bounce at rest
-        const val Subtle = 0.86f                   // Confident finish with minimal overshoot
+        const val Subtle = 0.84f                   // Confident finish with minimal overshoot
         const val Rigid = 0.90f                    // Crisp, controlled snap for tooltips/errors
         const val Sticky = 0.95f                   // Immediate finger-tracking press feel
         const val NoBounce = Spring.DampingRatioNoBouncy // 1.0f - Smooth, zero overshoot

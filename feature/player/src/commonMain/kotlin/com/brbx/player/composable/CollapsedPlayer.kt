@@ -41,6 +41,8 @@ import dev.chiksmedina.solar.bold.videoaudiosound.Play
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipNext
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipPrevious
 
+internal val CollapsedContainerColor @Composable get() = mColors.surfaceContainerHigh
+
 @Composable
 internal fun CollapsedPlayer(
     currentTrack: PlayerTrack,
@@ -75,7 +77,7 @@ private fun PlayerContainer(
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro8),
         modifier = modifier
             .clip(CircleShape)
-            .background(mColors.surfaceContainerHigh)
+            .background(CollapsedContainerColor)
             .padding(all = mDimens.micro8),
     ) {
         CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {

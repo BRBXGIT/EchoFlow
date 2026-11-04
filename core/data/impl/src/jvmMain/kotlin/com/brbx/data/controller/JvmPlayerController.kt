@@ -5,6 +5,7 @@ import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.isPlaying
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -185,7 +186,7 @@ internal class JvmPlayerController(
     private fun updatePlaybackStatus() {
         val status = resolvePlaybackStatus()
         handlePlayStateChange(
-            isPlaying = status == PlaybackStatus.Playing,
+            isPlaying = status.isPlaying(),
             status = status,
         )
     }
