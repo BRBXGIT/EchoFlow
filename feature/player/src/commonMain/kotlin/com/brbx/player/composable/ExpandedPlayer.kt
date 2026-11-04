@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -53,6 +52,7 @@ import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.MarqueeText
+import com.brbx.design_system.components.components.WavySlider
 import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -494,7 +494,7 @@ private fun PlayerSeekbar(
 
     val currentProgress = if (isDragging) dragProgress else progressProvider().coerceIn(0f, 1f) // TODO Check recompositions
 
-    Slider(
+    WavySlider(
         value = currentProgress,
         onValueChange = { newProgress ->
             isDragging = true
@@ -660,7 +660,7 @@ private fun LargePlayPauseButton(
     }
 
 private val ControlButtonSize @Composable @ReadOnlyComposable get() = mDimens.macro8 + mDimens.macro6
-private val ControlButtonRadius @Composable @ReadOnlyComposable get() = mShapes.largeRadius
+private val ControlButtonRadius @Composable @ReadOnlyComposable get() = mShapes.extraLargeRadius
 
 @Composable
 private fun LargePlayPauseButtonContainer(
