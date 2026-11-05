@@ -94,7 +94,19 @@ import echoflow.feature.player.generated.resources.player_expanded_now_playing_l
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-internal val ExpandedContainerColor @Composable get() = mColors.primaryContainer
+internal val ExpandedContainerColor
+    @Composable get() = if (rememberIsLargeScreen()) {
+        mColors.surfaceContainer
+    } else {
+        mColors.primaryContainer
+    }
+
+private val ExpandedContentColor
+    @Composable get() = if (rememberIsLargeScreen()) {
+        mColors.onSurface
+    } else {
+        mColors.onPrimaryContainer
+    }
 
 private val WideContentMaxWidth = 1240.dp
 private val WideArtworkMaxSize = 480.dp
@@ -157,7 +169,7 @@ private fun ExpandedPlayerAdaptiveContainer(
             .background(ExpandedContainerColor)
             .systemBarsPadding(),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
+        CompositionLocalProvider(LocalContentColor provides ExpandedContentColor) {
             content()
         }
     }
@@ -542,7 +554,7 @@ private fun WideControlDeckCardContainer(
             .widthIn(max = WideControlDeckMaxWidth)
             .fillMaxWidth()
             .clip(RoundedCornerShape(mShapes.extraLargeRadius))
-            .background(mColors.onPrimary)
+            .background(mColors.surfaceContainerHigh)
             .padding(
                 horizontal = mDimens.macro3,
                 vertical = mDimens.macro3,
@@ -905,6 +917,13 @@ private fun SeekBarSectionContent(
     )
 }
 
+private val InactiveSeekbarTrackColor
+    @Composable get() = if (rememberIsLargeScreen()) {
+        mColors.onSurfaceVariant.copy(alpha = 0.35f)
+    } else {
+        mColors.onPrimaryContainer.copy(alpha = 0.3f)
+    }
+
 @Composable
 private fun PlayerSeekbar(
     progressProvider: () -> Float,
@@ -917,7 +936,7 @@ private fun PlayerSeekbar(
     val currentProgress = if (isDragging) dragProgress else progressProvider().coerceIn(0f, 1f)
 
     WavySlider(
-        inactiveTrackColor = mColors.onPrimaryContainer.copy(alpha = 0.3f),
+        inactiveTrackColor = InactiveSeekbarTrackColor,
         value = currentProgress,
         onValueChange = { newProgress ->
             isDragging = true
@@ -1032,6 +1051,19 @@ private val TertiarySegmentColors: ColorPair
         container = mColors.onTertiaryContainer,
         content = mColors.onTertiary,
     )
+
+private val SurfaceButtonColors: ColorPair
+    @Composable get() = if (rememberIsLargeScreen()) {
+        ColorPair(
+            container = mColors.surfaceContainerHighest,
+            content = mColors.onSurface,
+        )
+    } else {
+        ColorPair(
+            container = mColors.onPrimary,
+            content = mColors.onPrimaryContainer,
+        )
+    }
 
 private const val PressedBtnScale = 0.92f
 private const val UnpressedBtnScale = 1f
@@ -1446,19 +1478,21 @@ private fun SurfaceCircleIconButtonContainer(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
-) =
+) {
+    val colors = SurfaceButtonColors
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(mDimens.macro7)
             .clip(CircleShape)
-            .background(mColors.onPrimary)
+            .background(colors.container)
             .clickable(onClick = onClick),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
+        CompositionLocalProvider(LocalContentColor provides colors.content) {
             content()
         }
     }
+}
 
 @Composable
 private fun SegmentedIconButton(
@@ -1481,18 +1515,20 @@ private fun SegmentedIconButtonContainer(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
-) =
+) {
+    val colors = SurfaceButtonColors
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
-            .background(mColors.onPrimary)
+            .background(colors.container)
             .clickable(onClick = onClick),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
+        CompositionLocalProvider(LocalContentColor provides colors.content) {
             content()
         }
     }
+}
 
 @Composable
 private fun IconContent(imageVector: ImageVector) =

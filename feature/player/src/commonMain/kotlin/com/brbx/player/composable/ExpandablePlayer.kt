@@ -187,7 +187,7 @@ private class PlayerSheetStateImpl(
     }
 
     private companion object {
-        const val PositionalThreshold = 0.35f
+        const val PositionalThreshold = 0.39f
         const val FlingVelocityThreshold = 1.2f
     }
 }
