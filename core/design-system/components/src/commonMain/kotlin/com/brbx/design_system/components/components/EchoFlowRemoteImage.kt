@@ -7,11 +7,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageScope
-import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.brbx.debug.compose.EchoFlowPreview
@@ -24,6 +25,7 @@ fun EchoFlowRemoteImage(
     filterQuality: FilterQuality = FilterQuality.Low,
     contentScale: ContentScale = ContentScale.Crop,
     crossfadeDuration: Int = 300,
+    imageLoader: ImageLoader = SingletonImageLoader.get(LocalPlatformContext.current),
     onLoading: @Composable (SubcomposeAsyncImageScope.(AsyncImagePainter.State.Loading) -> Unit)? = null,
     onError: @Composable (SubcomposeAsyncImageScope.(AsyncImagePainter.State.Error) -> Unit)? = null,
 ) {
@@ -32,14 +34,12 @@ fun EchoFlowRemoteImage(
     val imageRequest = remember(key1 = model, key2 = crossfadeDuration, key3 = context) {
         ImageRequest.Builder(context)
             .data(model)
-            .crossfade(enable = true)
             .crossfade(durationMillis = crossfadeDuration)
-            .diskCachePolicy(CachePolicy.ENABLED)
-            .memoryCachePolicy(CachePolicy.ENABLED)
             .build()
     }
 
     SubcomposeAsyncImage(
+        imageLoader = imageLoader,
         model = imageRequest,
         contentDescription = contentDescription,
         modifier = modifier,

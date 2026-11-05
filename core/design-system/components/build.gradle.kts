@@ -23,8 +23,6 @@ kotlin {
             implementation(libs.compose.material3.adaptive.navigation3)
             implementation(libs.compose.resources)
             implementation(libs.coil.compose)
-            implementation(libs.coil.core)
-            implementation(libs.coil.network.ktor)
             implementation(libs.solar)
             implementation(libs.kotlinx.collections.immutable)
         }

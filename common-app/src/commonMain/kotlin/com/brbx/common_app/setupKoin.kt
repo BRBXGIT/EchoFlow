@@ -1,5 +1,7 @@
 package com.brbx.common_app
 
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import com.brbx.common_app.di.commonAppModule
 import com.brbx.core_common.coreCommonModule
 import com.brbx.data.di.dataModule
@@ -17,8 +19,8 @@ import org.koin.core.context.startKoin
 
 fun setupKoin(
     block: KoinApplication.() -> Unit = {},
-) =
-    startKoin {
+) {
+    val koinApp = startKoin {
         block()
         modules(
             coreCommonModule,
@@ -35,3 +37,7 @@ fun setupKoin(
             commonAppModule,
         )
     }
+    SingletonImageLoader.setSafe { _ ->
+        koinApp.koin.get<ImageLoader>()
+    }
+}
