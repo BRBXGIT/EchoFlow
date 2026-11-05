@@ -28,7 +28,6 @@ kotlin {
             implementation(libs.coil.network.ktor)
             implementation(libs.solar)
             implementation(libs.kotlinx.collections.immutable)
-            implementation(libs.koin.compose)
         }
     }
 }

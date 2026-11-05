@@ -56,7 +56,7 @@ fun EchoFlowApp(deeplink: String?) {
 
     ExpandablePlayer(
         track = PlayerTrack(
-            id = 9662, poster = "vis", title = "graeco", author = raw("faffdsf")
+            id = 9662, poster = "https://cdn.displate.com/artwork/560x784/2025-02-24/7f4304e7-bab6-4fe8-9ed9-b21790c11f5f.jpg", title = "graeco", author = raw("faffdsf")
         ),
         status = PlaybackStatus.Playing,
         durationFormatted = "vix",
