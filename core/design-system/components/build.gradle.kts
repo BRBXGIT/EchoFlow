@@ -15,6 +15,7 @@ kotlin {
         commonMain.dependencies {
             // Api
             implementation(projects.core.debug.api)
+            implementation(projects.core.common.api)
             // Other
             implementation(projects.core.designSystem.theme)
 
@@ -27,6 +28,7 @@ kotlin {
             implementation(libs.coil.network.ktor)
             implementation(libs.solar)
             implementation(libs.kotlinx.collections.immutable)
+            implementation(libs.koin.compose)
         }
     }
 }
