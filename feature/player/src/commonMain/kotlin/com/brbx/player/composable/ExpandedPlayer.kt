@@ -94,7 +94,7 @@ import echoflow.feature.player.generated.resources.player_expanded_now_playing_l
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-internal val ExpandedContainerColor @Composable get() = mColors.surfaceContainerLow
+internal val ExpandedContainerColor @Composable get() = mColors.primaryContainer
 
 private val WideContentMaxWidth = 1240.dp
 private val WideArtworkMaxSize = 480.dp
@@ -157,7 +157,7 @@ private fun ExpandedPlayerAdaptiveContainer(
             .background(ExpandedContainerColor)
             .systemBarsPadding(),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
             content()
         }
     }
@@ -542,7 +542,7 @@ private fun WideControlDeckCardContainer(
             .widthIn(max = WideControlDeckMaxWidth)
             .fillMaxWidth()
             .clip(RoundedCornerShape(mShapes.extraLargeRadius))
-            .background(mColors.surfaceContainer)
+            .background(mColors.onPrimary)
             .padding(
                 horizontal = mDimens.macro3,
                 vertical = mDimens.macro3,
@@ -917,6 +917,7 @@ private fun PlayerSeekbar(
     val currentProgress = if (isDragging) dragProgress else progressProvider().coerceIn(0f, 1f)
 
     WavySlider(
+        inactiveTrackColor = mColors.onPrimaryContainer.copy(alpha = 0.3f),
         value = currentProgress,
         onValueChange = { newProgress ->
             isDragging = true
@@ -1014,6 +1015,24 @@ private val TertiaryControlColors: ColorPair
         content = mColors.onTertiary,
     )
 
+private val PrimarySegmentColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.onPrimaryContainer,
+        content = mColors.onPrimary,
+    )
+
+private val SecondarySegmentColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.onSecondaryContainer,
+        content = mColors.onSecondary,
+    )
+
+private val TertiarySegmentColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.onTertiaryContainer,
+        content = mColors.onTertiary,
+    )
+
 private const val PressedBtnScale = 0.92f
 private const val UnpressedBtnScale = 1f
 
@@ -1097,7 +1116,6 @@ private fun LargePlayPauseButtonContainer(
     val scale = animateFloatAsState(
         targetValue = if (isPressed.value) PressedBtnScale else UnpressedBtnScale,
         animationSpec = mMotion.pressGestureSpec(),
-        label = "PlayPausePressScale",
     )
 
     val cornerRadius = animateDpAsState(
@@ -1223,17 +1241,17 @@ private enum class ButtonGroupPosition {
     Start {
         @Composable
         override fun getColorPair(isSelected: Boolean): ColorPair =
-            getColorPairInternal(isSelected, PrimaryControlColors)
+            getColorPairInternal(isSelected, PrimarySegmentColors)
     },
     Middle {
         @Composable
         override fun getColorPair(isSelected: Boolean): ColorPair =
-            getColorPairInternal(isSelected, SecondaryControlColors)
+            getColorPairInternal(isSelected, SecondarySegmentColors)
     },
     End {
         @Composable
         override fun getColorPair(isSelected: Boolean): ColorPair =
-            getColorPairInternal(isSelected, TertiaryControlColors)
+            getColorPairInternal(isSelected, TertiarySegmentColors)
     };
 
     @Composable
@@ -1245,8 +1263,8 @@ private enum class ButtonGroupPosition {
         activePair: ColorPair,
     ): ColorPair =
         ColorPair(
-            container = if (isSelected) activePair.container else mColors.surfaceContainerHighest,
-            content = if (isSelected) activePair.content else mColors.onSurface,
+            container = if (isSelected) activePair.container else mColors.surfaceContainerHigh,
+            content = if (isSelected) activePair.content else mColors.onSurfaceVariant,
         )
 }
 
@@ -1285,7 +1303,7 @@ private fun SecondaryControlsBarContainer(
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro2),
         modifier = modifier
             .clip(CircleShape)
-            .background(mColors.surfaceContainerHigh)
+            .background(mColors.surfaceContainerLowest)
             .padding(all = mDimens.micro4),
     ) {
         CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
@@ -1423,8 +1441,6 @@ private fun SurfaceCircleIconButton(
         IconContent(imageVector = imageVector)
     }
 
-private const val SurfaceIconAlpha = 0.7f
-
 @Composable
 private fun SurfaceCircleIconButtonContainer(
     onClick: () -> Unit,
@@ -1436,10 +1452,10 @@ private fun SurfaceCircleIconButtonContainer(
         modifier = modifier
             .size(mDimens.macro7)
             .clip(CircleShape)
-            .background(mColors.surfaceContainerHighest.copy(alpha = SurfaceIconAlpha))
+            .background(mColors.onPrimary)
             .clickable(onClick = onClick),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
             content()
         }
     }
@@ -1470,10 +1486,10 @@ private fun SegmentedIconButtonContainer(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
-            .background(mColors.surfaceContainerHighest.copy(alpha = SurfaceIconAlpha))
+            .background(mColors.onPrimary)
             .clickable(onClick = onClick),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurfaceVariant) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
             content()
         }
     }

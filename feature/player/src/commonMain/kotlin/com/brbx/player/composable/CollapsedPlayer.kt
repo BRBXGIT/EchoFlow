@@ -41,7 +41,7 @@ import dev.chiksmedina.solar.bold.videoaudiosound.Play
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipNext
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipPrevious
 
-internal val CollapsedContainerColor @Composable get() = mColors.surfaceContainerHigh
+internal val CollapsedContainerColor @Composable get() = mColors.primaryContainer
 
 @Composable
 internal fun CollapsedPlayer(
@@ -81,7 +81,7 @@ private fun PlayerContainer(
             .background(CollapsedContainerColor)
             .padding(all = mDimens.micro8),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onSurface) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
             content()
         }
     }
@@ -96,7 +96,7 @@ private fun Poster(
         modifier = modifier
             .size(mDimens.macro7)
             .clip(CircleShape)
-            .background(color = LocalContentColor.current),
+            .background(color = mColors.surfaceContainerHighest),
     )
 
 @Composable
@@ -263,10 +263,10 @@ private fun MediaIconButtonContainer(
         modifier = modifier
             .size(mDimens.macro4)
             .clip(CircleShape)
-            .background(mColors.primary)
+            .background(mColors.onPrimary)
             .clickable(onClick = onClick),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onPrimary) {
+        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
             content()
         }
     }
