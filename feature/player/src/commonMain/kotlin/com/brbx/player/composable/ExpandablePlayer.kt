@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -53,28 +55,29 @@ fun ExpandablePlayer(
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
+    collapsedBottomOffsetPx: () -> Int,
     modifier: Modifier = Modifier,
     state: PlayerSheetState = rememberPlayerSheetState(),
     collapsedHorizontalPadding: Dp = mDimens.micro8,
-    collapsedBottomPadding: Dp = mDimens.macro8,
+    collapsedBottomPadding: Dp = mDimens.micro8,
 ) =
     ExpandablePlayerContainer(
         state = state,
         collapsedHorizontalPadding = collapsedHorizontalPadding,
         collapsedBottomPadding = collapsedBottomPadding,
+        collapsedBottomOffsetPx = collapsedBottomOffsetPx,
         modifier = modifier,
         collapsedContent = {
             CollapsedPlayer(
                 currentTrack = track,
                 isPlaying = status.isPlaying(),
                 dispatchIntent = dispatchIntent,
+                onExpandClick = state::expand,
                 modifier = Modifier.fillMaxWidth(),
-                onExpandClick = state::expand
             )
         },
         expandedContent = {
             ExpandedPlayer(
-                onCollapseClick = state::collapse,
                 track = track,
                 status = status,
                 durationFormatted = durationFormatted,
@@ -84,6 +87,7 @@ fun ExpandablePlayer(
                 progressProvider = progressProvider,
                 currentTimeProvider = currentTimeProvider,
                 dispatchIntent = dispatchIntent,
+                onCollapseClick = state::collapse,
                 modifier = Modifier.fillMaxSize(),
             )
         },
@@ -99,7 +103,7 @@ fun rememberPlayerSheetState(
         PlayerSheetStateImpl(
             initialValue = initialValue,
             coroutineScope = scope,
-            animationSpec = animationSpec
+            animationSpec = animationSpec,
         )
     }
 }
@@ -112,6 +116,7 @@ enum class PlayerSheetValue {
 @Stable
 interface PlayerSheetState {
     var dragRangePx: Float
+    var collapsedHeightPx: Int
     val progress: Float
     val isExpanded: Boolean
     val draggableState: DraggableState
@@ -135,8 +140,10 @@ private class PlayerSheetStateImpl(
     private var settleJob: Job? = null
 
     override var dragRangePx = 1f
+    override var collapsedHeightPx by mutableIntStateOf(0)
     override val progress get() = _progress
     override val isExpanded get() = progress > 0.5f
+
     override val draggableState = DraggableState { deltaPx ->
         val range = dragRangePx.coerceAtLeast(1f)
         _progress = (_progress - deltaPx / range).coerceIn(0f, 1f)
@@ -190,11 +197,95 @@ private fun ExpandablePlayerContainer(
     state: PlayerSheetState,
     collapsedContent: @Composable () -> Unit,
     expandedContent: @Composable () -> Unit,
-    modifier: Modifier,
-    collapsedHorizontalPadding: Dp,
-    collapsedBottomPadding: Dp,
+    modifier: Modifier = Modifier,
+    collapsedHorizontalPadding: Dp = mDimens.micro8,
+    collapsedBottomPadding: Dp = mDimens.micro8,
+    collapsedBottomOffsetPx: () -> Int = { 0 },
     draggingCornerRadius: Dp = 28.dp,
     scrimColor: Color = Color.Black,
+) {
+    ExpandablePlayerBackHandler(state.isExpanded, state::collapse)
+
+    DisposableEffect(state) {
+        onDispose { state.collapsedHeightPx = 0 }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        ExpandablePlayerContent(
+            state = state,
+            collapsedHorizontalPadding = collapsedHorizontalPadding,
+            collapsedBottomPadding = collapsedBottomPadding,
+            collapsedBottomOffsetPx = collapsedBottomOffsetPx,
+            draggingCornerRadius = draggingCornerRadius,
+            scrimColor = scrimColor,
+            collapsedContent = collapsedContent,
+            expandedContent = expandedContent,
+        )
+    }
+}
+
+@Composable
+internal expect fun ExpandablePlayerBackHandler(
+    isExpanded: Boolean,
+    onBack: () -> Unit,
+)
+
+@Composable
+private fun ExpandablePlayerContent(
+    state: PlayerSheetState,
+    collapsedHorizontalPadding: Dp,
+    collapsedBottomPadding: Dp,
+    collapsedBottomOffsetPx: () -> Int,
+    draggingCornerRadius: Dp,
+    scrimColor: Color,
+    collapsedContent: @Composable () -> Unit,
+    expandedContent: @Composable () -> Unit,
+) {
+    PlayerBackdropScrim(
+        progressProvider = { state.progress },
+        scrimColor = scrimColor,
+    )
+    ExpandablePlayerSheetLayout(
+        state = state,
+        collapsedHorizontalPadding = collapsedHorizontalPadding,
+        collapsedBottomPadding = collapsedBottomPadding,
+        collapsedBottomOffsetPx = collapsedBottomOffsetPx,
+        draggingCornerRadius = draggingCornerRadius,
+        collapsedContent = collapsedContent,
+        expandedContent = expandedContent,
+    )
+}
+
+@Composable
+private fun PlayerBackdropScrim(
+    progressProvider: () -> Float,
+    scrimColor: Color,
+    modifier: Modifier = Modifier,
+) =
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .drawBehind {
+                val currentProgress = progressProvider()
+                if (currentProgress > 0f) {
+                    drawRect(
+                        color = scrimColor,
+                        alpha = (currentProgress * 0.55f).coerceIn(0f, 1f),
+                    )
+                }
+            },
+    )
+
+@Composable
+private fun ExpandablePlayerSheetLayout(
+    state: PlayerSheetState,
+    collapsedHorizontalPadding: Dp,
+    collapsedBottomPadding: Dp,
+    collapsedBottomOffsetPx: () -> Int,
+    draggingCornerRadius: Dp,
+    collapsedContent: @Composable () -> Unit,
+    expandedContent: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val collapsedBgColor = CollapsedContainerColor
     val expandedBgColor = ExpandedContainerColor
@@ -207,122 +298,110 @@ private fun ExpandablePlayerContainer(
         onDragStopped = { velocity -> state.onDragStopped(velocity) },
     )
 
-    Box(modifier = modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawBehind {
-                    val currentProgress = state.progress
-                    if (currentProgress > 0f) {
-                        drawRect(
-                            color = scrimColor,
-                            alpha = (currentProgress * 0.55f).coerceIn(0f, 1f),
-                        )
-                    }
-                }
-        )
-
-        Layout(
-            contents = listOf(
-                { Box(dragModifier) { collapsedContent() } },
-                { Box(dragModifier) { expandedContent() } },
-            ),
-            modifier = Modifier
-                .fillMaxSize()
-                .drawWithContent {
-                    val progress = state.progress
-                    val maxWidth = size.width
-                    val maxHeight = size.height
-
-                    val horizontalPadPx = collapsedHorizontalPadding.toPx()
-                    val bottomPadPx = collapsedBottomPadding.toPx()
-
-                    val collapsedTop = state.dragRangePx
-                    val collapsedBottom = (maxHeight - bottomPadPx).coerceAtLeast(collapsedTop)
-                    val collapsedHeight = (collapsedBottom - collapsedTop).coerceAtLeast(1f)
-
-                    val currentTop = lerp(collapsedTop, 0f, progress)
-
-                    val bottomFraction = FastOutSlowInEasing.transform(
-                        ((progress - 0.2f) / 0.45f).coerceIn(0f, 1f)
-                    )
-                    val currentBottom = lerp(collapsedBottom, maxHeight, bottomFraction)
-
-                    val sideFraction = ((progress - 0.15f) / 0.4f).coerceIn(0f, 1f)
-                    val currentHorizontalInset = lerp(horizontalPadPx, 0f, sideFraction)
-
-                    val pillRadius = collapsedHeight / 2f
-                    val cardRadius = draggingCornerRadius.toPx()
-                    val currentRadius = when {
-                        progress < 0.15f -> lerp(pillRadius, cardRadius, progress / 0.15f)
-                        progress < 0.85f -> cardRadius
-                        else -> lerp(cardRadius, 0f, (progress - 0.85f) / 0.15f)
-                    }
-
-                    val morphRect = RoundRect(
-                        rect = Rect(
-                            left = currentHorizontalInset,
-                            top = currentTop,
-                            right = maxWidth - currentHorizontalInset,
-                            bottom = currentBottom,
-                        ),
-                        cornerRadius = CornerRadius(currentRadius, currentRadius),
-                    )
-
-                    clipPath.rewind()
-                    clipPath.addRoundRect(morphRect)
-
-                    clipPath(clipPath) {
-                        drawRect(color = lerp(collapsedBgColor, expandedBgColor, progress))
-                        this@drawWithContent.drawContent()
-                    }
-                },
-        ) { (collapsedMeasurables, expandedMeasurables), constraints ->
-            val maxWidth = constraints.maxWidth
-            val maxHeight = constraints.maxHeight
-
-            val horizontalPadPx = collapsedHorizontalPadding.roundToPx()
-            val bottomPadPx = collapsedBottomPadding.roundToPx()
-
-            val collapsedWidth = (maxWidth - horizontalPadPx * 2).coerceAtLeast(0)
-            val collapsedPlaceable = collapsedMeasurables.first().measure(
-                Constraints.fixedWidth(collapsedWidth)
-            )
-            val expandedPlaceable = expandedMeasurables.first().measure(
-                Constraints.fixed(maxWidth, maxHeight)
-            )
-
-            val collapsedHeight = collapsedPlaceable.height
-            val collapsedTop = (maxHeight - bottomPadPx - collapsedHeight).coerceAtLeast(0)
-            state.dragRangePx = collapsedTop.toFloat()
-
-            layout(maxWidth, maxHeight) {
+    Layout(
+        contents = listOf(
+            { Box(dragModifier) { collapsedContent() } },
+            { Box(dragModifier) { expandedContent() } },
+        ),
+        modifier = modifier
+            .fillMaxSize()
+            .drawWithContent {
                 val progress = state.progress
-                val currentTop = lerp(collapsedTop.toFloat(), 0f, progress).roundToInt()
+                val maxWidth = size.width
+                val maxHeight = size.height
 
-                val collapsedAlpha = 1f - FastOutSlowInEasing.transform((progress / 0.4f).coerceIn(0f, 1f))
-                val expandedAlpha = FastOutSlowInEasing.transform(((progress - 0.2f) / 0.6f).coerceIn(0f, 1f))
+                val horizontalPadPx = collapsedHorizontalPadding.toPx()
+                val bottomPadPx = collapsedBottomPadding.toPx() + collapsedBottomOffsetPx()
+
+                val collapsedTop = state.dragRangePx
+                val collapsedBottom = (maxHeight - bottomPadPx).coerceAtLeast(collapsedTop)
+                val collapsedHeight = (collapsedBottom - collapsedTop).coerceAtLeast(1f)
+
+                val currentTop = lerp(collapsedTop, 0f, progress)
+
+                val bottomFraction = FastOutSlowInEasing.transform(
+                    ((progress - 0.2f) / 0.45f).coerceIn(0f, 1f)
+                )
+                val currentBottom = lerp(collapsedBottom, maxHeight, bottomFraction)
 
                 val sideFraction = ((progress - 0.15f) / 0.4f).coerceIn(0f, 1f)
-                val collapsedX = lerp(horizontalPadPx.toFloat(), 0f, sideFraction).roundToInt()
+                val currentHorizontalInset = lerp(horizontalPadPx, 0f, sideFraction)
 
-                val expandedY = if (progress <= 0.001f) maxHeight else currentTop
-
-                expandedPlaceable.placeWithLayer(
-                    x = 0,
-                    y = expandedY,
-                    zIndex = if (progress >= 0.25f) 1f else 0f,
-                ) {
-                    alpha = expandedAlpha
+                val pillRadius = collapsedHeight / 2f
+                val cardRadius = draggingCornerRadius.toPx()
+                val currentRadius = when {
+                    progress < 0.15f -> lerp(pillRadius, cardRadius, progress / 0.15f)
+                    progress < 0.85f -> cardRadius
+                    else -> lerp(cardRadius, 0f, (progress - 0.85f) / 0.15f)
                 }
 
-                collapsedPlaceable.placeWithLayer(
-                    x = collapsedX,
-                    y = currentTop,
-                    zIndex = if (progress < 0.25f) 1f else 0f,
-                ) {
-                    alpha = collapsedAlpha
+                val morphRect = RoundRect(
+                    rect = Rect(
+                        left = currentHorizontalInset,
+                        top = currentTop,
+                        right = maxWidth - currentHorizontalInset,
+                        bottom = currentBottom,
+                    ),
+                    cornerRadius = CornerRadius(currentRadius, currentRadius),
+                )
+
+                clipPath.rewind()
+                clipPath.addRoundRect(morphRect)
+
+                clipPath(clipPath) {
+                    drawRect(color = lerp(collapsedBgColor, expandedBgColor, progress))
+                    this@drawWithContent.drawContent()
                 }
+            },
+    ) { (collapsedMeasurables, expandedMeasurables), constraints ->
+        val maxWidth = constraints.maxWidth
+        val maxHeight = constraints.maxHeight
+
+        val horizontalPadPx = collapsedHorizontalPadding.roundToPx()
+        val baseBottomPadPx = collapsedBottomPadding.roundToPx()
+
+        val collapsedWidth = (maxWidth - horizontalPadPx * 2).coerceAtLeast(0)
+        val collapsedPlaceable = collapsedMeasurables.first().measure(
+            Constraints.fixedWidth(collapsedWidth)
+        )
+        val expandedPlaceable = expandedMeasurables.first().measure(
+            Constraints.fixed(maxWidth, maxHeight)
+        )
+
+        val collapsedHeight = collapsedPlaceable.height
+        state.collapsedHeightPx = collapsedHeight
+
+        layout(maxWidth, maxHeight) {
+            val totalBottomPadPx = baseBottomPadPx + collapsedBottomOffsetPx()
+            val collapsedTop = (maxHeight - totalBottomPadPx - collapsedHeight).coerceAtLeast(0)
+            state.dragRangePx = collapsedTop.toFloat()
+
+            val progress = state.progress
+            val currentTop = lerp(collapsedTop.toFloat(), 0f, progress).roundToInt()
+
+            val collapsedAlpha = 1f - FastOutSlowInEasing.transform((progress / 0.4f).coerceIn(0f, 1f))
+            val expandedAlpha = FastOutSlowInEasing.transform(((progress - 0.2f) / 0.6f).coerceIn(0f, 1f))
+
+            val sideFraction = ((progress - 0.15f) / 0.4f).coerceIn(0f, 1f)
+            val collapsedX = lerp(horizontalPadPx.toFloat(), 0f, sideFraction).roundToInt()
+
+            val expandedY = if (progress <= 0.001f) maxHeight else currentTop
+            val collapsedY = if (progress >= 0.4f) maxHeight else currentTop
+
+            expandedPlaceable.placeWithLayer(
+                x = 0,
+                y = expandedY,
+                zIndex = if (progress >= 0.25f) 1f else 0f,
+            ) {
+                alpha = expandedAlpha
+            }
+
+            collapsedPlaceable.placeWithLayer(
+                x = collapsedX,
+                y = collapsedY,
+                zIndex = if (progress < 0.25f) 1f else 0f,
+            ) {
+                alpha = collapsedAlpha
             }
         }
     }

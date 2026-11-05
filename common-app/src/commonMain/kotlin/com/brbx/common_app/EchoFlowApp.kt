@@ -19,6 +19,7 @@ import com.brbx.navigation.LocalNavigator
 import com.brbx.navigation.Navigator
 import com.brbx.navigation.rememberNavigator
 import com.brbx.player.composable.ExpandablePlayer
+import com.brbx.player.composable.rememberPlayerSheetState
 import com.brbx.player.model.PlayerTrack
 import com.brbx.player.view_model.PlayerViewModel
 import kotlinx.coroutines.flow.SharedFlow
@@ -42,7 +43,28 @@ fun EchoFlowApp(deeplink: String?) {
     HandleAppEffects(appViewModel.screenEffects, navigator)
     HandleEchoFlowEffects(appViewModel.effects, navigator = navigator)
 
-    NavSuite(navigator) {
+    val playerSheetState = rememberPlayerSheetState()
+    NavSuite(
+        navigator = navigator,
+        playerState = playerSheetState,
+        player = { collapsedBottomOffsetPx ->
+            ExpandablePlayer(
+                state = playerSheetState,
+                track = PlayerTrack(
+                    id = 9662, poster = "https://cdn.displate.com/artwork/560x784/2025-02-24/7f4304e7-bab6-4fe8-9ed9-b21790c11f5f.jpg", title = "graeco", author = raw("faffdsf")
+                ),
+                status = PlaybackStatus.Playing,
+                durationFormatted = "vix",
+                isShuffleEnabled = false,
+                isRepeatEnabled = false,
+                isFavorite = false,
+                progressProvider = { 0.33f },
+                currentTimeProvider = { "03:44" },
+                dispatchIntent = {},
+                collapsedBottomOffsetPx = collapsedBottomOffsetPx
+            )
+        }
+    ) {
         val isPlaying by playerViewModel.isPlaying.collectAsStateWithLifecycle(initialValue = null)
         val currentTrackId by playerViewModel.currentTrackId.collectAsStateWithLifecycle(initialValue = null)
         CompositionLocalProvider(
@@ -53,20 +75,6 @@ fun EchoFlowApp(deeplink: String?) {
             EchoFlowNavGraph()
         }
     }
-
-    ExpandablePlayer(
-        track = PlayerTrack(
-            id = 9662, poster = "https://cdn.displate.com/artwork/560x784/2025-02-24/7f4304e7-bab6-4fe8-9ed9-b21790c11f5f.jpg", title = "graeco", author = raw("faffdsf")
-        ),
-        status = PlaybackStatus.Playing,
-        durationFormatted = "vix",
-        isShuffleEnabled = false,
-        isRepeatEnabled = false,
-        isFavorite = false,
-        progressProvider = { 0.33f },
-        currentTimeProvider = { "03:44" },
-        dispatchIntent = {},
-    )
 }
 
 @Composable

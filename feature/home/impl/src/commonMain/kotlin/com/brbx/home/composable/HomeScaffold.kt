@@ -1,7 +1,6 @@
 package com.brbx.home.composable
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -9,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brbx.design_system.components.components.EchoFlowScaffold
 import com.brbx.design_system.components.utils.rememberIsLargeScreen
 import com.brbx.design_system.components.utils.rememberSnackbarHost
 import com.brbx.design_system.theme.mColors
@@ -30,7 +30,7 @@ internal fun HomeScaffold() {
     HandleEchoFlowEffects(viewModel.effects, snackbarHost = hostState)
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    Scaffold(
+    EchoFlowScaffold(
         snackbarHost = { SnackbarHost(hostState) },
         topBar = { HomeTopBar(scrollBehavior) },
         containerColor = mColors.surface,

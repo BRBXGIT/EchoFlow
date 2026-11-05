@@ -2,29 +2,30 @@ package com.brbx.common_app.composable
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuite
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteColors
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.brbx.design_system.components.components.EchoFlowIcon
+import com.brbx.design_system.components.utils.rememberIsLargeScreen
 import com.brbx.design_system.theme.mColors
+import com.brbx.design_system.theme.mDimens
+import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mTypography
 import com.brbx.home.HomeRoute
 import com.brbx.navigation.Navigator
 import com.brbx.navigation.TopLevelNavKey
+import com.brbx.player.composable.PlayerSheetState
+import com.brbx.player.composable.rememberPlayerSheetState
 import com.brbx.search.SearchRoute
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -35,52 +36,89 @@ private val NavigationItems = persistentListOf(HomeRoute, SearchRoute)
 @Composable
 internal fun NavSuite(
     navigator: Navigator,
+    modifier: Modifier = Modifier,
+    playerState: PlayerSheetState = rememberPlayerSheetState(),
+    player: @Composable (collapsedBottomOffsetPx: () -> Int) -> Unit = {},
     content: @Composable () -> Unit = {},
 ) {
-    val adaptiveInfo = currentWindowAdaptiveInfoV2()
-    val railContainerColor = mColors.surfaceContainer
+    val layoutType = rememberNavSuiteType()
 
-    val layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
-    val isNavigationBar = layoutType != NavigationSuiteType.NavigationRail
+    val isNavigationBar = layoutType == NavSuiteType.NavigationBar
     val isVisible = !isNavigationBar || navigator.currentDestination in NavigationItems
 
-    val navSuiteState = rememberNavigationSuiteScaffoldState(
-        initialValue = if (isVisible) NavigationSuiteScaffoldValue.Visible else NavigationSuiteScaffoldValue.Hidden,
+    val navSuiteState = rememberNavSuiteScaffoldState(
+        initialValue = if (isVisible) NavSuiteScaffoldValue.Visible else NavSuiteScaffoldValue.Hidden,
+        defaultAnimationSpec = mMotion.fastSpatialSpec(),
     )
 
     LaunchedEffect(isVisible) {
-        navSuiteState.snapTo(
-            if (isVisible) NavigationSuiteScaffoldValue.Visible else NavigationSuiteScaffoldValue.Hidden,
-        )
+        if (isVisible) {
+            navSuiteState.show()
+        } else {
+            navSuiteState.hide()
+        }
     }
 
-    NavigationSuiteScaffoldLayout(
-        navigationSuite = {
-            when (layoutType) {
-                NavigationSuiteType.NavigationRail -> {
-                    CenteredNavigationRail(
-                        items = NavigationItems,
-                        selectedItem = navigator.currentTopLevelDestination,
-                        onItemClick = { navigator.navigate(it) },
-                        containerColor = railContainerColor,
-                    )
-                }
-                else -> {
-                    DefaultNavigationSuite(
-                        items = NavigationItems,
-                        selectedItem = navigator.currentTopLevelDestination,
-                        onItemClick = { navigator.navigate(it) },
-                        layoutType = layoutType,
-                        colors = NavigationSuiteDefaults.colors(navigationRailContainerColor = railContainerColor),
-                    )
-                }
-            }
-        },
+    NavSuiteScaffold(
         layoutType = layoutType,
         state = navSuiteState,
-        content = content,
+        playerProgressProvider = { playerState.progress },
+        collapsedPlayerHeightPxProvider = { playerState.collapsedHeightPx },
+        playerGap = mDimens.micro8,
+        modifier = modifier,
+        navigationSuite = {
+            NavSuiteBarSelector(
+                layoutType = layoutType,
+                items = NavigationItems,
+                selectedItem = navigator.currentTopLevelDestination,
+                onItemClick = { navigator.navigate(it) },
+            )
+        },
+        player = player,
+        content = { content() },
     )
 }
+
+@Composable
+private fun rememberNavSuiteType(): NavSuiteType {
+    val isLarge = rememberIsLargeScreen()
+    return remember(isLarge) { if (isLarge) NavSuiteType.NavigationRail else NavSuiteType.NavigationBar }
+}
+
+@Composable
+private fun NavSuiteBarSelector(
+    layoutType: NavSuiteType,
+    items: ImmutableList<TopLevelNavKey>,
+    selectedItem: TopLevelNavKey?,
+    onItemClick: (TopLevelNavKey) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val containerColor = mColors.surfaceContainer
+    when (layoutType) {
+        NavSuiteType.NavigationRail -> {
+            CenteredNavigationRail(
+                items = items,
+                selectedItem = selectedItem,
+                onItemClick = onItemClick,
+                containerColor = containerColor,
+                modifier = modifier,
+            )
+        }
+        NavSuiteType.NavigationBar -> {
+            BottomNavigationBar(
+                items = items,
+                selectedItem = selectedItem,
+                onItemClick = onItemClick,
+                containerColor = containerColor,
+                modifier = modifier,
+            )
+        }
+    }
+}
+
+// =========================================================================
+// NAVIGATION RAIL (Container + Content)
+// =========================================================================
 
 @Composable
 private fun CenteredNavigationRail(
@@ -90,66 +128,117 @@ private fun CenteredNavigationRail(
     containerColor: Color,
     modifier: Modifier = Modifier,
 ) =
+    CenteredNavigationRailContainer(
+        containerColor = containerColor,
+        modifier = modifier,
+    ) {
+        CenteredNavigationRailContent(
+            items = items,
+            selectedItem = selectedItem,
+            onItemClick = onItemClick,
+        )
+    }
+
+@Composable
+private fun CenteredNavigationRailContainer(
+    containerColor: Color,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) =
     NavigationRail(
         modifier = modifier,
         containerColor = containerColor,
     ) {
         Column(
             modifier = Modifier.fillMaxHeight(),
-            verticalArrangement = Arrangement.Center
-        ) {
-            items.forEach { item ->
-                val selected = item == selectedItem
-                NavigationRailItem(
-                    selected = selected,
-                    onClick = { if (!selected) onItemClick(item) },
-                    icon = {
-                        EchoFlowIcon(
-                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = stringResource(item.textRes),
-                            style = mTypography.labelLarge
-                        )
-                    }
-                )
-            }
-        }
+            verticalArrangement = Arrangement.Center,
+            content = content,
+        )
     }
 
 @Composable
-private fun DefaultNavigationSuite(
+private fun CenteredNavigationRailContent(
     items: ImmutableList<TopLevelNavKey>,
     selectedItem: TopLevelNavKey?,
     onItemClick: (TopLevelNavKey) -> Unit,
-    layoutType: NavigationSuiteType,
-    colors: NavigationSuiteColors,
+) {
+    items.forEach { item ->
+        val selected = item == selectedItem
+        NavigationRailItem(
+            selected = selected,
+            onClick = { if (!selected) onItemClick(item) },
+            icon = {
+                EchoFlowIcon(
+                    imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                )
+            },
+            label = {
+                Text(
+                    text = stringResource(item.textRes),
+                    style = mTypography.labelLarge,
+                )
+            },
+        )
+    }
+}
+
+// =========================================================================
+// BOTTOM NAVIGATION BAR (Container + Content)
+// =========================================================================
+
+@Composable
+private fun BottomNavigationBar(
+    items: ImmutableList<TopLevelNavKey>,
+    selectedItem: TopLevelNavKey?,
+    onItemClick: (TopLevelNavKey) -> Unit,
+    containerColor: Color,
     modifier: Modifier = Modifier,
 ) =
-    NavigationSuite(
+    BottomNavigationBarContainer(
+        containerColor = containerColor,
         modifier = modifier,
-        layoutType = layoutType,
-        colors = colors,
-        content = {
-            items.forEach { item ->
-                val selected = item == selectedItem
-                item(
-                    selected = selected,
-                    onClick = { if (!selected) onItemClick(item) },
-                    icon = {
-                        EchoFlowIcon(
-                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = stringResource(item.textRes),
-                            style = mTypography.labelLarge
-                        )
-                    }
-                )
-            }
-        }
+    ) {
+        BottomNavigationBarContent(
+            items = items,
+            selectedItem = selectedItem,
+            onItemClick = onItemClick,
+        )
+    }
+
+@Composable
+private fun BottomNavigationBarContainer(
+    containerColor: Color,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) =
+    NavigationBar(
+        modifier = modifier,
+        containerColor = containerColor,
+        content = content,
     )
+
+@Composable
+private fun RowScope.BottomNavigationBarContent(
+    items: ImmutableList<TopLevelNavKey>,
+    selectedItem: TopLevelNavKey?,
+    onItemClick: (TopLevelNavKey) -> Unit,
+) {
+    items.forEach { item ->
+        val selected = item == selectedItem
+        NavigationBarItem(
+            selected = selected,
+            onClick = { if (!selected) onItemClick(item) },
+            icon = {
+                EchoFlowIcon(
+                    imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                )
+            },
+            label = {
+                Text(
+                    text = stringResource(item.textRes),
+                    style = mTypography.labelLarge,
+                )
+            },
+        )
+    }
+}
