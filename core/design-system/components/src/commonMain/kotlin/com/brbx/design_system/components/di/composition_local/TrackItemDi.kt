@@ -1,4 +1,4 @@
-package com.brbx.design_system.components.di
+package com.brbx.design_system.components.di.composition_local
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
