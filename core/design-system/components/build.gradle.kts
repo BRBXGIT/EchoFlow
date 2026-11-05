@@ -15,7 +15,6 @@ kotlin {
         commonMain.dependencies {
             // Api
             implementation(projects.core.debug.api)
-            implementation(projects.core.common.api)
             // Other
             implementation(projects.core.designSystem.theme)
 

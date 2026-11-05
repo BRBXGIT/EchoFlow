@@ -41,7 +41,7 @@ import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
-import com.brbx.design_system.components.di.composition_local.currentPlayingTrackId
+import com.brbx.design_system.components.di.currentPlayingTrackId
 import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens

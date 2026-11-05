@@ -44,7 +44,7 @@ import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.ScrollableLazyHorizontalStaggeredGrid
-import com.brbx.design_system.components.di.composition_local.currentPlayingTrackId
+import com.brbx.design_system.components.di.currentPlayingTrackId
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
