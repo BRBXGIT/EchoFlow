@@ -28,7 +28,7 @@ data class PlayerTrack(
 
 @Immutable
 data class PlaybackProgress(
-    val currentPositionMs: Long = 0L,
+    val currentTimeFormatted: String = 0L.formatDuration(),
     val durationMs: Long = 0L,
     val durationFormatted: String = 0L.formatDuration(),
     val progressFraction: Float = 0f,

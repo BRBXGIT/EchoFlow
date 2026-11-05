@@ -1,6 +1,5 @@
 package com.brbx.player.view_model
 
-import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.view_model.EchoFlowViewModel
 import com.brbx.feature_common.view_model.injectDelegate
@@ -23,7 +22,8 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
 
     val currentTrack = state.map { it.currentTrack }
     val currentTrackId = state.map { it.currentTrack?.id }
-    val isPlaying = state.map { it.status.isPlaying() }
+    val status = state.map { it.status }
+    val progress = state.map { it.progress }
 
     override fun dispatchIntent(intent: PlayerIntent) = when (intent) {
         is PlayerIntent.TogglePlaying -> playbackController(intent)

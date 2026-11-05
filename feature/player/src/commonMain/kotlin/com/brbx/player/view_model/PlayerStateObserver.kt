@@ -52,7 +52,7 @@ internal class PlayerStateObserverImpl(
             0f
         }
         return PlaybackProgress(
-            currentPositionMs = positionMs,
+            currentTimeFormatted = positionMs.formatDuration(),
             durationMs = durationMs,
             durationFormatted = durationMs.formatDuration(),
             progressFraction = fraction,

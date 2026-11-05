@@ -1,5 +1,10 @@
 package com.brbx.common_app
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -11,16 +16,15 @@ import com.brbx.common_app.model.AppEffect
 import com.brbx.common_app.view_model.AppViewModel
 import com.brbx.design_system.components.di.LocalCurrentPlayingTrackId
 import com.brbx.design_system.components.di.LocalCurrentPlayingTrackPaused
-import com.brbx.domain.model.enums.PlaybackStatus
+import com.brbx.design_system.theme.mMotion
+import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.composable.HandleEchoFlowEffects
-import com.brbx.feature_common.utils.raw
 import com.brbx.navigation.EchoFlowNavGraph
 import com.brbx.navigation.LocalNavigator
 import com.brbx.navigation.Navigator
 import com.brbx.navigation.rememberNavigator
 import com.brbx.player.composable.ExpandablePlayer
 import com.brbx.player.composable.rememberPlayerSheetState
-import com.brbx.player.model.PlayerTrack
 import com.brbx.player.view_model.PlayerViewModel
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.serialization.modules.SerializersModule
@@ -43,34 +47,43 @@ fun EchoFlowApp(deeplink: String?) {
     HandleAppEffects(appViewModel.screenEffects, navigator)
     HandleEchoFlowEffects(appViewModel.effects, navigator = navigator)
 
+    // TODO Refactor
+    val status = playerViewModel.status.collectAsStateWithLifecycle(initialValue = null)
     val playerSheetState = rememberPlayerSheetState()
     NavSuite(
         navigator = navigator,
         playerState = playerSheetState,
         player = { collapsedBottomOffsetPx ->
-            ExpandablePlayer(
-                state = playerSheetState,
-                track = PlayerTrack(
-                    id = 9662, poster = "https://cdn.displate.com/artwork/560x784/2025-02-24/7f4304e7-bab6-4fe8-9ed9-b21790c11f5f.jpg", title = "graeco", author = raw("faffdsf")
-                ),
-                status = PlaybackStatus.Playing,
-                durationFormatted = "vix",
-                isShuffleEnabled = false,
-                isRepeatEnabled = false,
-                isFavorite = false,
-                progressProvider = { 0.33f },
-                currentTimeProvider = { "03:44" },
-                dispatchIntent = {},
-                collapsedBottomOffsetPx = collapsedBottomOffsetPx
-            )
+            val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle(initialValue = null)
+            AnimatedVisibility(
+                visible = currentTrack != null,
+                enter = fadeIn(mMotion.nonSpatialFastSpec()) +
+                        slideInVertically(mMotion.fastSpatialSpec()),
+                exit = fadeOut(mMotion.nonSpatialFastSpec()) +
+                        slideOutVertically(mMotion.fastSpatialSpec())
+            ) {
+                val progress = playerViewModel.progress.collectAsStateWithLifecycle(initialValue = null)
+                ExpandablePlayer(
+                    state = playerSheetState,
+                    track = currentTrack ?: return@AnimatedVisibility,
+                    status = status.value ?: return@AnimatedVisibility,
+                    durationFormatted = progress.value?.durationFormatted ?: return@AnimatedVisibility,
+                    isShuffleEnabled = false,
+                    isRepeatEnabled = false,
+                    isFavorite = false,
+                    progressProvider = { progress.value?.progressFraction ?: 0f },
+                    currentTimeProvider = { progress.value?.currentTimeFormatted ?: "" },
+                    dispatchIntent = playerViewModel::dispatchIntent,
+                    collapsedBottomOffsetPx = collapsedBottomOffsetPx,
+                )
+            }
         }
     ) {
-        val isPlaying by playerViewModel.isPlaying.collectAsStateWithLifecycle(initialValue = null)
         val currentTrackId by playerViewModel.currentTrackId.collectAsStateWithLifecycle(initialValue = null)
         CompositionLocalProvider(
             LocalNavigator provides navigator,
             LocalCurrentPlayingTrackId provides currentTrackId,
-            LocalCurrentPlayingTrackPaused provides isPlaying?.not(),
+            LocalCurrentPlayingTrackPaused provides status.value?.isPlaying(),
         ) {
             EchoFlowNavGraph()
         }
