@@ -111,8 +111,8 @@ internal fun ExpandedPlayer(
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
+    onCollapseClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onCollapseClick: () -> Unit = {},
 ) =
     ExpandedPlayerAdaptiveContainer(modifier) {
         val isLargeScreen = rememberIsLargeScreen()
@@ -1507,6 +1507,7 @@ private fun ExpandedPlayerPreview() =
             title = "hendrerit",
             author = raw("usedcvnt"),
         ),
+        onCollapseClick = {},
         status = PlaybackStatus.Stopped,
         durationFormatted = "02:44",
         isShuffleEnabled = true,

@@ -48,10 +48,11 @@ internal fun CollapsedPlayer(
     currentTrack: PlayerTrack,
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
+    onExpandClick: () -> Unit,
     dispatchIntent: (PlayerIntent) -> Unit,
 ) =
     PlayerContainer(
-        modifier = modifier.clickable(onClick = {}),
+        modifier = modifier.clickable(onClick = onExpandClick),
     ) {
         Poster(poster = currentTrack.poster)
         TrackLabels(
@@ -200,7 +201,7 @@ private fun PlayPauseButtonContainer(
             .size(mDimens.macro6)
             .clip(CircleShape)
             .background(mColors.primary)
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
     ) {
         CompositionLocalProvider(LocalContentColor provides mColors.onPrimary) {
             content()
@@ -216,7 +217,7 @@ private fun PlayPauseButtonContent(
         tint = LocalContentColor.current,
         modifier = Modifier
             .size(mDimens.macro1)
-            .padding(mDimens.micro1)
+            .padding(mDimens.micro1),
     )
 
 @Composable
@@ -263,7 +264,7 @@ private fun MediaIconButtonContainer(
             .size(mDimens.macro4)
             .clip(CircleShape)
             .background(mColors.primary)
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
     ) {
         CompositionLocalProvider(LocalContentColor provides mColors.onPrimary) {
             content()
@@ -279,15 +280,21 @@ private fun MediaIconButtonContent(
         tint = LocalContentColor.current,
         modifier = Modifier
             .size(mDimens.micro8)
-            .padding(mDimens.micro1)
+            .padding(mDimens.micro1),
     )
 
 @EchoFlowPreview
 @Composable
 private fun CollapsedPlayerPreview() =
     CollapsedPlayer(
-        currentTrack = PlayerTrack(poster = "", title = "143 ways to lose your self", author = raw("usedcvnt"), id = 0),
+        onExpandClick = {},
+        currentTrack = PlayerTrack(
+            poster = "",
+            title = "143 ways to lose your self",
+            author = raw("usedcvnt"),
+            id = 0,
+        ),
         isPlaying = true,
         modifier = Modifier.fillMaxWidth(),
-        dispatchIntent = {}
+        dispatchIntent = {},
     )

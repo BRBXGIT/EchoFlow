@@ -69,10 +69,12 @@ fun ExpandablePlayer(
                 isPlaying = status.isPlaying(),
                 dispatchIntent = dispatchIntent,
                 modifier = Modifier.fillMaxWidth(),
+                onExpandClick = state::expand
             )
         },
         expandedContent = {
             ExpandedPlayer(
+                onCollapseClick = state::collapse,
                 track = track,
                 status = status,
                 durationFormatted = durationFormatted,
