@@ -6,8 +6,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,6 +25,7 @@ fun EchoFlowPlayerOverlay(
     playerSheetState: PlayerSheetState,
     collapsedBottomOffsetPx: () -> Int,
 ) {
+    // TODO Recomposes when playstate changes, maybe remove playstate from track
     val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle(null)
 
     val isTrackVisible = currentTrack != null
@@ -67,14 +70,32 @@ private fun ActiveExpandablePlayer(
         derivedStateOf { playerSheetState.progress > 0.001f }
     }
 
+    val lastProgress = remember { mutableFloatStateOf(0f) }
+    val lastTime = remember { mutableStateOf("") }
     ExpandablePlayer(
         state = playerSheetState,
         trackProvider = trackProvider,
         controlsProvider = { controlsState.value },
         durationFormattedProvider = { durationFormattedState.value },
-        progressProvider = { if (isExpandedVisible) progressState.value?.progressFraction ?: 0f else 0f },
-        currentTimeProvider = { if (isExpandedVisible) progressState.value?.currentTimeFormatted.orEmpty() else "" },
         dispatchIntent = playerViewModel::dispatchIntent,
         collapsedBottomOffsetPx = collapsedBottomOffsetPx,
+        progressProvider = {
+            cacheWhen(isExpandedVisible, lastProgress) { progressState.value?.progressFraction }
+        },
+        currentTimeProvider = {
+            cacheWhen(isExpandedVisible, lastTime) { progressState.value?.currentTimeFormatted }
+        },
     )
+}
+
+private inline fun <T> cacheWhen(
+    condition: Boolean,
+    state: MutableState<T>,
+    provider: () -> T?
+): T {
+    val value = provider()
+    if (condition && value != null) {
+        state.value = value
+    }
+    return state.value
 }

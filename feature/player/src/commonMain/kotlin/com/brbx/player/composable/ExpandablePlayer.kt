@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -92,7 +93,7 @@ private class PlayerSheetStateImpl(
     override var dragRangePx = 1f
     override var collapsedHeightPx by mutableIntStateOf(0)
     override val progress get() = _progress
-    override val isExpanded get() = progress > 0.5f
+    override val isExpanded by derivedStateOf { _progress > 0.5f }
 
     override val draggableState = DraggableState { deltaPx ->
         val range = dragRangePx.coerceAtLeast(1f)
@@ -142,6 +143,7 @@ private class PlayerSheetStateImpl(
     }
 }
 
+// TODO Recompositions
 @Composable
 internal fun ExpandablePlayer(
     trackProvider: () -> PlayerTrack,

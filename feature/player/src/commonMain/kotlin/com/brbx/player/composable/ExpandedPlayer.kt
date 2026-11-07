@@ -850,6 +850,7 @@ private fun SeekBarSectionContent(
     durationFormattedProvider: () -> String,
     onSeek: (Float) -> Unit,
 ) {
+    // TODO Recompostions
     PlayerSeekbar(
         progressProvider = progressProvider,
         onSeek = onSeek,
@@ -924,6 +925,7 @@ private fun SeekBarLabelsRowContent(
     currentTimeProvider: () -> String,
     durationFormattedProvider: () -> String,
 ) {
+    // TODO Recompositions
     CurrentTimeLabel(currentTimeProvider = currentTimeProvider)
     DurationTimeLabel(durationFormattedProvider = durationFormattedProvider)
 }
