@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -115,9 +116,9 @@ private val WideControlDeckMaxWidth = 540.dp
 
 @Composable
 internal fun ExpandedPlayer(
-    track: PlayerTrack,
-    controls: ControlState,
-    durationFormatted: String,
+    trackProvider: () -> PlayerTrack,
+    controlsProvider: () -> ControlState,
+    durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -129,9 +130,9 @@ internal fun ExpandedPlayer(
 
         if (isLargeScreen) {
             WideExpandedPlayer(
-                track = track,
-                controls = controls,
-                durationFormatted = durationFormatted,
+                trackProvider = trackProvider,
+                controlsProvider = controlsProvider,
+                durationFormattedProvider = durationFormattedProvider,
                 progressProvider = progressProvider,
                 currentTimeProvider = currentTimeProvider,
                 dispatchIntent = dispatchIntent,
@@ -139,9 +140,9 @@ internal fun ExpandedPlayer(
             )
         } else {
             CompactExpandedPlayer(
-                track = track,
-                controls = controls,
-                durationFormatted = durationFormatted,
+                trackProvider = trackProvider,
+                controlsProvider = controlsProvider,
+                durationFormattedProvider = durationFormattedProvider,
                 progressProvider = progressProvider,
                 currentTimeProvider = currentTimeProvider,
                 dispatchIntent = dispatchIntent,
@@ -149,6 +150,7 @@ internal fun ExpandedPlayer(
             )
         }
     }
+
 @Composable
 private fun ExpandedPlayerAdaptiveContainer(
     modifier: Modifier = Modifier,
@@ -171,9 +173,9 @@ private fun ExpandedPlayerAdaptiveContainer(
 
 @Composable
 private fun CompactExpandedPlayer(
-    track: PlayerTrack,
-    controls: ControlState,
-    durationFormatted: String,
+    trackProvider: () -> PlayerTrack,
+    controlsProvider: () -> ControlState,
+    durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -182,9 +184,9 @@ private fun CompactExpandedPlayer(
 ) =
     CompactExpandedPlayerContainer(modifier) {
         CompactExpandedPlayerContent(
-            track = track,
-            durationFormatted = durationFormatted,
-            controls = controls,
+            trackProvider = trackProvider,
+            durationFormattedProvider = durationFormattedProvider,
+            controlsProvider = controlsProvider,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -210,9 +212,9 @@ private fun CompactExpandedPlayerContainer(
 
 @Composable
 private fun ColumnScope.CompactExpandedPlayerContent(
-    track: PlayerTrack,
-    controls: ControlState,
-    durationFormatted: String,
+    trackProvider: () -> PlayerTrack,
+    controlsProvider: () -> ControlState,
+    durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -224,37 +226,35 @@ private fun ColumnScope.CompactExpandedPlayerContent(
         onQueueClick = { /* TODO */ },
     )
     CompactArtworkStage(
-        poster = track.poster,
-        isPlaying = track.status.isPlaying(),
+        trackProvider = trackProvider,
         modifier = Modifier
             .weight(1f)
             .fillMaxWidth(),
     )
     Spacer(modifier = Modifier.height(mDimens.micro4))
     TrackHeader(
-        title = track.title,
-        author = track.author,
+        trackProvider = trackProvider,
         onLyricsClick = { /* TODO */ },
     )
     Spacer(modifier = Modifier.height(mDimens.macro1))
     SeekBarSection(
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
-        durationFormatted = durationFormatted,
+        durationFormattedProvider = durationFormattedProvider,
         onSeek = { progress ->
             dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
         },
     )
     Micro8Spacer()
     MainPlaybackControls(
-        isPlaying = track.status.isPlaying(),
+        trackProvider = trackProvider,
         onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
         onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
         onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
     )
     Micro8Spacer()
     SecondaryControlsBar(
-        controls = controls,
+        controlsProvider = controlsProvider,
         onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
         onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
         onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
@@ -263,8 +263,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
 
 @Composable
 private fun CompactArtworkStage(
-    poster: String?,
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
     Box(
@@ -272,8 +271,7 @@ private fun CompactArtworkStage(
         modifier = modifier.padding(vertical = mDimens.micro8),
     ) {
         TrackArtwork(
-            poster = poster,
-            isPlaying = isPlaying,
+            trackProvider = trackProvider,
         )
     }
 
@@ -283,9 +281,9 @@ private fun CompactArtworkStage(
 
 @Composable
 private fun WideExpandedPlayer(
-    track: PlayerTrack,
-    durationFormatted: String,
-    controls: ControlState,
+    trackProvider: () -> PlayerTrack,
+    durationFormattedProvider: () -> String,
+    controlsProvider: () -> ControlState,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -294,9 +292,9 @@ private fun WideExpandedPlayer(
 ) =
     WideExpandedPlayerContainer(modifier) {
         WideExpandedPlayerContent(
-            controls = controls,
-            track = track,
-            durationFormatted = durationFormatted,
+            controlsProvider = controlsProvider,
+            trackProvider = trackProvider,
+            durationFormattedProvider = durationFormattedProvider,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -322,9 +320,9 @@ private fun WideExpandedPlayerContainer(
 
 @Composable
 private fun ColumnScope.WideExpandedPlayerContent(
-    track: PlayerTrack,
-    controls: ControlState,
-    durationFormatted: String,
+    trackProvider: () -> PlayerTrack,
+    controlsProvider: () -> ControlState,
+    durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -338,9 +336,9 @@ private fun ColumnScope.WideExpandedPlayerContent(
     )
     Spacer(modifier = Modifier.height(mDimens.macro1))
     WidePlayerBody(
-        durationFormatted = durationFormatted,
-        track = track,
-        controls = controls,
+        durationFormattedProvider = durationFormattedProvider,
+        trackProvider = trackProvider,
+        controlsProvider = controlsProvider,
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
         dispatchIntent = dispatchIntent,
@@ -352,9 +350,9 @@ private fun ColumnScope.WideExpandedPlayerContent(
 
 @Composable
 private fun WidePlayerBody(
-    track: PlayerTrack,
-    controls: ControlState,
-    durationFormatted: String,
+    trackProvider: () -> PlayerTrack,
+    controlsProvider: () -> ControlState,
+    durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -362,9 +360,9 @@ private fun WidePlayerBody(
 ) =
     WidePlayerBodyContainer(modifier) {
         WidePlayerBodyContent(
-            track = track,
-            durationFormatted = durationFormatted,
-            controls = controls,
+            trackProvider = trackProvider,
+            durationFormattedProvider = durationFormattedProvider,
+            controlsProvider = controlsProvider,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -385,24 +383,23 @@ private fun WidePlayerBodyContainer(
 
 @Composable
 private fun RowScope.WidePlayerBodyContent(
-    track: PlayerTrack,
-    controls: ControlState,
-    durationFormatted: String,
+    trackProvider: () -> PlayerTrack,
+    controlsProvider: () -> ControlState,
+    durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
 ) {
     WideArtworkPane(
-        poster = track.poster,
-        isPlaying = track.status.isPlaying(),
+        trackProvider = trackProvider,
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight(),
     )
     WideControlDeckPane(
-        track = track,
-        durationFormatted = durationFormatted,
-        controls = controls,
+        trackProvider = trackProvider,
+        durationFormattedProvider = durationFormattedProvider,
+        controlsProvider = controlsProvider,
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
         dispatchIntent = dispatchIntent,
@@ -414,8 +411,7 @@ private fun RowScope.WidePlayerBodyContent(
 
 @Composable
 private fun WideArtworkPane(
-    poster: String?,
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
     Box(
@@ -423,8 +419,7 @@ private fun WideArtworkPane(
         modifier = modifier.padding(all = mDimens.micro8),
     ) {
         TrackArtwork(
-            poster = poster,
-            isPlaying = isPlaying,
+            trackProvider = trackProvider,
             modifier = Modifier.sizeIn(
                 maxWidth = WideArtworkMaxSize,
                 maxHeight = WideArtworkMaxSize,
@@ -434,9 +429,9 @@ private fun WideArtworkPane(
 
 @Composable
 private fun WideControlDeckPane(
-    track: PlayerTrack,
-    durationFormatted: String,
-    controls: ControlState,
+    trackProvider: () -> PlayerTrack,
+    durationFormattedProvider: () -> String,
+    controlsProvider: () -> ControlState,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -444,9 +439,9 @@ private fun WideControlDeckPane(
 ) =
     WideControlDeckPaneContainer(modifier) {
         WideControlDeckCard(
-            controls = controls,
-            track = track,
-            durationFormatted = durationFormatted,
+            controlsProvider = controlsProvider,
+            trackProvider = trackProvider,
+            durationFormattedProvider = durationFormattedProvider,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -466,9 +461,9 @@ private fun WideControlDeckPaneContainer(
 
 @Composable
 private fun WideControlDeckCard(
-    track: PlayerTrack,
-    controls: ControlState,
-    durationFormatted: String,
+    trackProvider: () -> PlayerTrack,
+    controlsProvider: () -> ControlState,
+    durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -476,9 +471,9 @@ private fun WideControlDeckCard(
 ) =
     WideControlDeckCardContainer(modifier) {
         WideControlDeckCardContent(
-            controls = controls,
-            track = track,
-            durationFormatted = durationFormatted,
+            controlsProvider = controlsProvider,
+            trackProvider = trackProvider,
+            durationFormattedProvider = durationFormattedProvider,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -507,34 +502,33 @@ private fun WideControlDeckCardContainer(
 
 @Composable
 private fun WideControlDeckCardContent(
-    track: PlayerTrack,
-    durationFormatted: String,
-    controls: ControlState,
+    trackProvider: () -> PlayerTrack,
+    durationFormattedProvider: () -> String,
+    controlsProvider: () -> ControlState,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
 ) {
     TrackHeader(
-        title = track.title,
-        author = track.author,
+        trackProvider = trackProvider,
         onLyricsClick = { /* TODO */ },
     )
     SeekBarSection(
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
-        durationFormatted = durationFormatted,
+        durationFormattedProvider = durationFormattedProvider,
         onSeek = { progress ->
             dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
         },
     )
     MainPlaybackControls(
-        isPlaying = track.status.isPlaying(),
+        trackProvider = trackProvider,
         onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
         onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
         onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
     )
     SecondaryControlsBar(
-        controls = controls,
+        controlsProvider = controlsProvider,
         onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
         onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
         onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
@@ -672,13 +666,17 @@ private fun TopBarActionGroupContent(
 
 @Composable
 private fun TrackArtwork(
-    poster: String?,
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
-) =
-    TrackArtworkContainer(isPlaying, modifier) {
-        TrackArtworkContent(poster = poster)
+) {
+    val track = trackProvider()
+    TrackArtworkContainer(
+        isPlaying = track.status.isPlaying(),
+        modifier = modifier,
+    ) {
+        TrackArtworkContent(poster = track.poster)
     }
+}
 
 @Composable
 private fun TrackArtworkContainer(
@@ -725,15 +723,13 @@ private fun TrackArtworkContent(
 
 @Composable
 private fun TrackHeader(
-    title: String,
-    author: CommonText,
+    trackProvider: () -> PlayerTrack,
     onLyricsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
     TrackHeaderContainer(modifier) {
         TrackHeaderContent(
-            title = title,
-            author = author,
+            trackProvider = trackProvider,
             onLyricsClick = onLyricsClick,
         )
     }
@@ -752,13 +748,11 @@ private fun TrackHeaderContainer(
 
 @Composable
 private fun RowScope.TrackHeaderContent(
-    title: String,
-    author: CommonText,
+    trackProvider: () -> PlayerTrack,
     onLyricsClick: () -> Unit,
 ) {
     ExpandedTrackLabels(
-        title = title,
-        author = author,
+        trackProvider = trackProvider,
         modifier = Modifier.weight(1f),
     )
     SurfaceCircleIconButton(
@@ -769,28 +763,39 @@ private fun RowScope.TrackHeaderContent(
 
 @Composable
 private fun ExpandedTrackLabels(
-    title: String,
-    author: CommonText,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
     Column(
         verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
         modifier = modifier,
     ) {
-        ExpandedTrackLabelsContent(
-            title = title,
-            author = author,
-        )
+        ExpandedTrackLabelsContent(trackProvider)
     }
+
+@Immutable
+private data class TrackLabelsData(
+    val title: String,
+    val author: CommonText,
+)
 
 @Composable
 private fun ExpandedTrackLabelsContent(
-    title: String,
-    author: CommonText,
+    trackProvider: () -> PlayerTrack,
 ) {
+    val labels by remember(trackProvider) {
+        derivedStateOf {
+            val track = trackProvider()
+            TrackLabelsData(
+                title = track.title,
+                author = track.author,
+            )
+        }
+    }
+
     val contentColor = LocalContentColor.current
     MarqueeText(
-        text = title,
+        text = labels.title,
         color = ColorProducer { contentColor },
         style = mTypography.headlineSmall.copy(
             fontWeight = FontWeight.Bold,
@@ -798,7 +803,7 @@ private fun ExpandedTrackLabelsContent(
         ),
     )
     EllipsedText(
-        text = author.asString(),
+        text = labels.author.asString(),
         color = ColorProducer { contentColor.copy(alpha = 0.7f) },
         style = mTypography.bodyLarge.copy(
             fontFamily = gFlexFontFamily(),
@@ -814,7 +819,7 @@ private fun ExpandedTrackLabelsContent(
 private fun SeekBarSection(
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
-    durationFormatted: String,
+    durationFormattedProvider: () -> String,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) =
@@ -822,7 +827,7 @@ private fun SeekBarSection(
         SeekBarSectionContent(
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
-            durationFormatted = durationFormatted,
+            durationFormattedProvider = durationFormattedProvider,
             onSeek = onSeek,
         )
     }
@@ -842,7 +847,7 @@ private fun SeekBarSectionContainer(
 private fun SeekBarSectionContent(
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
-    durationFormatted: String,
+    durationFormattedProvider: () -> String,
     onSeek: (Float) -> Unit,
 ) {
     PlayerSeekbar(
@@ -852,7 +857,7 @@ private fun SeekBarSectionContent(
     )
     SeekBarLabelsRow(
         currentTimeProvider = currentTimeProvider,
-        durationFormatted = durationFormatted,
+        durationFormattedProvider = durationFormattedProvider,
     )
 }
 
@@ -892,13 +897,13 @@ private fun PlayerSeekbar(
 @Composable
 private fun SeekBarLabelsRow(
     currentTimeProvider: () -> String,
-    durationFormatted: String,
+    durationFormattedProvider: () -> String,
     modifier: Modifier = Modifier,
 ) =
     SeekBarLabelsRowContainer(modifier) {
         SeekBarLabelsRowContent(
             currentTimeProvider = currentTimeProvider,
-            durationFormatted = durationFormatted,
+            durationFormattedProvider = durationFormattedProvider,
         )
     }
 
@@ -917,16 +922,21 @@ private fun SeekBarLabelsRowContainer(
 @Composable
 private fun SeekBarLabelsRowContent(
     currentTimeProvider: () -> String,
-    durationFormatted: String,
+    durationFormattedProvider: () -> String,
 ) {
     CurrentTimeLabel(currentTimeProvider = currentTimeProvider)
-    TimeText(text = durationFormatted)
+    DurationTimeLabel(durationFormattedProvider = durationFormattedProvider)
 }
 
 @Composable
 private fun CurrentTimeLabel(
     currentTimeProvider: () -> String,
 ) = TimeText(text = currentTimeProvider())
+
+@Composable
+private fun DurationTimeLabel(
+    durationFormattedProvider: () -> String,
+) = TimeText(text = durationFormattedProvider())
 
 @Composable
 private fun TimeText(
@@ -1009,7 +1019,7 @@ private const val UnpressedBtnScale = 1f
 
 @Composable
 private fun MainPlaybackControls(
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -1017,7 +1027,7 @@ private fun MainPlaybackControls(
 ) =
     MainPlaybackControlsContainer(modifier) {
         MainPlaybackControlsContent(
-            isPlaying = isPlaying,
+            trackProvider = trackProvider,
             onPreviousClick = onPreviousClick,
             onPlayPauseClick = onPlayPauseClick,
             onNextClick = onNextClick,
@@ -1038,7 +1048,7 @@ private fun MainPlaybackControlsContainer(
 
 @Composable
 private fun MainPlaybackControlsContent(
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -1048,7 +1058,7 @@ private fun MainPlaybackControlsContent(
         onClick = onPreviousClick,
     )
     LargePlayPauseButton(
-        isPlaying = isPlaying,
+        trackProvider = trackProvider,
         onClick = onPlayPauseClick,
     )
     LargeStepButton(
@@ -1059,10 +1069,11 @@ private fun MainPlaybackControlsContent(
 
 @Composable
 private fun LargePlayPauseButton(
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-) =
+) {
+    val isPlaying = trackProvider().status.isPlaying()
     LargePlayPauseButtonContainer(
         isPlaying = isPlaying,
         onClick = onClick,
@@ -1070,6 +1081,7 @@ private fun LargePlayPauseButton(
     ) {
         LargePlayPauseButtonContent(isPlaying = isPlaying)
     }
+}
 
 private val ControlButtonSize @Composable @ReadOnlyComposable get() = mDimens.macro8 + mDimens.macro6
 private val ControlButtonRadius @Composable @ReadOnlyComposable get() = mShapes.extraLargeRadius
@@ -1245,7 +1257,7 @@ private val SecondaryButtonRadius @Composable @ReadOnlyComposable get() = Second
 
 @Composable
 private fun SecondaryControlsBar(
-    controls: ControlState,
+    controlsProvider: () -> ControlState,
     onShuffleClick: () -> Unit,
     onRepeatClick: () -> Unit,
     onFavoriteClick: () -> Unit,
@@ -1253,7 +1265,7 @@ private fun SecondaryControlsBar(
 ) =
     SecondaryControlsBarContainer(modifier) {
         SecondaryControlsBarContent(
-            controls = controls,
+            controlsProvider = controlsProvider,
             onShuffleClick = onShuffleClick,
             onRepeatClick = onRepeatClick,
             onFavoriteClick = onFavoriteClick,
@@ -1280,11 +1292,12 @@ private fun SecondaryControlsBarContainer(
 
 @Composable
 private fun SecondaryControlsBarContent(
-    controls: ControlState,
+    controlsProvider: () -> ControlState,
     onShuffleClick: () -> Unit,
     onRepeatClick: () -> Unit,
     onFavoriteClick: () -> Unit,
 ) {
+    val controls = controlsProvider()
     val itemModifier = Modifier.size(
         width = SecondaryButtonWidth,
         height = SecondaryButtonHeight,
@@ -1486,16 +1499,18 @@ private fun Micro8Spacer() = Spacer(modifier = Modifier.height(mDimens.micro8))
 @Composable
 private fun ExpandedPlayerPreview() =
     ExpandedPlayer(
-        track = PlayerTrack(
-            status = PlaybackStatus.Playing,
-            id = 2361,
-            poster = "comprehensam",
-            title = "hendrerit",
-            author = raw("usedcvnt"),
-        ),
+        trackProvider = {
+            PlayerTrack(
+                status = PlaybackStatus.Playing,
+                id = 2361,
+                poster = "comprehensam",
+                title = "hendrerit",
+                author = raw("usedcvnt"),
+            )
+        },
         onCollapseClick = {},
-        durationFormatted = "02:44",
-        controls = ControlState(),
+        durationFormattedProvider = { "02:44" },
+        controlsProvider = { ControlState() },
         progressProvider = { 0.33f },
         currentTimeProvider = { "00:32" },
         dispatchIntent = {},

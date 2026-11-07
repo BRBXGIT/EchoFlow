@@ -35,8 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
-import com.brbx.domain.model.enums.PlaybackStatus
-import com.brbx.domain.model.enums.isPlaying
 import com.brbx.player.model.ControlState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
@@ -47,9 +45,9 @@ import kotlin.math.roundToInt
 
 @Composable
 fun ExpandablePlayer(
-    track: PlayerTrack,
-    controls: ControlState,
-    durationFormatted: String,
+    trackProvider: () -> PlayerTrack,
+    controlsProvider: () -> ControlState,
+    durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -67,7 +65,7 @@ fun ExpandablePlayer(
         modifier = modifier,
         collapsedContent = {
             CollapsedPlayer(
-                currentTrack = track,
+                trackProvider = trackProvider,
                 dispatchIntent = dispatchIntent,
                 onExpandClick = state::expand,
                 modifier = Modifier.fillMaxWidth(),
@@ -75,9 +73,9 @@ fun ExpandablePlayer(
         },
         expandedContent = {
             ExpandedPlayer(
-                track = track,
-                controls = controls,
-                durationFormatted = durationFormatted,
+                trackProvider = trackProvider,
+                controlsProvider = controlsProvider,
+                durationFormattedProvider = durationFormattedProvider,
                 progressProvider = progressProvider,
                 currentTimeProvider = currentTimeProvider,
                 dispatchIntent = dispatchIntent,

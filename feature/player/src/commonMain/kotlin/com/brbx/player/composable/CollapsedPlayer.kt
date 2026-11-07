@@ -47,7 +47,7 @@ internal val CollapsedContainerColor @Composable get() = mColors.primaryContaine
 
 @Composable
 internal fun CollapsedPlayer(
-    currentTrack: PlayerTrack,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
     onExpandClick: () -> Unit,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -55,6 +55,7 @@ internal fun CollapsedPlayer(
     PlayerContainer(
         modifier = modifier.clickable(onClick = onExpandClick),
     ) {
+        val currentTrack = trackProvider()
         Poster(currentTrack.poster)
         TrackLabels(
             title = currentTrack.title,
@@ -289,13 +290,15 @@ private fun MediaIconButtonContent(
 private fun CollapsedPlayerPreview() =
     CollapsedPlayer(
         onExpandClick = {},
-        currentTrack = PlayerTrack(
-            status = PlaybackStatus.Playing,
-            poster = "",
-            title = "143 ways to lose your self",
-            author = raw("usedcvnt"),
-            id = 0,
-        ),
+        trackProvider = {
+            PlayerTrack(
+                status = PlaybackStatus.Playing,
+                poster = "",
+                title = "143 ways to lose your self",
+                author = raw("usedcvnt"),
+                id = 0,
+            )
+        },
         modifier = Modifier.fillMaxWidth(),
         dispatchIntent = {},
     )

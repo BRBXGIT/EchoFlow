@@ -8,11 +8,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.common_app.composable.NavSuite
 import com.brbx.common_app.model.AppEffect
@@ -35,6 +34,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.serialization.modules.SerializersModule
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
+
+private class LastTrackHolder(var value: PlayerTrack? = null)
 
 @Composable
 fun EchoFlowApp(deeplink: String?) {
@@ -78,23 +79,41 @@ private fun EchoFlowPlayerOverlay(
     playerSheetState: PlayerSheetState,
     collapsedBottomOffsetPx: () -> Int,
 ) {
-    val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle(initialValue = null)
+    val currentTrackState = playerViewModel.currentTrack.collectAsStateWithLifecycle(
+        initialValue = null,
+    )
+    val lastTrackHolder = remember { LastTrackHolder() }
 
-    var lastActiveTrack by remember { mutableStateOf(currentTrack) }
-    if (currentTrack != null) {
-        lastActiveTrack = currentTrack
+    val isTrackVisible by remember(currentTrackState, lastTrackHolder) {
+        derivedStateOf {
+            val track = currentTrackState.value
+            if (track != null) {
+                lastTrackHolder.value = track
+            }
+            track != null
+        }
     }
 
     AnimatedVisibility(
-        visible = currentTrack != null,
+        visible = isTrackVisible,
         enter = fadeIn(mMotion.nonSpatialFastSpec()) +
                 slideInVertically(mMotion.fastSpatialSpec()),
         exit = fadeOut(mMotion.nonSpatialFastSpec()) +
                 slideOutVertically(mMotion.fastSpatialSpec()),
     ) {
-        val track = lastActiveTrack ?: return@AnimatedVisibility
+        if (currentTrackState.value == null && lastTrackHolder.value == null) {
+            return@AnimatedVisibility
+        }
+
+        val trackProvider = remember(currentTrackState, lastTrackHolder) {
+            {
+                currentTrackState.value?.also { lastTrackHolder.value = it }
+                    ?: requireNotNull(lastTrackHolder.value)
+            }
+        }
+
         ActiveExpandablePlayer(
-            track = track,
+            trackProvider = trackProvider,
             playerViewModel = playerViewModel,
             playerSheetState = playerSheetState,
             collapsedBottomOffsetPx = collapsedBottomOffsetPx,
@@ -104,15 +123,15 @@ private fun EchoFlowPlayerOverlay(
 
 @Composable
 private fun ActiveExpandablePlayer(
-    track: PlayerTrack,
+    trackProvider: () -> PlayerTrack,
     playerViewModel: PlayerViewModel,
     playerSheetState: PlayerSheetState,
     collapsedBottomOffsetPx: () -> Int,
 ) {
-    val controls by playerViewModel.controls.collectAsStateWithLifecycle(
+    val controlsState: State<ControlState> = playerViewModel.controls.collectAsStateWithLifecycle(
         initialValue = ControlState(),
     )
-    val durationFormatted by playerViewModel.durationFormatted.collectAsStateWithLifecycle(
+    val durationFormattedState: State<String> = playerViewModel.durationFormatted.collectAsStateWithLifecycle(
         initialValue = "",
     )
     val progressState = playerViewModel.progress.collectAsStateWithLifecycle(
@@ -121,6 +140,14 @@ private fun ActiveExpandablePlayer(
 
     val isExpandedVisible by remember(playerSheetState) {
         derivedStateOf { playerSheetState.progress > 0.001f }
+    }
+
+    val controlsProvider = remember(controlsState) {
+        { controlsState.value }
+    }
+
+    val durationFormattedProvider = remember(durationFormattedState) {
+        { durationFormattedState.value }
     }
 
     val progressProvider = remember(progressState, playerSheetState) {
@@ -135,14 +162,18 @@ private fun ActiveExpandablePlayer(
         }
     }
 
+    val dispatchIntent = remember(playerViewModel) {
+        playerViewModel::dispatchIntent
+    }
+
     ExpandablePlayer(
         state = playerSheetState,
-        track = track,
-        controls = controls,
-        durationFormatted = durationFormatted,
+        trackProvider = trackProvider,
+        controlsProvider = controlsProvider,
+        durationFormattedProvider = durationFormattedProvider,
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
-        dispatchIntent = playerViewModel::dispatchIntent,
+        dispatchIntent = dispatchIntent,
         collapsedBottomOffsetPx = collapsedBottomOffsetPx,
     )
 }
