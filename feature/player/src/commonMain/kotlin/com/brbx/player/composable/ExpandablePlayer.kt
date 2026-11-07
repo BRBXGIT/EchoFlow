@@ -44,48 +44,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
-fun ExpandablePlayer(
-    trackProvider: () -> PlayerTrack,
-    controlsProvider: () -> ControlState,
-    durationFormattedProvider: () -> String,
-    progressProvider: () -> Float,
-    currentTimeProvider: () -> String,
-    dispatchIntent: (PlayerIntent) -> Unit,
-    collapsedBottomOffsetPx: () -> Int,
-    modifier: Modifier = Modifier,
-    state: PlayerSheetState = rememberPlayerSheetState(),
-    collapsedHorizontalPadding: Dp = mDimens.micro8,
-    collapsedBottomPadding: Dp = mDimens.micro8,
-) =
-    ExpandablePlayerContainer(
-        state = state,
-        collapsedHorizontalPadding = collapsedHorizontalPadding,
-        collapsedBottomPadding = collapsedBottomPadding,
-        collapsedBottomOffsetPx = collapsedBottomOffsetPx,
-        modifier = modifier,
-        collapsedContent = {
-            CollapsedPlayer(
-                trackProvider = trackProvider,
-                dispatchIntent = dispatchIntent,
-                onExpandClick = state::expand,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        },
-        expandedContent = {
-            ExpandedPlayer(
-                trackProvider = trackProvider,
-                controlsProvider = controlsProvider,
-                durationFormattedProvider = durationFormattedProvider,
-                progressProvider = progressProvider,
-                currentTimeProvider = currentTimeProvider,
-                dispatchIntent = dispatchIntent,
-                onCollapseClick = state::collapse,
-                modifier = Modifier.fillMaxSize(),
-            )
-        },
-    )
-
-@Composable
 fun rememberPlayerSheetState(
     initialValue: PlayerSheetValue = PlayerSheetValue.Collapsed,
 ): PlayerSheetState {
@@ -183,6 +141,48 @@ private class PlayerSheetStateImpl(
         const val FlingVelocityThreshold = 1.2f
     }
 }
+
+@Composable
+internal fun ExpandablePlayer(
+    trackProvider: () -> PlayerTrack,
+    controlsProvider: () -> ControlState,
+    durationFormattedProvider: () -> String,
+    progressProvider: () -> Float,
+    currentTimeProvider: () -> String,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    collapsedBottomOffsetPx: () -> Int,
+    modifier: Modifier = Modifier,
+    state: PlayerSheetState = rememberPlayerSheetState(),
+    collapsedHorizontalPadding: Dp = mDimens.micro8,
+    collapsedBottomPadding: Dp = mDimens.micro8,
+) =
+    ExpandablePlayerContainer(
+        state = state,
+        collapsedHorizontalPadding = collapsedHorizontalPadding,
+        collapsedBottomPadding = collapsedBottomPadding,
+        collapsedBottomOffsetPx = collapsedBottomOffsetPx,
+        modifier = modifier,
+        collapsedContent = {
+            CollapsedPlayer(
+                trackProvider = trackProvider,
+                dispatchIntent = dispatchIntent,
+                onExpandClick = state::expand,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        expandedContent = {
+            ExpandedPlayer(
+                trackProvider = trackProvider,
+                controlsProvider = controlsProvider,
+                durationFormattedProvider = durationFormattedProvider,
+                progressProvider = progressProvider,
+                currentTimeProvider = currentTimeProvider,
+                dispatchIntent = dispatchIntent,
+                onCollapseClick = state::collapse,
+                modifier = Modifier.fillMaxSize(),
+            )
+        },
+    )
 
 @Composable
 private fun ExpandablePlayerContainer(
