@@ -66,7 +66,7 @@ private fun ActiveExpandablePlayer(
         initialValue = null,
     )
 
-    val isExpandedVisible by remember(playerSheetState) {
+    val isExpandedVisible = remember(playerSheetState) {
         derivedStateOf { playerSheetState.progress > 0.001f }
     }
 
@@ -80,10 +80,14 @@ private fun ActiveExpandablePlayer(
         dispatchIntent = playerViewModel::dispatchIntent,
         collapsedBottomOffsetPx = collapsedBottomOffsetPx,
         progressProvider = {
-            cacheWhen(isExpandedVisible, lastProgress) { progressState.value?.progressFraction }
+            cacheWhen(isExpandedVisible.value, lastProgress) {
+                progressState.value?.progressFraction
+            }
         },
         currentTimeProvider = {
-            cacheWhen(isExpandedVisible, lastTime) { progressState.value?.currentTimeFormatted }
+            cacheWhen(isExpandedVisible.value, lastTime) {
+                progressState.value?.currentTimeFormatted
+            }
         },
     )
 }

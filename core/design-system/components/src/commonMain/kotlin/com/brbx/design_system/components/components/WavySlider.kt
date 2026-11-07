@@ -17,10 +17,12 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,7 @@ import androidx.compose.ui.util.lerp
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mMotion
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -51,7 +54,7 @@ private class TimestampHolder(var nanos: Long = 0L)
 
 @Composable
 fun WavySlider(
-    value: Float,
+    valueProvider: () -> Float,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -69,10 +72,11 @@ fun WavySlider(
     wavelength: Dp = WavyProgressIndicatorDefaults.LinearDeterminateWavelength,
     waveSpeed: Dp = WavyProgressIndicatorDefaults.LinearDeterminateWavelength / 2f,
     semanticsLabel: String? = null,
-    semanticsProgressStep: Float = 0.01f
+    semanticsProgressStep: Float = 0.01f,
 ) {
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     val currentOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
+    val currentValueProvider by rememberUpdatedState(valueProvider)
 
     val density = LocalDensity.current
     val strokeWidthPx = with(density) { strokeWidth.toPx() }
@@ -86,17 +90,7 @@ fun WavySlider(
     }
 
     val rangeSpan = valueRange.endInclusive - valueRange.start
-    val clampedValue = value.coerceIn(valueRange.start, valueRange.endInclusive)
-    val normalizedValue = if (rangeSpan == 0f) {
-        0f
-    } else {
-        ((clampedValue - valueRange.start) / rangeSpan).coerceIn(0f, 1f)
-    }
-
     val safeSemanticsStep = semanticsProgressStep.coerceIn(0.005f, 0.25f)
-    val quantizedNormalizedValue =
-        ((normalizedValue / safeSemanticsStep).roundToInt() * safeSemanticsStep).coerceIn(0f, 1f)
-    val quantizedSliderValue = valueRange.start + quantizedNormalizedValue * rangeSpan
 
     val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     val isDragged by resolvedInteractionSource.collectIsDraggedAsState()
@@ -112,43 +106,56 @@ fun WavySlider(
         animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
     )
 
-    val renderedNormalizedProgress = remember { mutableFloatStateOf(normalizedValue) }
+    val renderedNormalizedProgress = remember {
+        val initialClamped = valueProvider().coerceIn(valueRange.start, valueRange.endInclusive)
+        val initialNorm = if (rangeSpan == 0f) 0f else ((initialClamped - valueRange.start) / rangeSpan).coerceIn(0f, 1f)
+        mutableFloatStateOf(initialNorm)
+    }
     val lastUpdateTimestamp = remember { TimestampHolder() }
 
-    LaunchedEffect(normalizedValue, isInteracting, enabled) {
-        if (!enabled || isInteracting) {
+    LaunchedEffect(isInteracting, enabled, valueRange.start, valueRange.endInclusive) {
+        snapshotFlow {
+            val clamped = currentValueProvider().coerceIn(valueRange.start, valueRange.endInclusive)
+            if (rangeSpan == 0f) {
+                0f
+            } else {
+                ((clamped - valueRange.start) / rangeSpan).coerceIn(0f, 1f)
+            }
+        }.collectLatest { normalizedValue ->
+            if (!enabled || isInteracting) {
+                renderedNormalizedProgress.floatValue = normalizedValue
+                lastUpdateTimestamp.nanos = System.nanoTime()
+                return@collectLatest
+            }
+
+            val nowNanos = System.nanoTime()
+            val intervalMs = if (lastUpdateTimestamp.nanos == 0L) {
+                180L
+            } else {
+                ((nowNanos - lastUpdateTimestamp.nanos) / 1_000_000L).coerceAtLeast(1L)
+            }
+            lastUpdateTimestamp.nanos = nowNanos
+
+            val start = renderedNormalizedProgress.floatValue
+            if (abs(start - normalizedValue) <= 0.0001f) {
+                renderedNormalizedProgress.floatValue = normalizedValue
+                return@collectLatest
+            }
+
+            val durationNanos = (intervalMs * 900_000L).coerceAtLeast(1_000_000L)
+            var startFrameNanos = 0L
+            while (this@LaunchedEffect.isActive) {
+                val frameNanos = withFrameNanos { it }
+                if (startFrameNanos == 0L) startFrameNanos = frameNanos
+                val elapsedNanos = (frameNanos - startFrameNanos).coerceAtLeast(0L)
+                val fraction = (elapsedNanos.toDouble() / durationNanos.toDouble())
+                    .toFloat()
+                    .coerceIn(0f, 1f)
+                renderedNormalizedProgress.floatValue = lerp(start, normalizedValue, fraction)
+                if (fraction >= 1f) break
+            }
             renderedNormalizedProgress.floatValue = normalizedValue
-            lastUpdateTimestamp.nanos = System.nanoTime()
-            return@LaunchedEffect
         }
-
-        val nowNanos = System.nanoTime()
-        val intervalMs = if (lastUpdateTimestamp.nanos == 0L) {
-            180L
-        } else {
-            ((nowNanos - lastUpdateTimestamp.nanos) / 1_000_000L).coerceAtLeast(1L)
-        }
-        lastUpdateTimestamp.nanos = nowNanos
-
-        val start = renderedNormalizedProgress.floatValue
-        if (abs(start - normalizedValue) <= 0.0001f) {
-            renderedNormalizedProgress.floatValue = normalizedValue
-            return@LaunchedEffect
-        }
-
-        val durationNanos = (intervalMs * 900_000L).coerceAtLeast(1_000_000L)
-        var startFrameNanos = 0L
-        while (isActive) {
-            val frameNanos = withFrameNanos { it }
-            if (startFrameNanos == 0L) startFrameNanos = frameNanos
-            val elapsedNanos = (frameNanos - startFrameNanos).coerceAtLeast(0L)
-            val fraction = (elapsedNanos.toDouble() / durationNanos.toDouble())
-                .toFloat()
-                .coerceIn(0f, 1f)
-            renderedNormalizedProgress.floatValue = lerp(start, normalizedValue, fraction)
-            if (fraction >= 1f) break
-        }
-        renderedNormalizedProgress.floatValue = normalizedValue
     }
 
     val containerHeight = max(
@@ -156,14 +163,9 @@ fun WavySlider(
         max(thumbRadius * 2, interactingThumbHeight)
     )
 
-    val transparentSliderColors = SliderDefaults.colors(
-        thumbColor = Color.Transparent,
-        activeTrackColor = Color.Transparent,
-        inactiveTrackColor = Color.Transparent,
-        disabledThumbColor = Color.Transparent,
-        disabledActiveTrackColor = Color.Transparent,
-        disabledInactiveTrackColor = Color.Transparent
-    )
+    val amplitudeProvider = remember(waveAmplitudeState) {
+        { progress: Float -> if (progress > 0f) waveAmplitudeState.value else 0f }
+    }
 
     Box(
         modifier = modifier
@@ -171,35 +173,18 @@ fun WavySlider(
             .height(containerHeight),
         contentAlignment = Alignment.Center
     ) {
-        Slider(
-            value = if (isInteracting) clampedValue else quantizedSliderValue,
-            onValueChange = { currentOnValueChange(it) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(containerHeight)
-                .clearAndSetSemantics {
-                    if (!semanticsLabel.isNullOrBlank()) {
-                        contentDescription = semanticsLabel
-                    }
-                    progressBarRangeInfo = ProgressBarRangeInfo(
-                        current = quantizedSliderValue,
-                        range = valueRange,
-                        steps = 0
-                    )
-                    if (enabled) {
-                        setProgress { requested ->
-                            val coerced = requested.coerceIn(valueRange.start, valueRange.endInclusive)
-                            currentOnValueChange(coerced)
-                            currentOnValueChangeFinished?.invoke()
-                            true
-                        }
-                    }
-                },
+        WavySliderTouchOverlay(
+            valueProvider = currentValueProvider,
+            isInteracting = isInteracting,
             enabled = enabled,
             valueRange = valueRange,
-            onValueChangeFinished = { currentOnValueChangeFinished?.invoke() },
+            rangeSpan = rangeSpan,
+            safeSemanticsStep = safeSemanticsStep,
+            semanticsLabel = semanticsLabel,
+            containerHeight = containerHeight,
             interactionSource = resolvedInteractionSource,
-            colors = transparentSliderColors
+            onValueChange = { currentOnValueChange(it) },
+            onValueChangeFinished = { currentOnValueChangeFinished?.invoke() },
         )
 
         LinearWavyProgressIndicator(
@@ -214,7 +199,7 @@ fun WavySlider(
             trackStroke = trackStroke,
             gapSize = thumbRadius + 4.dp,
             stopSize = 3.dp,
-            amplitude = { progress -> if (progress > 0f) waveAmplitudeState.value else 0f },
+            amplitude = amplitudeProvider,
             wavelength = wavelength,
             waveSpeed = waveSpeed
         )
@@ -250,9 +235,79 @@ fun WavySlider(
 }
 
 @Composable
+private fun WavySliderTouchOverlay(
+    valueProvider: () -> Float,
+    isInteracting: Boolean,
+    enabled: Boolean,
+    valueRange: ClosedFloatingPointRange<Float>,
+    rangeSpan: Float,
+    safeSemanticsStep: Float,
+    semanticsLabel: String?,
+    containerHeight: Dp,
+    interactionSource: MutableInteractionSource,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+) {
+    val quantizedSliderValue by remember(valueProvider, valueRange, rangeSpan, safeSemanticsStep) {
+        derivedStateOf {
+            val clamped = valueProvider().coerceIn(valueRange.start, valueRange.endInclusive)
+            val norm = if (rangeSpan == 0f) 0f else ((clamped - valueRange.start) / rangeSpan).coerceIn(0f, 1f)
+            val quantizedNorm = ((norm / safeSemanticsStep).roundToInt() * safeSemanticsStep).coerceIn(0f, 1f)
+            valueRange.start + quantizedNorm * rangeSpan
+        }
+    }
+
+    val sliderValue = if (isInteracting) {
+        valueProvider().coerceIn(valueRange.start, valueRange.endInclusive)
+    } else {
+        quantizedSliderValue
+    }
+
+    val transparentSliderColors = SliderDefaults.colors(
+        thumbColor = Color.Transparent,
+        activeTrackColor = Color.Transparent,
+        inactiveTrackColor = Color.Transparent,
+        disabledThumbColor = Color.Transparent,
+        disabledActiveTrackColor = Color.Transparent,
+        disabledInactiveTrackColor = Color.Transparent,
+    )
+
+    Slider(
+        value = sliderValue,
+        onValueChange = onValueChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(containerHeight)
+            .clearAndSetSemantics {
+                if (!semanticsLabel.isNullOrBlank()) {
+                    contentDescription = semanticsLabel
+                }
+                progressBarRangeInfo = ProgressBarRangeInfo(
+                    current = quantizedSliderValue,
+                    range = valueRange,
+                    steps = 0
+                )
+                if (enabled) {
+                    setProgress { requested ->
+                        val coerced = requested.coerceIn(valueRange.start, valueRange.endInclusive)
+                        onValueChange(coerced)
+                        onValueChangeFinished()
+                        true
+                    }
+                }
+            },
+        enabled = enabled,
+        valueRange = valueRange,
+        onValueChangeFinished = onValueChangeFinished,
+        interactionSource = interactionSource,
+        colors = transparentSliderColors,
+    )
+}
+
+@Composable
 @EchoFlowPreview
 private fun WavySliderPreview() =
     WavySlider(
         onValueChange = {},
-        value = 0.5f
+        valueProvider = { 0.5f }
     )

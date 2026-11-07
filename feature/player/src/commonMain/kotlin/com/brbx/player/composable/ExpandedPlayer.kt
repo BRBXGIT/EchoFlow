@@ -669,12 +669,17 @@ private fun TrackArtwork(
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) {
-    val track = trackProvider()
+    val isPlaying by remember(trackProvider) {
+        derivedStateOf { trackProvider().status.isPlaying() }
+    }
+    val poster by remember(trackProvider) {
+        derivedStateOf { trackProvider().poster }
+    }
     TrackArtworkContainer(
-        isPlaying = track.status.isPlaying(),
+        isPlaying = isPlaying,
         modifier = modifier,
     ) {
-        TrackArtworkContent(poster = track.poster)
+        TrackArtworkContent(poster = poster)
     }
 }
 
@@ -878,11 +883,9 @@ private fun PlayerSeekbar(
     var isDragging by remember { mutableStateOf(false) }
     var dragProgress by remember { mutableFloatStateOf(0f) }
 
-    val currentProgress = if (isDragging) dragProgress else progressProvider().coerceIn(0f, 1f)
-
     WavySlider(
         inactiveTrackColor = InactiveSeekbarTrackColor,
-        value = currentProgress,
+        valueProvider = { if (isDragging) dragProgress else progressProvider().coerceIn(0f, 1f) },
         onValueChange = { newProgress ->
             isDragging = true
             dragProgress = newProgress
@@ -926,19 +929,17 @@ private fun SeekBarLabelsRowContent(
     durationFormattedProvider: () -> String,
 ) {
     // TODO Recompositions
-    CurrentTimeLabel(currentTimeProvider = currentTimeProvider)
-    DurationTimeLabel(durationFormattedProvider = durationFormattedProvider)
+    TimeLabel(currentTimeProvider)
+    TimeLabel(durationFormattedProvider)
 }
 
 @Composable
-private fun CurrentTimeLabel(
-    currentTimeProvider: () -> String,
-) = TimeText(text = currentTimeProvider())
-
-@Composable
-private fun DurationTimeLabel(
-    durationFormattedProvider: () -> String,
-) = TimeText(text = durationFormattedProvider())
+private fun TimeLabel(provider: () -> String) {
+    val derived by remember(provider) {
+        derivedStateOf { provider() }
+    }
+    TimeText(derived)
+}
 
 @Composable
 private fun TimeText(
@@ -946,13 +947,23 @@ private fun TimeText(
     modifier: Modifier = Modifier,
 ) {
     val contentColor = LocalContentColor.current
+    val colorProducer = remember(contentColor) {
+        val color = contentColor.copy(alpha = 0.8f)
+        ColorProducer { color }
+    }
+    val baseStyle = mTypography.labelMedium
+    val fontFamily = gFlexFontFamily()
+    val style = remember(baseStyle, fontFamily) {
+        baseStyle.copy(
+            fontWeight = FontWeight.Medium,
+            fontFamily = fontFamily,
+        )
+    }
+
     EllipsedText(
         text = text,
-        color = ColorProducer { contentColor.copy(alpha = 0.8f) },
-        style = mTypography.labelMedium.copy(
-            fontWeight = FontWeight.Medium,
-            fontFamily = gFlexFontFamily(),
-        ),
+        color = colorProducer,
+        style = style,
         modifier = modifier,
     )
 }
@@ -1075,7 +1086,9 @@ private fun LargePlayPauseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isPlaying = trackProvider().status.isPlaying()
+    val isPlaying by remember(trackProvider) {
+        derivedStateOf { trackProvider().status.isPlaying() }
+    }
     LargePlayPauseButtonContainer(
         isPlaying = isPlaying,
         onClick = onClick,

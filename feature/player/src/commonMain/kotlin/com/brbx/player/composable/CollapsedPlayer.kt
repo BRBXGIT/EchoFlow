@@ -56,6 +56,7 @@ internal fun CollapsedPlayer(
         modifier = modifier.clickable(onClick = onExpandClick),
     ) {
         val currentTrack = trackProvider()
+        // TODO Pass track down and read with derived
         Poster(currentTrack.poster)
         TrackLabels(
             title = currentTrack.title,
