@@ -41,7 +41,6 @@ kotlin {
             // Libs
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.kotlinx.collections.immutable)
-            implementation(libs.compose.material3.adaptive.navigation.suite)
             implementation(libs.compose.resources)
             implementation(libs.coil.core)
             implementation(libs.coil.network.ktor)
