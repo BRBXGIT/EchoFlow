@@ -10,9 +10,13 @@ import kotlinx.collections.immutable.persistentListOf
 @Immutable
 data class UiPlayerState(
     val currentTrack: PlayerTrack? = null,
-    val progress: PlaybackProgress? = PlaybackProgress(),
     val queue: ImmutableList<Track> = persistentListOf(),
-    val status: PlaybackStatus = PlaybackStatus.Idle,
+    val progress: PlaybackProgress? = PlaybackProgress(),
+    val controls: ControlState = ControlState(),
+)
+
+@Immutable
+data class ControlState(
     val isShuffleEnabled: Boolean = false,
     val isRepeatEnabled: Boolean = false,
     val isFavorite: Boolean = false,
@@ -24,6 +28,7 @@ data class PlayerTrack(
     val poster: String?,
     val title: String,
     val author: CommonText,
+    val status: PlaybackStatus,
 )
 
 @Immutable
@@ -33,3 +38,7 @@ data class PlaybackProgress(
     val durationFormatted: String = 0L.formatDuration(),
     val progressFraction: Float = 0f,
 )
+
+internal inline fun UiPlayerState.updateControls(
+    crossinline block: ControlState.() -> ControlState,
+): UiPlayerState = copy(controls = controls.block())

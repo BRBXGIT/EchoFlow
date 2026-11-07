@@ -2,6 +2,7 @@ package com.brbx.player.view_model
 
 import com.brbx.mvi_core.helpers.reduce
 import com.brbx.player.model.PlayerIntent
+import com.brbx.player.model.updateControls
 
 internal interface PlayerModeController : PlayerIntentDelegate<PlayerIntent.Mode>
 
@@ -10,7 +11,15 @@ internal class PlayerModeControllerImpl(
 ) : PlayerModeController {
 
     override fun invoke(intent: PlayerIntent.Mode) = when (intent) {
-        PlayerIntent.Mode.ToggleShuffle -> reduce { copy(isShuffleEnabled = !isShuffleEnabled) }
-        PlayerIntent.Mode.ToggleRepeat -> reduce { copy(isRepeatEnabled = !isRepeatEnabled) }
+        PlayerIntent.Mode.ToggleShuffle -> reduce {
+            updateControls {
+                copy(isShuffleEnabled = !isShuffleEnabled)
+            }
+        }
+        PlayerIntent.Mode.ToggleRepeat -> reduce {
+            updateControls {
+                copy(isRepeatEnabled = !isRepeatEnabled)
+            }
+        }
     }
 }

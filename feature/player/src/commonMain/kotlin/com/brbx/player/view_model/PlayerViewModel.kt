@@ -1,12 +1,16 @@
 package com.brbx.player.view_model
 
+import androidx.compose.runtime.Stable
 import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.view_model.EchoFlowViewModel
 import com.brbx.feature_common.view_model.injectDelegate
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.UiPlayerState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
+@Stable
 class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     initialState = UiPlayerState(),
 ) {
@@ -20,10 +24,17 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
         playerStateObserver
     }
 
-    val currentTrack = state.map { it.currentTrack }
-    val currentTrackId = state.map { it.currentTrack?.id }
-    val status = state.map { it.status }
-    val progress = state.map { it.progress }
+    val currentTrack = state.distinctMap { it.currentTrack }
+
+    val currentTrackId = state.distinctMap { it.currentTrack?.id }
+
+    val isCurrentTrackPlaying = state.distinctMap { it.currentTrack?.status?.isPlaying() }
+
+    val controls = state.distinctMap { it.controls }
+
+    val durationFormatted = state.distinctMap { it.progress?.durationFormatted.orEmpty() }
+
+    val progress = state.distinctMap { it.progress }
 
     override fun dispatchIntent(intent: PlayerIntent) = when (intent) {
         is PlayerIntent.TogglePlaying -> playbackController(intent)
@@ -31,4 +42,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
         is PlayerIntent.Mode -> modeController(intent)
         is PlayerIntent.TrackAction -> trackActionController(intent)
     }
+
+    private fun <T, R> Flow<T>.distinctMap(transform: suspend (value: T) -> R): Flow<R> =
+        map(transform).distinctUntilChanged()
 }

@@ -37,6 +37,7 @@ import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.isPlaying
+import com.brbx.player.model.ControlState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
 import kotlinx.coroutines.CoroutineScope
@@ -47,11 +48,8 @@ import kotlin.math.roundToInt
 @Composable
 fun ExpandablePlayer(
     track: PlayerTrack,
-    status: PlaybackStatus,
+    controls: ControlState,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -70,7 +68,6 @@ fun ExpandablePlayer(
         collapsedContent = {
             CollapsedPlayer(
                 currentTrack = track,
-                isPlaying = status.isPlaying(),
                 dispatchIntent = dispatchIntent,
                 onExpandClick = state::expand,
                 modifier = Modifier.fillMaxWidth(),
@@ -79,11 +76,8 @@ fun ExpandablePlayer(
         expandedContent = {
             ExpandedPlayer(
                 track = track,
-                status = status,
+                controls = controls,
                 durationFormatted = durationFormatted,
-                isShuffleEnabled = isShuffleEnabled,
-                isRepeatEnabled = isRepeatEnabled,
-                isFavorite = isFavorite,
                 progressProvider = progressProvider,
                 currentTimeProvider = currentTimeProvider,
                 dispatchIntent = dispatchIntent,

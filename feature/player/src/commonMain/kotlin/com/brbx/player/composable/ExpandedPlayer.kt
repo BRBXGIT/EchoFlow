@@ -68,6 +68,7 @@ import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.utils.CommonText
 import com.brbx.feature_common.utils.asString
 import com.brbx.feature_common.utils.raw
+import com.brbx.player.model.ControlState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
 import dev.chiksmedina.solar.BoldSolar
@@ -115,11 +116,8 @@ private val WideControlDeckMaxWidth = 540.dp
 @Composable
 internal fun ExpandedPlayer(
     track: PlayerTrack,
-    status: PlaybackStatus,
+    controls: ControlState,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -132,11 +130,8 @@ internal fun ExpandedPlayer(
         if (isLargeScreen) {
             WideExpandedPlayer(
                 track = track,
-                status = status,
+                controls = controls,
                 durationFormatted = durationFormatted,
-                isShuffleEnabled = isShuffleEnabled,
-                isRepeatEnabled = isRepeatEnabled,
-                isFavorite = isFavorite,
                 progressProvider = progressProvider,
                 currentTimeProvider = currentTimeProvider,
                 dispatchIntent = dispatchIntent,
@@ -145,11 +140,8 @@ internal fun ExpandedPlayer(
         } else {
             CompactExpandedPlayer(
                 track = track,
-                status = status,
+                controls = controls,
                 durationFormatted = durationFormatted,
-                isShuffleEnabled = isShuffleEnabled,
-                isRepeatEnabled = isRepeatEnabled,
-                isFavorite = isFavorite,
                 progressProvider = progressProvider,
                 currentTimeProvider = currentTimeProvider,
                 dispatchIntent = dispatchIntent,
@@ -157,7 +149,6 @@ internal fun ExpandedPlayer(
             )
         }
     }
-
 @Composable
 private fun ExpandedPlayerAdaptiveContainer(
     modifier: Modifier = Modifier,
@@ -181,11 +172,8 @@ private fun ExpandedPlayerAdaptiveContainer(
 @Composable
 private fun CompactExpandedPlayer(
     track: PlayerTrack,
-    status: PlaybackStatus,
+    controls: ControlState,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -195,11 +183,8 @@ private fun CompactExpandedPlayer(
     CompactExpandedPlayerContainer(modifier) {
         CompactExpandedPlayerContent(
             track = track,
-            status = status,
             durationFormatted = durationFormatted,
-            isShuffleEnabled = isShuffleEnabled,
-            isRepeatEnabled = isRepeatEnabled,
-            isFavorite = isFavorite,
+            controls = controls,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -226,11 +211,8 @@ private fun CompactExpandedPlayerContainer(
 @Composable
 private fun ColumnScope.CompactExpandedPlayerContent(
     track: PlayerTrack,
-    status: PlaybackStatus,
+    controls: ControlState,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -243,7 +225,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
     )
     CompactArtworkStage(
         poster = track.poster,
-        isPlaying = status.isPlaying(),
+        isPlaying = track.status.isPlaying(),
         modifier = Modifier
             .weight(1f)
             .fillMaxWidth(),
@@ -265,16 +247,14 @@ private fun ColumnScope.CompactExpandedPlayerContent(
     )
     Micro8Spacer()
     MainPlaybackControls(
-        isPlaying = status.isPlaying(),
+        isPlaying = track.status.isPlaying(),
         onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
         onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
         onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
     )
     Micro8Spacer()
     SecondaryControlsBar(
-        isShuffleEnabled = isShuffleEnabled,
-        isRepeatEnabled = isRepeatEnabled,
-        isFavorite = isFavorite,
+        controls = controls,
         onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
         onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
         onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
@@ -304,11 +284,8 @@ private fun CompactArtworkStage(
 @Composable
 private fun WideExpandedPlayer(
     track: PlayerTrack,
-    status: PlaybackStatus,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
+    controls: ControlState,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -317,12 +294,9 @@ private fun WideExpandedPlayer(
 ) =
     WideExpandedPlayerContainer(modifier) {
         WideExpandedPlayerContent(
+            controls = controls,
             track = track,
-            status = status,
             durationFormatted = durationFormatted,
-            isShuffleEnabled = isShuffleEnabled,
-            isRepeatEnabled = isRepeatEnabled,
-            isFavorite = isFavorite,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -349,11 +323,8 @@ private fun WideExpandedPlayerContainer(
 @Composable
 private fun ColumnScope.WideExpandedPlayerContent(
     track: PlayerTrack,
-    status: PlaybackStatus,
+    controls: ControlState,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -367,12 +338,9 @@ private fun ColumnScope.WideExpandedPlayerContent(
     )
     Spacer(modifier = Modifier.height(mDimens.macro1))
     WidePlayerBody(
-        track = track,
-        status = status,
         durationFormatted = durationFormatted,
-        isShuffleEnabled = isShuffleEnabled,
-        isRepeatEnabled = isRepeatEnabled,
-        isFavorite = isFavorite,
+        track = track,
+        controls = controls,
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
         dispatchIntent = dispatchIntent,
@@ -385,11 +353,8 @@ private fun ColumnScope.WideExpandedPlayerContent(
 @Composable
 private fun WidePlayerBody(
     track: PlayerTrack,
-    status: PlaybackStatus,
+    controls: ControlState,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -398,11 +363,8 @@ private fun WidePlayerBody(
     WidePlayerBodyContainer(modifier) {
         WidePlayerBodyContent(
             track = track,
-            status = status,
             durationFormatted = durationFormatted,
-            isShuffleEnabled = isShuffleEnabled,
-            isRepeatEnabled = isRepeatEnabled,
-            isFavorite = isFavorite,
+            controls = controls,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -424,29 +386,23 @@ private fun WidePlayerBodyContainer(
 @Composable
 private fun RowScope.WidePlayerBodyContent(
     track: PlayerTrack,
-    status: PlaybackStatus,
+    controls: ControlState,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
 ) {
     WideArtworkPane(
         poster = track.poster,
-        isPlaying = status.isPlaying(),
+        isPlaying = track.status.isPlaying(),
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight(),
     )
     WideControlDeckPane(
         track = track,
-        status = status,
         durationFormatted = durationFormatted,
-        isShuffleEnabled = isShuffleEnabled,
-        isRepeatEnabled = isRepeatEnabled,
-        isFavorite = isFavorite,
+        controls = controls,
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
         dispatchIntent = dispatchIntent,
@@ -479,11 +435,8 @@ private fun WideArtworkPane(
 @Composable
 private fun WideControlDeckPane(
     track: PlayerTrack,
-    status: PlaybackStatus,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
+    controls: ControlState,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -491,12 +444,9 @@ private fun WideControlDeckPane(
 ) =
     WideControlDeckPaneContainer(modifier) {
         WideControlDeckCard(
+            controls = controls,
             track = track,
-            status = status,
             durationFormatted = durationFormatted,
-            isShuffleEnabled = isShuffleEnabled,
-            isRepeatEnabled = isRepeatEnabled,
-            isFavorite = isFavorite,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -517,11 +467,8 @@ private fun WideControlDeckPaneContainer(
 @Composable
 private fun WideControlDeckCard(
     track: PlayerTrack,
-    status: PlaybackStatus,
+    controls: ControlState,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -529,12 +476,9 @@ private fun WideControlDeckCard(
 ) =
     WideControlDeckCardContainer(modifier) {
         WideControlDeckCardContent(
+            controls = controls,
             track = track,
-            status = status,
             durationFormatted = durationFormatted,
-            isShuffleEnabled = isShuffleEnabled,
-            isRepeatEnabled = isRepeatEnabled,
-            isFavorite = isFavorite,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             dispatchIntent = dispatchIntent,
@@ -564,11 +508,8 @@ private fun WideControlDeckCardContainer(
 @Composable
 private fun WideControlDeckCardContent(
     track: PlayerTrack,
-    status: PlaybackStatus,
     durationFormatted: String,
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
+    controls: ControlState,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -587,15 +528,13 @@ private fun WideControlDeckCardContent(
         },
     )
     MainPlaybackControls(
-        isPlaying = status.isPlaying(),
+        isPlaying = track.status.isPlaying(),
         onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
         onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
         onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
     )
     SecondaryControlsBar(
-        isShuffleEnabled = isShuffleEnabled,
-        isRepeatEnabled = isRepeatEnabled,
-        isFavorite = isFavorite,
+        controls = controls,
         onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
         onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
         onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
@@ -1306,9 +1245,7 @@ private val SecondaryButtonRadius @Composable @ReadOnlyComposable get() = Second
 
 @Composable
 private fun SecondaryControlsBar(
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
+    controls: ControlState,
     onShuffleClick: () -> Unit,
     onRepeatClick: () -> Unit,
     onFavoriteClick: () -> Unit,
@@ -1316,9 +1253,7 @@ private fun SecondaryControlsBar(
 ) =
     SecondaryControlsBarContainer(modifier) {
         SecondaryControlsBarContent(
-            isShuffleEnabled = isShuffleEnabled,
-            isRepeatEnabled = isRepeatEnabled,
-            isFavorite = isFavorite,
+            controls = controls,
             onShuffleClick = onShuffleClick,
             onRepeatClick = onRepeatClick,
             onFavoriteClick = onFavoriteClick,
@@ -1345,9 +1280,7 @@ private fun SecondaryControlsBarContainer(
 
 @Composable
 private fun SecondaryControlsBarContent(
-    isShuffleEnabled: Boolean,
-    isRepeatEnabled: Boolean,
-    isFavorite: Boolean,
+    controls: ControlState,
     onShuffleClick: () -> Unit,
     onRepeatClick: () -> Unit,
     onFavoriteClick: () -> Unit,
@@ -1359,21 +1292,21 @@ private fun SecondaryControlsBarContent(
 
     SecondaryToggleSegment(
         imageVector = BrokenSolar.VideoAudioSound.Shuffle,
-        isSelected = isShuffleEnabled,
+        isSelected = controls.isShuffleEnabled,
         position = ButtonGroupPosition.Start,
         onClick = onShuffleClick,
         modifier = itemModifier,
     )
     SecondaryToggleSegment(
         imageVector = BrokenSolar.VideoAudioSound.Repeat,
-        isSelected = isRepeatEnabled,
+        isSelected = controls.isRepeatEnabled,
         position = ButtonGroupPosition.Middle,
         onClick = onRepeatClick,
         modifier = itemModifier,
     )
     SecondaryToggleSegment(
         imageVector = BrokenSolar.Like.Heart,
-        isSelected = isFavorite,
+        isSelected = controls.isFavorite,
         position = ButtonGroupPosition.End,
         onClick = onFavoriteClick,
         modifier = itemModifier,
@@ -1554,17 +1487,15 @@ private fun Micro8Spacer() = Spacer(modifier = Modifier.height(mDimens.micro8))
 private fun ExpandedPlayerPreview() =
     ExpandedPlayer(
         track = PlayerTrack(
+            status = PlaybackStatus.Playing,
             id = 2361,
             poster = "comprehensam",
             title = "hendrerit",
             author = raw("usedcvnt"),
         ),
         onCollapseClick = {},
-        status = PlaybackStatus.Stopped,
         durationFormatted = "02:44",
-        isShuffleEnabled = true,
-        isRepeatEnabled = true,
-        isFavorite = false,
+        controls = ControlState(),
         progressProvider = { 0.33f },
         currentTimeProvider = { "00:32" },
         dispatchIntent = {},

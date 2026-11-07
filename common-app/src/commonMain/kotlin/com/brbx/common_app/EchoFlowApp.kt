@@ -8,8 +8,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.common_app.composable.NavSuite
 import com.brbx.common_app.model.AppEffect
@@ -17,14 +20,16 @@ import com.brbx.common_app.view_model.AppViewModel
 import com.brbx.design_system.components.di.LocalCurrentPlayingTrackId
 import com.brbx.design_system.components.di.LocalCurrentPlayingTrackPaused
 import com.brbx.design_system.theme.mMotion
-import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.composable.HandleEchoFlowEffects
 import com.brbx.navigation.EchoFlowNavGraph
 import com.brbx.navigation.LocalNavigator
 import com.brbx.navigation.Navigator
 import com.brbx.navigation.rememberNavigator
 import com.brbx.player.composable.ExpandablePlayer
+import com.brbx.player.composable.PlayerSheetState
 import com.brbx.player.composable.rememberPlayerSheetState
+import com.brbx.player.model.ControlState
+import com.brbx.player.model.PlayerTrack
 import com.brbx.player.view_model.PlayerViewModel
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.serialization.modules.SerializersModule
@@ -38,6 +43,7 @@ fun EchoFlowApp(deeplink: String?) {
     val startKey = appState.startKey(deeplink) ?: return
 
     val playerViewModel = koinViewModel<PlayerViewModel>()
+    val playerSheetState = rememberPlayerSheetState()
 
     val navigator = rememberNavigator(
         serializers = rememberSerializers(),
@@ -47,46 +53,118 @@ fun EchoFlowApp(deeplink: String?) {
     HandleAppEffects(appViewModel.screenEffects, navigator)
     HandleEchoFlowEffects(appViewModel.effects, navigator = navigator)
 
-    // TODO Refactor
-    val status = playerViewModel.status.collectAsStateWithLifecycle(initialValue = null)
-    val playerSheetState = rememberPlayerSheetState()
     NavSuite(
         navigator = navigator,
         playerState = playerSheetState,
         player = { collapsedBottomOffsetPx ->
-            val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle(initialValue = null)
-            AnimatedVisibility(
-                visible = currentTrack != null,
-                enter = fadeIn(mMotion.nonSpatialFastSpec()) +
-                        slideInVertically(mMotion.fastSpatialSpec()),
-                exit = fadeOut(mMotion.nonSpatialFastSpec()) +
-                        slideOutVertically(mMotion.fastSpatialSpec())
-            ) {
-                val progress = playerViewModel.progress.collectAsStateWithLifecycle(initialValue = null)
-                ExpandablePlayer(
-                    state = playerSheetState,
-                    track = currentTrack ?: return@AnimatedVisibility,
-                    status = status.value ?: return@AnimatedVisibility,
-                    durationFormatted = progress.value?.durationFormatted ?: return@AnimatedVisibility,
-                    isShuffleEnabled = true,
-                    isRepeatEnabled = true,
-                    isFavorite = true,
-                    progressProvider = { progress.value?.progressFraction ?: 0f },
-                    currentTimeProvider = { progress.value?.currentTimeFormatted ?: "" },
-                    dispatchIntent = playerViewModel::dispatchIntent,
-                    collapsedBottomOffsetPx = collapsedBottomOffsetPx,
-                )
-            }
-        }
+            EchoFlowPlayerOverlay(
+                playerViewModel = playerViewModel,
+                playerSheetState = playerSheetState,
+                collapsedBottomOffsetPx = collapsedBottomOffsetPx,
+            )
+        },
+        content = {
+            EchoFlowNavContent(
+                navigator = navigator,
+                playerViewModel = playerViewModel,
+            )
+        },
+    )
+}
+
+@Composable
+private fun EchoFlowPlayerOverlay(
+    playerViewModel: PlayerViewModel,
+    playerSheetState: PlayerSheetState,
+    collapsedBottomOffsetPx: () -> Int,
+) {
+    val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle(initialValue = null)
+
+    var lastActiveTrack by remember { mutableStateOf(currentTrack) }
+    if (currentTrack != null) {
+        lastActiveTrack = currentTrack
+    }
+
+    AnimatedVisibility(
+        visible = currentTrack != null,
+        enter = fadeIn(mMotion.nonSpatialFastSpec()) +
+                slideInVertically(mMotion.fastSpatialSpec()),
+        exit = fadeOut(mMotion.nonSpatialFastSpec()) +
+                slideOutVertically(mMotion.fastSpatialSpec()),
     ) {
-        val currentTrackId by playerViewModel.currentTrackId.collectAsStateWithLifecycle(initialValue = null)
-        CompositionLocalProvider(
-            LocalNavigator provides navigator,
-            LocalCurrentPlayingTrackId provides currentTrackId,
-            LocalCurrentPlayingTrackPaused provides status.value?.isPlaying(),
-        ) {
-            EchoFlowNavGraph()
+        val track = lastActiveTrack ?: return@AnimatedVisibility
+        ActiveExpandablePlayer(
+            track = track,
+            playerViewModel = playerViewModel,
+            playerSheetState = playerSheetState,
+            collapsedBottomOffsetPx = collapsedBottomOffsetPx,
+        )
+    }
+}
+
+@Composable
+private fun ActiveExpandablePlayer(
+    track: PlayerTrack,
+    playerViewModel: PlayerViewModel,
+    playerSheetState: PlayerSheetState,
+    collapsedBottomOffsetPx: () -> Int,
+) {
+    val controls by playerViewModel.controls.collectAsStateWithLifecycle(
+        initialValue = ControlState(),
+    )
+    val durationFormatted by playerViewModel.durationFormatted.collectAsStateWithLifecycle(
+        initialValue = "",
+    )
+    val progressState = playerViewModel.progress.collectAsStateWithLifecycle(
+        initialValue = null,
+    )
+
+    val isExpandedVisible by remember(playerSheetState) {
+        derivedStateOf { playerSheetState.progress > 0.001f }
+    }
+
+    val progressProvider = remember(progressState, playerSheetState) {
+        {
+            if (isExpandedVisible) progressState.value?.progressFraction ?: 0f else 0f
         }
+    }
+
+    val currentTimeProvider = remember(progressState, playerSheetState) {
+        {
+            if (isExpandedVisible) progressState.value?.currentTimeFormatted.orEmpty() else ""
+        }
+    }
+
+    ExpandablePlayer(
+        state = playerSheetState,
+        track = track,
+        controls = controls,
+        durationFormatted = durationFormatted,
+        progressProvider = progressProvider,
+        currentTimeProvider = currentTimeProvider,
+        dispatchIntent = playerViewModel::dispatchIntent,
+        collapsedBottomOffsetPx = collapsedBottomOffsetPx,
+    )
+}
+
+@Composable
+private fun EchoFlowNavContent(
+    navigator: Navigator,
+    playerViewModel: PlayerViewModel,
+) {
+    val currentTrackId by playerViewModel.currentTrackId.collectAsStateWithLifecycle(
+        initialValue = null,
+    )
+    val isPlaying by playerViewModel.isCurrentTrackPlaying.collectAsStateWithLifecycle(
+        initialValue = null,
+    )
+
+    CompositionLocalProvider(
+        LocalNavigator provides navigator,
+        LocalCurrentPlayingTrackId provides currentTrackId,
+        LocalCurrentPlayingTrackPaused provides isPlaying,
+    ) {
+        EchoFlowNavGraph()
     }
 }
 

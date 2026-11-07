@@ -29,6 +29,8 @@ import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mTypography
+import com.brbx.domain.model.enums.PlaybackStatus
+import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.utils.CommonText
 import com.brbx.feature_common.utils.asString
 import com.brbx.feature_common.utils.raw
@@ -46,7 +48,6 @@ internal val CollapsedContainerColor @Composable get() = mColors.primaryContaine
 @Composable
 internal fun CollapsedPlayer(
     currentTrack: PlayerTrack,
-    isPlaying: Boolean,
     modifier: Modifier = Modifier,
     onExpandClick: () -> Unit,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -54,14 +55,14 @@ internal fun CollapsedPlayer(
     PlayerContainer(
         modifier = modifier.clickable(onClick = onExpandClick),
     ) {
-        Poster(poster = currentTrack.poster)
+        Poster(currentTrack.poster)
         TrackLabels(
             title = currentTrack.title,
             author = currentTrack.author,
             modifier = Modifier.weight(1f),
         )
         Buttons(
-            isPlaying = isPlaying,
+            isPlaying = currentTrack.status.isPlaying(),
             onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
             onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
             onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
@@ -289,12 +290,12 @@ private fun CollapsedPlayerPreview() =
     CollapsedPlayer(
         onExpandClick = {},
         currentTrack = PlayerTrack(
+            status = PlaybackStatus.Playing,
             poster = "",
             title = "143 ways to lose your self",
             author = raw("usedcvnt"),
             id = 0,
         ),
-        isPlaying = true,
         modifier = Modifier.fillMaxWidth(),
         dispatchIntent = {},
     )

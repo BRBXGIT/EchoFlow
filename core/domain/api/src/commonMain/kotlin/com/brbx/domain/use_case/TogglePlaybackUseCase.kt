@@ -1,5 +1,5 @@
 package com.brbx.domain.use_case
 
-fun interface ResumePlaybackUseCase {
+fun interface TogglePlaybackUseCase {
     operator fun invoke()
 }

@@ -2,12 +2,14 @@ package com.brbx.player.view_model
 
 import com.brbx.domain.model.PlayerState
 import com.brbx.domain.model.common.Track
+import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.use_case.GetPlayerStateUseCase
 import com.brbx.feature_common.utils.asCommonText
 import com.brbx.mvi_core.helpers.bindLatest
 import com.brbx.player.model.PlaybackProgress
 import com.brbx.player.model.PlayerTrack
 import com.brbx.player.model.formatDuration
+import com.brbx.player.model.updateControls
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import kotlinx.collections.immutable.toPersistentList
@@ -24,25 +26,42 @@ internal class PlayerStateObserverImpl(
     }
 
     private fun observePlayerState() =
-        getPlayerStateUseCase().bindLatest { playerState ->
-            copy(
-                currentTrack = playerState.currentTrack?.toUi(),
-                progress = playerState.toProgress(),
+        getPlayerStateUseCase() bindLatest { playerState ->
+            val domainTrack = playerState.currentTrack
+            val previousTrack = currentTrack
+            val isSameTrack = domainTrack != null && domainTrack.id == previousTrack?.id
+
+            val uiTrack = when {
+                domainTrack == null -> null
+                !isSameTrack -> domainTrack.toUi(status = playerState.status)
+                previousTrack.status != playerState.status -> previousTrack.copy(status = playerState.status)
+                else -> previousTrack
+            }
+
+            val updatedState = copy(
+                currentTrack = uiTrack,
+                progress = playerState.toProgress(previousProgress = progress),
                 queue = playerState.queue.toPersistentList(),
-                status = playerState.status,
-                isFavorite = false, // TODO Add real favorites logic
             )
+
+            if (isSameTrack) {
+                updatedState
+            } else {
+                updatedState.updateControls { copy(isFavorite = false) } // TODO Add real favorites logic
+            }
         }
 
-    private fun Track.toUi() =
+    private fun Track.toUi(status: PlaybackStatus) =
         PlayerTrack(
             id = id,
             poster = highResArtworkUrl,
             title = title,
-            author = user?.name?.asCommonText() ?: DesignComponentsRes.string.unknown_artist_label.asCommonText(),
+            author = user?.name?.asCommonText()
+                ?: DesignComponentsRes.string.unknown_artist_label.asCommonText(),
+            status = status,
         )
 
-    private fun PlayerState.toProgress(): PlaybackProgress {
+    private fun PlayerState.toProgress(previousProgress: PlaybackProgress?): PlaybackProgress {
         val track = currentTrack ?: return PlaybackProgress()
         val durationMs = track.duration?.coerceAtLeast(0L) ?: 0L
         val positionMs = currentPositionMs.coerceIn(0L, if (durationMs > 0L) durationMs else 0L)
@@ -51,10 +70,15 @@ internal class PlayerStateObserverImpl(
         } else {
             0f
         }
+        val durationFormatted = if (durationMs == previousProgress?.durationMs && durationMs > 0L) {
+            previousProgress.durationFormatted
+        } else {
+            durationMs.formatDuration()
+        }
         return PlaybackProgress(
             currentTimeFormatted = positionMs.formatDuration(),
             durationMs = durationMs,
-            durationFormatted = durationMs.formatDuration(),
+            durationFormatted = durationFormatted,
             progressFraction = fraction,
         )
     }
