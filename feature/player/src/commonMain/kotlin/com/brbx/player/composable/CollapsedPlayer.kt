@@ -14,6 +14,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +34,6 @@ import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mTypography
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.isPlaying
-import com.brbx.feature_common.utils.CommonText
 import com.brbx.feature_common.utils.asString
 import com.brbx.feature_common.utils.raw
 import com.brbx.player.model.PlayerIntent
@@ -55,16 +57,13 @@ internal fun CollapsedPlayer(
     PlayerContainer(
         modifier = modifier.clickable(onClick = onExpandClick),
     ) {
-        val currentTrack = trackProvider()
-        // TODO Pass track down and read with derived
-        Poster(currentTrack.poster)
+        Poster(trackProvider)
         TrackLabels(
-            title = currentTrack.title,
-            author = currentTrack.author,
+            trackProvider = trackProvider,
             modifier = Modifier.weight(1f),
         )
         Buttons(
-            isPlaying = currentTrack.status.isPlaying(),
+            trackProvider = trackProvider,
             onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
             onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
             onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
@@ -91,9 +90,12 @@ private fun PlayerContainer(
 
 @Composable
 private fun Poster(
-    poster: String?,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
-) =
+) {
+    val poster by remember(trackProvider) {
+        derivedStateOf { trackProvider().poster }
+    }
     EchoFlowRemoteImage(
         model = poster,
         modifier = modifier
@@ -101,46 +103,60 @@ private fun Poster(
             .clip(CircleShape)
             .background(color = mColors.surfaceContainerHighest),
     )
+}
 
 @Composable
 private fun TrackLabels(
-    title: String,
-    author: CommonText,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
     Column(modifier) {
-        TrackLabelsContent(
-            title = title,
-            author = author,
-        )
+        TrackLabelsContent(trackProvider)
     }
 
 @Composable
 private fun TrackLabelsContent(
-    title: String,
-    author: CommonText,
+    trackProvider: () -> PlayerTrack,
 ) {
+    val title by remember(trackProvider) {
+        derivedStateOf { trackProvider().title }
+    }
+    val author by remember(trackProvider) {
+        derivedStateOf { trackProvider().author }
+    }
+
     val contentColor = LocalContentColor.current
+    val titleColorProducer = remember(contentColor) { ColorProducer { contentColor } }
+    val authorColorProducer = remember(contentColor) {
+        val alphaColor = contentColor.copy(alpha = 0.7f)
+        ColorProducer { alphaColor }
+    }
+
+    val fontFamily = gFlexFontFamily()
+    val baseTitleStyle = mTypography.bodyLarge
+    val titleStyle = remember(baseTitleStyle, fontFamily) {
+        baseTitleStyle.copy(fontWeight = FontWeight.Bold, fontFamily = fontFamily)
+    }
+    val baseAuthorStyle = mTypography.labelLarge
+    val authorStyle = remember(baseAuthorStyle, fontFamily) {
+        baseAuthorStyle.copy(fontFamily = fontFamily)
+    }
+
     MarqueeText(
         text = title,
-        color = ColorProducer { contentColor },
-        style = mTypography.bodyLarge.copy(
-            fontWeight = FontWeight.Bold,
-            fontFamily = gFlexFontFamily(),
-        ),
+        color = titleColorProducer,
+        style = titleStyle,
     )
     EllipsedText(
         text = author.asString(),
-        color = ColorProducer { contentColor.copy(alpha = 0.7f) },
-        style = mTypography.labelLarge.copy(
-            fontFamily = gFlexFontFamily(),
-        ),
+        color = authorColorProducer,
+        style = authorStyle,
     )
 }
 
 @Composable
 private fun Buttons(
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -148,7 +164,7 @@ private fun Buttons(
 ) =
     ButtonsContainer(modifier) {
         ButtonsContent(
-            isPlaying = isPlaying,
+            trackProvider = trackProvider,
             onPreviousClick = onPreviousClick,
             onPlayPauseClick = onPlayPauseClick,
             onNextClick = onNextClick,
@@ -169,19 +185,19 @@ private fun ButtonsContainer(
 
 @Composable
 private fun ButtonsContent(
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
 ) {
     PreviousButton(onClick = onPreviousClick)
-    PlayPauseButton(isPlaying = isPlaying, onClick = onPlayPauseClick)
+    PlayPauseButton(trackProvider = trackProvider, onClick = onPlayPauseClick)
     NextButton(onClick = onNextClick)
 }
 
 @Composable
 private fun PlayPauseButton(
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
@@ -189,7 +205,7 @@ private fun PlayPauseButton(
         onClick = onClick,
         modifier = modifier,
     ) {
-        PlayPauseButtonContent(isPlaying = isPlaying)
+        PlayPauseButtonContent(trackProvider = trackProvider)
     }
 
 @Composable
@@ -213,8 +229,11 @@ private fun PlayPauseButtonContainer(
 
 @Composable
 private fun PlayPauseButtonContent(
-    isPlaying: Boolean,
-) =
+    trackProvider: () -> PlayerTrack,
+) {
+    val isPlaying by remember(trackProvider) {
+        derivedStateOf { trackProvider().status.isPlaying() }
+    }
     EchoFlowIcon(
         imageVector = if (isPlaying) BoldSolar.VideoAudioSound.Pause else BoldSolar.VideoAudioSound.Play,
         tint = LocalContentColor.current,
@@ -222,6 +241,7 @@ private fun PlayPauseButtonContent(
             .size(mDimens.macro1)
             .padding(mDimens.micro1),
     )
+}
 
 @Composable
 private fun PreviousButton(

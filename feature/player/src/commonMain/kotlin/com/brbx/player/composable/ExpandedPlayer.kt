@@ -799,20 +799,34 @@ private fun ExpandedTrackLabelsContent(
     }
 
     val contentColor = LocalContentColor.current
+    val titleColorProducer = remember(contentColor) { ColorProducer { contentColor } }
+    val authorColorProducer = remember(contentColor) {
+        val color = contentColor.copy(alpha = 0.7f)
+        ColorProducer { color }
+    }
+
+    val fontFamily = gFlexFontFamily()
+    val baseTitleStyle = mTypography.headlineSmall
+    val titleStyle = remember(baseTitleStyle, fontFamily) {
+        baseTitleStyle.copy(
+            fontWeight = FontWeight.Bold,
+            fontFamily = fontFamily,
+        )
+    }
+    val baseAuthorStyle = mTypography.bodyLarge
+    val authorStyle = remember(baseAuthorStyle, fontFamily) {
+        baseAuthorStyle.copy(fontFamily = fontFamily)
+    }
+
     MarqueeText(
         text = labels.title,
-        color = ColorProducer { contentColor },
-        style = mTypography.headlineSmall.copy(
-            fontWeight = FontWeight.Bold,
-            fontFamily = gFlexFontFamily(),
-        ),
+        color = titleColorProducer,
+        style = titleStyle,
     )
     EllipsedText(
         text = labels.author.asString(),
-        color = ColorProducer { contentColor.copy(alpha = 0.7f) },
-        style = mTypography.bodyLarge.copy(
-            fontFamily = gFlexFontFamily(),
-        ),
+        color = authorColorProducer,
+        style = authorStyle,
     )
 }
 
