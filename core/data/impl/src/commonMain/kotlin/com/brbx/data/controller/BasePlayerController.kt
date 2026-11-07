@@ -98,7 +98,7 @@ internal abstract class BasePlayerController(
     protected fun Long.coerceAt0(): Long = coerceAtLeast(0L)
 
     companion object {
-        protected const val POSITION_UPDATE_INTERVAL_MS = 250L
+        protected const val POSITION_UPDATE_INTERVAL_MS = 200L
         protected const val SEEK_TO_PREVIOUS_THRESHOLD_MS = 5000L
     }
 }
