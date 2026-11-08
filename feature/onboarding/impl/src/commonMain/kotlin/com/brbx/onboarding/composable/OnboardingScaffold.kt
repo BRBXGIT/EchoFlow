@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -12,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.brbx.debug.compose.EchoFlowScreenPreview
+import com.brbx.design_system.components.components.EchoFlowScaffold
 import com.brbx.design_system.theme.mColors
 import com.brbx.feature_common.composable.HandleEchoFlowEffects
 import com.brbx.feature_common.view_model.EchoFlowEffect
@@ -40,7 +40,7 @@ internal fun <T> OnboardingScaffoldInternal(
         loading = state.loading,
         modifier = Modifier.fillMaxSize(),
     ) {
-        Scaffold(
+        EchoFlowScaffold(
             snackbarHost = { SnackbarHost(hostState = snackbarHost) },
             bottomBar = { OnboardingNavBar(pagerState) },
             modifier = Modifier

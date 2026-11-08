@@ -5,10 +5,8 @@ import androidx.compose.animation.core.animate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,6 +24,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.util.lerp
 import com.brbx.design_system.components.di.LocalScaffoldPadding
 import com.brbx.design_system.components.di.LocalScaffoldWindowInsets
 import com.brbx.design_system.theme.mDimens
@@ -163,43 +162,63 @@ private class NavSuiteScaffoldStateImpl(
 }
 
 @Stable
-private class DynamicNavSuitePaddingValues(
-    private val densityProvider: () -> Density,
-) : PaddingValues {
-    var leftPx by mutableIntStateOf(0)
-    var topPx by mutableIntStateOf(0)
-    var rightPx by mutableIntStateOf(0)
-    var bottomPx by mutableIntStateOf(0)
-
-    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
-        with(densityProvider()) { leftPx.toDp() }
-
-    override fun calculateTopPadding(): Dp =
-        with(densityProvider()) { topPx.toDp() }
-
-    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
-        with(densityProvider()) { rightPx.toDp() }
-
-    override fun calculateBottomPadding(): Dp =
-        with(densityProvider()) { bottomPx.toDp() }
-}
-
-@Stable
 private class DynamicNavSuiteWindowInsets(
     private val systemBars: WindowInsets,
-    private val dynamicPadding: DynamicNavSuitePaddingValues,
+    private val layoutTypeProvider: () -> NavSuiteType,
+    private val state: NavSuiteScaffoldState,
+    private val collapsedPlayerHeightPxProvider: () -> Int,
+    private val playerGap: Dp,
 ) : WindowInsets {
-    override fun getLeft(density: Density, layoutDirection: LayoutDirection): Int =
-        maxOf(systemBars.getLeft(density, layoutDirection), dynamicPadding.leftPx)
+
+    private fun visibleRailWidthPx(): Int {
+        if (layoutTypeProvider() != NavSuiteType.NavigationRail) return 0
+        val navVisibility = state.visibilityProgress.coerceIn(0f, 1f)
+        return (state.navRailWidthPx * navVisibility).roundToInt()
+    }
+
+    override fun getLeft(density: Density, layoutDirection: LayoutDirection): Int {
+        val sysLeft = systemBars.getLeft(density, layoutDirection)
+        return if (layoutTypeProvider() == NavSuiteType.NavigationRail && layoutDirection == LayoutDirection.Ltr) {
+            (sysLeft - visibleRailWidthPx()).coerceAtLeast(0)
+        } else {
+            sysLeft
+        }
+    }
 
     override fun getTop(density: Density): Int =
-        maxOf(systemBars.getTop(density), dynamicPadding.topPx)
+        systemBars.getTop(density)
 
-    override fun getRight(density: Density, layoutDirection: LayoutDirection): Int =
-        maxOf(systemBars.getRight(density, layoutDirection), dynamicPadding.rightPx)
+    override fun getRight(density: Density, layoutDirection: LayoutDirection): Int {
+        val sysRight = systemBars.getRight(density, layoutDirection)
+        return if (layoutTypeProvider() == NavSuiteType.NavigationRail && layoutDirection == LayoutDirection.Rtl) {
+            (sysRight - visibleRailWidthPx()).coerceAtLeast(0)
+        } else {
+            sysRight
+        }
+    }
 
-    override fun getBottom(density: Density): Int =
-        maxOf(systemBars.getBottom(density), dynamicPadding.bottomPx)
+    override fun getBottom(density: Density): Int {
+        val sysBottom = systemBars.getBottom(density)
+        val isRail = layoutTypeProvider() == NavSuiteType.NavigationRail
+
+        val bottomBasePx = if (isRail) {
+            sysBottom
+        } else {
+            val navVisibility = state.visibilityProgress.coerceIn(0f, 1f)
+            val navBarHeight = maxOf(sysBottom, state.navBarHeightPx)
+            lerp(sysBottom, navBarHeight, navVisibility)
+        }
+
+        val collapsedPlayerHeightPx = collapsedPlayerHeightPxProvider()
+        val gapPx = with(density) { playerGap.roundToPx() }
+        val playerOccupiedHeightPx = if (collapsedPlayerHeightPx > 0) {
+            collapsedPlayerHeightPx + gapPx * 2
+        } else {
+            0
+        }
+
+        return bottomBasePx + playerOccupiedHeightPx
+    }
 }
 
 @Composable
@@ -215,79 +234,68 @@ internal fun NavSuiteScaffold(
     player: @Composable (collapsedBottomOffsetPx: () -> Int) -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val density = LocalDensity.current
     val systemBars = WindowInsets.systemBars
-    val dynamicPadding = remember { DynamicNavSuitePaddingValues { density } }
-    val dynamicWindowInsets = remember(systemBars, dynamicPadding) {
+    val dynamicWindowInsets = remember(
+        systemBars,
+        layoutType,
+        state,
+        collapsedPlayerHeightPxProvider,
+        playerGap,
+    ) {
         DynamicNavSuiteWindowInsets(
             systemBars = systemBars,
-            dynamicPadding = dynamicPadding,
+            layoutTypeProvider = { layoutType },
+            state = state,
+            collapsedPlayerHeightPxProvider = collapsedPlayerHeightPxProvider,
+            playerGap = playerGap,
         )
     }
+    val dynamicPadding = dynamicWindowInsets.asPaddingValues()
 
-    NavSuiteScaffoldContainer(
-        paddingValues = dynamicPadding,
-        windowInsets = dynamicWindowInsets,
-        modifier = modifier,
-    ) {
+    Box(modifier = modifier.fillMaxSize()) {
         NavSuiteScaffoldContent(
             layoutType = layoutType,
             state = state,
-            paddingState = dynamicPadding,
+            systemBars = systemBars,
             playerProgressProvider = playerProgressProvider,
-            collapsedPlayerHeightPxProvider = collapsedPlayerHeightPxProvider,
             syncNavBarWithPlayer = syncNavBarWithPlayer,
-            playerGap = playerGap,
             navigationSuite = navigationSuite,
             player = player,
-            content = { content(dynamicPadding) },
+            content = {
+                CompositionLocalProvider(
+                    LocalScaffoldPadding provides dynamicPadding,
+                    LocalScaffoldWindowInsets provides dynamicWindowInsets,
+                ) {
+                    content(dynamicPadding)
+                }
+            },
         )
     }
 }
 
 @Composable
-private fun NavSuiteScaffoldContainer(
-    paddingValues: PaddingValues,
-    windowInsets: WindowInsets,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) =
-    CompositionLocalProvider(
-        LocalScaffoldPadding provides paddingValues,
-        LocalScaffoldWindowInsets provides windowInsets,
-    ) {
-        Box(modifier = modifier.fillMaxSize()) {
-            content()
-        }
-    }
-
-@Composable
 private fun NavSuiteScaffoldContent(
     layoutType: NavSuiteType,
     state: NavSuiteScaffoldState,
-    paddingState: DynamicNavSuitePaddingValues,
+    systemBars: WindowInsets,
     playerProgressProvider: () -> Float,
-    collapsedPlayerHeightPxProvider: () -> Int,
     syncNavBarWithPlayer: Boolean,
-    playerGap: Dp,
     navigationSuite: @Composable () -> Unit,
     player: @Composable (collapsedBottomOffsetPx: () -> Int) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val isNavigationRail = layoutType == NavSuiteType.NavigationRail
+    val density = LocalDensity.current
 
-    val consumedSystemInsets = if (isNavigationRail) {
-        WindowInsets.systemBars.only(WindowInsetsSides.Start)
-    } else {
-        WindowInsets.systemBars.only(WindowInsetsSides.Bottom)
-    }
-
-    val collapsedBottomOffsetPx = remember(state, isNavigationRail) {
+    val collapsedBottomOffsetPx = remember(state, isNavigationRail, systemBars, density) {
         {
+            val sysBottom = systemBars.getBottom(density)
             if (isNavigationRail) {
-                0
+                sysBottom
             } else {
-                (state.navBarHeightPx * state.visibilityProgress).roundToInt()
+                val navVisibility = state.visibilityProgress.coerceIn(0f, 1f)
+                val navBarHeight = maxOf(sysBottom, state.navBarHeightPx)
+                lerp(sysBottom, navBarHeight, navVisibility)
             }
         }
     }
@@ -295,11 +303,7 @@ private fun NavSuiteScaffoldContent(
     Layout(
         contents = listOf(
             {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .consumeWindowInsets(consumedSystemInsets),
-                ) {
+                Box(modifier = Modifier.fillMaxSize()) {
                     content()
                 }
             },
@@ -310,7 +314,6 @@ private fun NavSuiteScaffoldContent(
     ) { (contentMeasurables, navMeasurables, playerMeasurables), constraints ->
         val maxWidth = constraints.maxWidth
         val maxHeight = constraints.maxHeight
-        val gapPx = playerGap.roundToPx()
 
         val navPlaceable = if (isNavigationRail) {
             navMeasurables.firstOrNull()?.measure(
@@ -332,12 +335,11 @@ private fun NavSuiteScaffoldContent(
             )
         }
 
-        val navVisibility = state.visibilityProgress.coerceIn(0f, 1f)
-
         val visibleRailWidth = if (isNavigationRail) {
             val width = navPlaceable?.width ?: 0
             state.navRailWidthPx = width
             state.navBarHeightPx = 0
+            val navVisibility = state.visibilityProgress.coerceIn(0f, 1f)
             (width * navVisibility).roundToInt()
         } else {
             val height = navPlaceable?.height ?: 0
@@ -350,20 +352,6 @@ private fun NavSuiteScaffoldContent(
         val workAreaConstraints = Constraints.fixed(workAreaWidth, maxHeight)
 
         val playerPlaceable = playerMeasurables.firstOrNull()?.measure(workAreaConstraints)
-
-        val visibleNavBarHeightPx = if (isNavigationRail) {
-            0
-        } else {
-            ((navPlaceable?.height ?: 0) * navVisibility).roundToInt()
-        }
-        val collapsedPlayerHeightPx = collapsedPlayerHeightPxProvider()
-        val playerOccupiedHeightPx = if (collapsedPlayerHeightPx > 0) {
-            collapsedPlayerHeightPx + gapPx * 2
-        } else {
-            0
-        }
-        paddingState.bottomPx = visibleNavBarHeightPx + playerOccupiedHeightPx
-
         val contentPlaceable = contentMeasurables.first().measure(workAreaConstraints)
 
         layout(maxWidth, maxHeight) {
@@ -396,6 +384,7 @@ private fun NavSuiteScaffoldContent(
                 )
 
                 navPlaceable?.let { bar ->
+                    val navVisibility = state.visibilityProgress.coerceIn(0f, 1f)
                     val playerProgress = if (syncNavBarWithPlayer) {
                         playerProgressProvider().coerceIn(0f, 1f)
                     } else {
