@@ -237,6 +237,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
     )
     Spacer(modifier = Modifier.height(mDimens.macro1))
     SeekBarSection(
+        trackProvider = trackProvider,
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
         durationFormattedProvider = durationFormattedProvider,
@@ -513,6 +514,7 @@ private fun WideControlDeckCardContent(
         onLyricsClick = { /* TODO */ },
     )
     SeekBarSection(
+        trackProvider = trackProvider,
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
         durationFormattedProvider = durationFormattedProvider,
@@ -839,10 +841,12 @@ private fun SeekBarSection(
     currentTimeProvider: () -> String,
     durationFormattedProvider: () -> String,
     onSeek: (Float) -> Unit,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
     SeekBarSectionContainer(modifier) {
         SeekBarSectionContent(
+            trackProvider = trackProvider,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             durationFormattedProvider = durationFormattedProvider,
@@ -867,9 +871,11 @@ private fun SeekBarSectionContent(
     currentTimeProvider: () -> String,
     durationFormattedProvider: () -> String,
     onSeek: (Float) -> Unit,
+    trackProvider: () -> PlayerTrack,
 ) {
     // TODO Recompostions
     PlayerSeekbar(
+        trackProvider = trackProvider,
         progressProvider = progressProvider,
         onSeek = onSeek,
         modifier = Modifier.fillMaxWidth(),
@@ -891,11 +897,16 @@ private val InactiveSeekbarTrackColor
 private fun PlayerSeekbar(
     progressProvider: () -> Float,
     onSeek: (Float) -> Unit,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) {
+    val isPlaying by remember(trackProvider) {
+        derivedStateOf { trackProvider().status.isPlaying() }
+    }
     var dragProgress by remember { mutableFloatStateOf(0f) }
 
     WavySlider(
+        isWaveAnimated = isPlaying,
         inactiveTrackColor = InactiveSeekbarTrackColor,
         valueProvider = progressProvider,
         onValueChange = { newProgress ->
@@ -992,12 +1003,6 @@ private val PrimaryControlColors: ColorPair
     @Composable @ReadOnlyComposable get() = ColorPair(
         container = mColors.primary,
         content = mColors.onPrimary,
-    )
-
-private val SecondaryControlColors: ColorPair
-    @Composable @ReadOnlyComposable get() = ColorPair(
-        container = mColors.secondary,
-        content = mColors.onSecondary,
     )
 
 private val TertiaryControlColors: ColorPair
