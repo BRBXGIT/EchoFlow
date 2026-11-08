@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.components.di.currentPlayingTrackId
 import com.brbx.design_system.components.di.currentPlayingTrackPaused
+import com.brbx.design_system.components.utils.asColorProducer
+import com.brbx.design_system.components.utils.rememberWithAlpha
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -200,7 +202,7 @@ private fun TrackItemContent(
 ) {
     val targetContentColor = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface
     val contentColorState = colorState(targetContentColor)
-    val colorProvider = remember(contentColorState) { ColorProducer { contentColorState.value } }
+    val colorProvider = remember(contentColorState) { contentColorState.asColorProducer() }
     val isActivelyPlaying = isPlaying && isPaused == false
 
     Row(
@@ -244,9 +246,7 @@ private fun TrackItemLabels(
     isMarqueeEnabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val artistColorProducer = remember(colorProducer) {
-        ColorProducer { colorProducer().copy(alpha = 0.7f) }
-    }
+    val artistColorProducer = colorProducer.rememberWithAlpha(0.7f)
 
     val titleStyle = mTypography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
     val artistStyle = mTypography.labelMedium.copy(fontWeight = FontWeight.Normal)

@@ -14,13 +14,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import com.brbx.debug.compose.EchoFlowPreview
@@ -28,6 +26,9 @@ import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.MarqueeText
+import com.brbx.design_system.components.utils.rememberColorProducer
+import com.brbx.design_system.components.utils.rememberDerivedStateOf
+import com.brbx.design_system.components.utils.rememberWithAlpha
 import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -93,9 +94,7 @@ private fun Poster(
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) {
-    val poster by remember(trackProvider) {
-        derivedStateOf { trackProvider().poster }
-    }
+    val poster by rememberDerivedStateOf(trackProvider) { trackProvider().poster }
     EchoFlowRemoteImage(
         model = poster,
         modifier = modifier
@@ -118,19 +117,12 @@ private fun TrackLabels(
 private fun TrackLabelsContent(
     trackProvider: () -> PlayerTrack,
 ) {
-    val title by remember(trackProvider) {
-        derivedStateOf { trackProvider().title }
-    }
-    val author by remember(trackProvider) {
-        derivedStateOf { trackProvider().author }
-    }
+    val title by rememberDerivedStateOf(trackProvider) { trackProvider().title }
+    val author by rememberDerivedStateOf(trackProvider) { trackProvider().author }
 
     val contentColor = LocalContentColor.current
-    val titleColorProducer = remember(contentColor) { ColorProducer { contentColor } }
-    val authorColorProducer = remember(contentColor) {
-        val alphaColor = contentColor.copy(alpha = 0.7f)
-        ColorProducer { alphaColor }
-    }
+    val titleColorProducer = rememberColorProducer(contentColor)
+    val authorColorProducer = titleColorProducer.rememberWithAlpha(0.7f)
 
     val fontFamily = gFlexFontFamily()
     val baseTitleStyle = mTypography.bodyLarge
@@ -231,9 +223,7 @@ private fun PlayPauseButtonContainer(
 private fun PlayPauseButtonContent(
     trackProvider: () -> PlayerTrack,
 ) {
-    val isPlaying by remember(trackProvider) {
-        derivedStateOf { trackProvider().status.isPlaying() }
-    }
+    val isPlaying by rememberDerivedStateOf(trackProvider) { trackProvider().status.isPlaying() }
     EchoFlowIcon(
         imageVector = if (isPlaying) BoldSolar.VideoAudioSound.Pause else BoldSolar.VideoAudioSound.Play,
         tint = LocalContentColor.current,

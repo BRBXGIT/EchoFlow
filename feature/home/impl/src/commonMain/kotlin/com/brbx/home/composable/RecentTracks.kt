@@ -45,6 +45,8 @@ import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.ScrollableLazyHorizontalStaggeredGrid
 import com.brbx.design_system.components.di.currentPlayingTrackId
+import com.brbx.design_system.components.utils.asColorProducer
+import com.brbx.design_system.components.utils.rememberWithAlpha
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -360,7 +362,7 @@ private fun RecentTrackItemContent(
     val contentColorState = colorState(
         targetValue = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface,
     )
-    val colorProducer = remember(contentColorState) { ColorProducer { contentColorState.value } }
+    val colorProducer = remember(contentColorState) { contentColorState.asColorProducer() }
 
     Row(
         modifier = modifier.padding(all = ItemPadding),
@@ -400,9 +402,7 @@ private fun RecentTrackLabels(
             ),
             color = colorProducer,
         )
-        val descriptionColor = remember(colorProducer) {
-            ColorProducer { colorProducer().copy(alpha = 0.7f) }
-        }
+        val descriptionColor = colorProducer.rememberWithAlpha(0.7f)
         EllipsedText(
             text = artist,
             style = mTypography.labelMedium.copy(

@@ -33,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -43,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,7 +54,11 @@ import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.MarqueeText
 import com.brbx.design_system.components.components.WavySlider
+import com.brbx.design_system.components.utils.asColorProducer
+import com.brbx.design_system.components.utils.rememberColorProducer
+import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberIsLargeScreen
+import com.brbx.design_system.components.utils.rememberWithAlpha
 import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -595,7 +597,7 @@ private fun TopBarTitle(
     val contentColor = LocalContentColor.current
     EllipsedText(
         text = text,
-        color = ColorProducer { contentColor },
+        color = contentColor.asColorProducer(),
         style = mTypography.titleMedium.copy(
             fontFamily = gFlexFontFamily(),
         ),
@@ -670,12 +672,8 @@ private fun TrackArtwork(
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) {
-    val isPlaying by remember(trackProvider) {
-        derivedStateOf { trackProvider().status.isPlaying() }
-    }
-    val poster by remember(trackProvider) {
-        derivedStateOf { trackProvider().poster }
-    }
+    val isPlaying by rememberDerivedStateOf(trackProvider) { trackProvider().status.isPlaying() }
+    val poster by rememberDerivedStateOf(trackProvider) { trackProvider().poster }
     TrackArtworkContainer(
         isPlaying = isPlaying,
         modifier = modifier,
@@ -789,22 +787,17 @@ private data class TrackLabelsData(
 private fun ExpandedTrackLabelsContent(
     trackProvider: () -> PlayerTrack,
 ) {
-    val labels by remember(trackProvider) {
-        derivedStateOf {
-            val track = trackProvider()
-            TrackLabelsData(
-                title = track.title,
-                author = track.author,
-            )
-        }
+    val labels by rememberDerivedStateOf(trackProvider) {
+        val track = trackProvider()
+        TrackLabelsData(
+            title = track.title,
+            author = track.author,
+        )
     }
 
     val contentColor = LocalContentColor.current
-    val titleColorProducer = remember(contentColor) { ColorProducer { contentColor } }
-    val authorColorProducer = remember(contentColor) {
-        val color = contentColor.copy(alpha = 0.7f)
-        ColorProducer { color }
-    }
+    val titleColorProducer = rememberColorProducer(contentColor)
+    val authorColorProducer = titleColorProducer.rememberWithAlpha(0.7f)
 
     val fontFamily = gFlexFontFamily()
     val baseTitleStyle = mTypography.headlineSmall
@@ -900,9 +893,7 @@ private fun PlayerSeekbar(
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) {
-    val isPlaying by remember(trackProvider) {
-        derivedStateOf { trackProvider().status.isPlaying() }
-    }
+    val isPlaying by rememberDerivedStateOf(trackProvider) { trackProvider().status.isPlaying() }
     var dragProgress by remember { mutableFloatStateOf(0f) }
 
     WavySlider(
@@ -956,9 +947,7 @@ private fun SeekBarLabelsRowContent(
 
 @Composable
 private fun TimeLabel(provider: () -> String) {
-    val derived by remember(provider) {
-        derivedStateOf { provider() }
-    }
+    val derived by rememberDerivedStateOf(provider) { provider() }
     TimeText(derived)
 }
 
@@ -968,10 +957,7 @@ private fun TimeText(
     modifier: Modifier = Modifier,
 ) {
     val contentColor = LocalContentColor.current
-    val colorProducer = remember(contentColor) {
-        val color = contentColor.copy(alpha = 0.8f)
-        ColorProducer { color }
-    }
+    val colorProducer = rememberColorProducer(contentColor) { contentColor.copy(alpha = 0.8f) }
     val baseStyle = mTypography.labelMedium
     val fontFamily = gFlexFontFamily()
     val style = remember(baseStyle, fontFamily) {
@@ -1101,9 +1087,7 @@ private fun LargePlayPauseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isPlaying by remember(trackProvider) {
-        derivedStateOf { trackProvider().status.isPlaying() }
-    }
+    val isPlaying by rememberDerivedStateOf(trackProvider) { trackProvider().status.isPlaying() }
     LargePlayPauseButtonContainer(
         isPlaying = isPlaying,
         onClick = onClick,

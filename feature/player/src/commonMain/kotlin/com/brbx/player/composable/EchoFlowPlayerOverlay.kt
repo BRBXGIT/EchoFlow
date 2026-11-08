@@ -6,12 +6,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.theme.mMotion
 import com.brbx.player.model.ControlState
 import com.brbx.player.model.PlayerTrack
@@ -28,9 +28,7 @@ fun EchoFlowPlayerOverlay(
 ) {
     val currentTrackState = playerViewModel.currentTrack.collectAsStateWithLifecycle(null)
 
-    val isTrackVisible by remember {
-        derivedStateOf { currentTrackState.value != null }
-    }
+    val isTrackVisible by rememberDerivedStateOf { currentTrackState.value != null }
 
     AnimatedVisibility(
         visible = isTrackVisible,
@@ -81,8 +79,8 @@ private fun ActiveExpandablePlayer(
         initialValue = null,
     )
 
-    val isExpandedVisible = remember(playerSheetState) {
-        derivedStateOf { playerSheetState.progress > 0.001f }
+    val isExpandedVisible = rememberDerivedStateOf(playerSheetState) {
+        playerSheetState.progress > 0.001f
     }
 
     val lastProgress = remember { mutableFloatStateOf(0f) }
