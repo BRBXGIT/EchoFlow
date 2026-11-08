@@ -36,7 +36,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -894,18 +893,15 @@ private fun PlayerSeekbar(
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var isDragging by remember { mutableStateOf(false) }
     var dragProgress by remember { mutableFloatStateOf(0f) }
 
     WavySlider(
         inactiveTrackColor = InactiveSeekbarTrackColor,
-        valueProvider = { if (isDragging) dragProgress else progressProvider().coerceIn(0f, 1f) },
+        valueProvider = progressProvider,
         onValueChange = { newProgress ->
-            isDragging = true
             dragProgress = newProgress
         },
         onValueChangeFinished = {
-            isDragging = false
             onSeek(dragProgress)
         },
         modifier = modifier,
