@@ -3,8 +3,6 @@ package com.brbx.player.composable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
@@ -36,10 +34,8 @@ fun EchoFlowPlayerOverlay(
 
     AnimatedVisibility(
         visible = isTrackVisible,
-        enter = fadeIn(mMotion.nonSpatialFastSpec()) +
-                slideInVertically(mMotion.snappyEffectSpec()),
-        exit = fadeOut(mMotion.nonSpatialFastSpec()) +
-                slideOutVertically(mMotion.snappyEffectSpec()),
+        enter = fadeIn(mMotion.nonSpatialFastSpec()),
+        exit = fadeOut(mMotion.nonSpatialFastSpec()),
     ) {
         val lastTrackRef = remember { Ref(currentTrackState.value) }
 

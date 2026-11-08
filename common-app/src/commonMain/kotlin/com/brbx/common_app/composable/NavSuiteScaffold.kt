@@ -212,7 +212,7 @@ private class DynamicNavSuiteWindowInsets(
         val collapsedPlayerHeightPx = collapsedPlayerHeightPxProvider()
         val gapPx = with(density) { playerGap.roundToPx() }
         val playerOccupiedHeightPx = if (collapsedPlayerHeightPx > 0) {
-            collapsedPlayerHeightPx + gapPx * 2
+            collapsedPlayerHeightPx + gapPx
         } else {
             0
         }
