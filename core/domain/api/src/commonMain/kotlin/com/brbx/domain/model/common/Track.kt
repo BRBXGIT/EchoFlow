@@ -18,8 +18,4 @@ data class Track(
 
     val highResArtworkUrl: String?
         get() = (artworkUrl ?: user?.avatarUrl)?.toArtworkUrl(size = ArtworkSize.LARGE)
-
-    // TODO Tracks loading was rewritten in sc api, need to make additional call for the hls
-    val streamUrl: String?
-        get() = if (streamable) "https://api.soundcloud.com/media/soundcloud:tracks:$id/connections/hls/mp3_128" else null
 }

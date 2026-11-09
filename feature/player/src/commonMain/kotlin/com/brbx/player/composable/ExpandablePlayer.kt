@@ -143,7 +143,6 @@ private class PlayerSheetStateImpl(
     }
 }
 
-// TODO Recompositions
 @Composable
 internal fun ExpandablePlayer(
     trackProvider: () -> PlayerTrack,
