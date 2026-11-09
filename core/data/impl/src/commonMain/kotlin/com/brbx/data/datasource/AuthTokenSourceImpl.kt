@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-internal class AuthTokenDataSourceImpl(
+internal class AuthTokenSourceImpl(
     private val authPrefsManager: AuthPrefsManager,
-) : AuthTokenDataSource, AuthTokenStorage {
+) : AuthTokenSource, AuthTokenStorage {
 
     override val tokens = authPrefsManager.tokens.map { pair ->
         pair?.let { (access, refresh) -> AuthTokens(access = access, refresh = refresh) }

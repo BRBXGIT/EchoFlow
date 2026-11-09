@@ -1,7 +1,7 @@
 package com.brbx.data.resolver
 
 import com.brbx.data.common.NetworkConstants
-import com.brbx.data.datasource.AuthTokenDataSource
+import com.brbx.data.datasource.AuthTokenSource
 import com.brbx.data.loader.TrackStreamsLoader
 import com.brbx.data.repository.AuthRepository
 import com.brbx.domain.model.common.RequestResult
@@ -26,7 +26,7 @@ internal interface VlcMediaResolver {
 
 internal class VlcMediaResolverImpl(
     private val streamsLoader: TrackStreamsLoader,
-    private val tokensSource: AuthTokenDataSource,
+    private val tokensSource: AuthTokenSource,
     private val authRepository: AuthRepository,
     private val redirectResolver: UrlRedirectResolver,
 ) : VlcMediaResolver {
