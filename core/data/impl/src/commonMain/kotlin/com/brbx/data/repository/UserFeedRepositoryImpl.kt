@@ -2,7 +2,7 @@ package com.brbx.data.repository
 
 import com.brbx.data.common.toDomain
 import com.brbx.data.handler.NetworkResponseHandler
-import com.brbx.data.pagination.FlowPaginator
+import com.brbx.data.pagination.flowPaginator
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.map
 import com.brbx.domain.pagination.Paginator
@@ -14,17 +14,16 @@ internal class UserFeedRepositoryImpl(
     private val handler: NetworkResponseHandler,
 ) : UserFeedRepository {
     override fun getFeedPaginator(): Paginator<Track> =
-        FlowPaginator(
-            call = { next ->
-                handler.handle { feedApi.getFeedTracks(url = next) }
-                    .map { pagedFeed ->
-                        PaginatedDto(
-                            collection = pagedFeed.collection.mapNotNull { it.origin },
-                            nextHref = pagedFeed.nextHref,
-                        )
-                    }
-            },
+        flowPaginator(
             mapper = { it.toDomain() },
             keySelector = { it.id },
-        )
+        ) { next ->
+            handler.handle { feedApi.getFeedTracks(url = next) }
+                .map { pagedFeed ->
+                    PaginatedDto(
+                        collection = pagedFeed.collection.mapNotNull { it.origin },
+                        nextHref = pagedFeed.nextHref,
+                    )
+                }
+        }
 }

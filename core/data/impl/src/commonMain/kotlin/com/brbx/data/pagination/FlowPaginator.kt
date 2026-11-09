@@ -10,7 +10,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-internal class FlowPaginator<Dto, Domain>(
+internal fun <Dto, Domain> flowPaginator(
+    mapper: (Dto) -> Domain,
+    keySelector: ((Domain) -> Any?)? = null,
+    call: suspend (key: String?) -> RequestResult<PaginatedDto<Dto>>,
+): Paginator<Domain> =
+    FlowPaginator(
+        call = call,
+        mapper = mapper,
+        keySelector = keySelector,
+    )
+
+private class FlowPaginator<Dto, Domain>(
     private val call: suspend (key: String?) -> RequestResult<PaginatedDto<Dto>>,
     private val mapper: (Dto) -> Domain,
     private val keySelector: ((Domain) -> Any?)? = null,
