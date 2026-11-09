@@ -65,6 +65,7 @@ import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
+import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.utils.CommonText
@@ -90,6 +91,7 @@ import dev.chiksmedina.solar.broken.like.Heart
 import dev.chiksmedina.solar.broken.list.Playlist2
 import dev.chiksmedina.solar.broken.textformatting.Text
 import dev.chiksmedina.solar.broken.videoaudiosound.Repeat
+import dev.chiksmedina.solar.broken.videoaudiosound.RepeatOne
 import dev.chiksmedina.solar.broken.videoaudiosound.Shuffle
 import dev.chiksmedina.solar.broken.videoaudiosound.Soundwave
 import echoflow.feature.player.generated.resources.Res
@@ -1322,9 +1324,13 @@ private fun SecondaryControlsBarContent(
         onClick = onShuffleClick,
         modifier = itemModifier,
     )
+    val repeatMode = controls.repeatMode
+    val repeatIcon = if (repeatMode == RepeatMode.One)
+        BrokenSolar.VideoAudioSound.RepeatOne
+    else BrokenSolar.VideoAudioSound.Repeat
     SecondaryToggleSegment(
-        imageVector = BrokenSolar.VideoAudioSound.Repeat,
-        isSelected = controls.isRepeatEnabled,
+        imageVector = repeatIcon,
+        isSelected = repeatMode.isEnabled(),
         position = ButtonGroupPosition.Middle,
         onClick = onRepeatClick,
         modifier = itemModifier,

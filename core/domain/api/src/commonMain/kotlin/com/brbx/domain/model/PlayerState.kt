@@ -21,4 +21,6 @@ enum class RepeatMode {
         One -> All
         All -> Off
     }
+
+    fun isEnabled(): Boolean = this != Off
 }

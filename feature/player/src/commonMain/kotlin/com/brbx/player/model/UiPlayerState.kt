@@ -22,7 +22,6 @@ data class UiPlayerState(
 @Immutable
 data class ControlState(
     val isShuffleEnabled: Boolean = false,
-    val isRepeatEnabled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.Off,
     val isFavorite: Boolean = false,
 )
