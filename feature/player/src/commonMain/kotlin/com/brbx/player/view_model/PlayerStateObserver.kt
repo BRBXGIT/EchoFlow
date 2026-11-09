@@ -6,10 +6,10 @@ import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.use_case.GetPlayerStateUseCase
 import com.brbx.feature_common.utils.asCommonText
 import com.brbx.mvi_core.helpers.bindLatest
+import com.brbx.player.model.ControlState
 import com.brbx.player.model.PlaybackProgress
 import com.brbx.player.model.PlayerTrack
 import com.brbx.player.model.formatDuration
-import com.brbx.player.model.updateControls
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import kotlinx.collections.immutable.toPersistentList
@@ -42,6 +42,7 @@ internal class PlayerStateObserverImpl(
                 currentTrack = uiTrack,
                 progress = playerState.toProgress(previousProgress = progress),
                 queue = playerState.queue.toPersistentList(),
+                controls = playerState.toControls(),
             )
 
             if (isSameTrack) {
@@ -82,4 +83,11 @@ internal class PlayerStateObserverImpl(
             progressFraction = fraction,
         )
     }
+
+    private fun PlayerState.toControls(): ControlState =
+        ControlState(
+            isShuffleEnabled = false, // TODO
+            repeatMode = repeatMode,
+            isFavorite = false, // TODO
+        )
 }

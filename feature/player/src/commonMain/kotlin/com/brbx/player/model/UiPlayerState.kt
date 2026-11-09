@@ -1,6 +1,7 @@
 package com.brbx.player.model
 
 import androidx.compose.runtime.Immutable
+import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.feature_common.utils.CommonText
@@ -13,12 +14,16 @@ data class UiPlayerState(
     val queue: ImmutableList<Track> = persistentListOf(),
     val progress: PlaybackProgress? = PlaybackProgress(),
     val controls: ControlState = ControlState(),
-)
+) {
+    fun updateControls(block: ControlState.() -> ControlState, ): UiPlayerState =
+        copy(controls = controls.block())
+}
 
 @Immutable
 data class ControlState(
     val isShuffleEnabled: Boolean = false,
     val isRepeatEnabled: Boolean = false,
+    val repeatMode: RepeatMode = RepeatMode.Off,
     val isFavorite: Boolean = false,
 )
 
@@ -38,7 +43,3 @@ data class PlaybackProgress(
     val durationFormatted: String = 0L.formatDuration(),
     val progressFraction: Float = 0f,
 )
-
-internal inline fun UiPlayerState.updateControls(
-    crossinline block: ControlState.() -> ControlState,
-): UiPlayerState = copy(controls = controls.block())

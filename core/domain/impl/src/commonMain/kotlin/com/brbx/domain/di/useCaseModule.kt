@@ -22,6 +22,8 @@ import com.brbx.domain.use_case.SkipToPreviousTrackUseCase
 import com.brbx.domain.use_case.SkipToPreviousTrackUseCaseImpl
 import com.brbx.domain.use_case.TogglePlaybackUseCase
 import com.brbx.domain.use_case.TogglePlaybackUseCaseImpl
+import com.brbx.domain.use_case.ToggleRepeatModeUseCase
+import com.brbx.domain.use_case.ToggleRepeatModeUseCaseImpl
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -39,5 +41,6 @@ internal val useCaseModule = module {
     singleOf(::SkipToPreviousTrackUseCaseImpl) bind SkipToPreviousTrackUseCase::class
     singleOf(::AddToPlaybackQueueUseCaseImpl) bind AddToPlaybackQueueUseCase::class
     singleOf(::TogglePlaybackUseCaseImpl) bind TogglePlaybackUseCase::class
+    singleOf(::ToggleRepeatModeUseCaseImpl) bind ToggleRepeatModeUseCase::class
 }
 
