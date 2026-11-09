@@ -9,5 +9,16 @@ data class PlayerState(
     val currentPositionMs: Long = 0L,
     val queue: List<Track> = emptyList(),
     val status: PlaybackStatus = PlaybackStatus.Idle,
+    val repeatMode: RepeatMode = RepeatMode.Off,
     val exception: RequestException? = null,
 )
+
+enum class RepeatMode {
+    Off, One, All;
+
+    fun next(): RepeatMode = when (this) {
+        Off -> One
+        One -> All
+        All -> Off
+    }
+}

@@ -16,4 +16,6 @@ interface PlayerController {
     fun seekTo(positionMs: Long)
     fun skipToNext()
     fun skipToPrevious()
+
+    fun toggleRepeatMode()
 }

@@ -16,6 +16,7 @@ import androidx.media3.session.MediaSessionService
 import com.brbx.data.common.toRequestException
 import com.brbx.data.provider.PlayerProvider
 import com.brbx.data.repository.AuthRepository
+import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.onException
 import com.brbx.domain.model.common.onSuccess
@@ -59,6 +60,9 @@ internal class AndroidPlayerController(
 
         override fun onPlayerError(error: PlaybackException) =
             handlePlayerExceptions(exception = error)
+
+        override fun onRepeatModeChanged(repeatMode: Int) =
+            reduce { copy(repeatMode = repeatMode.toDomainRepeatMode()) }
     }
 
     init {
@@ -157,6 +161,13 @@ internal class AndroidPlayerController(
         else -> PlaybackStatus.Stopped
     }
 
+    // --- Controls ---
+
+    override fun toggleRepeatMode() {
+        val nextMode = player.repeatMode.toDomainRepeatMode().next()
+        player.repeatMode = nextMode.toExoRepeatMode()
+    }
+
     // --- Setup & Error Handling ---
 
     private fun initializePlayer() {
@@ -211,6 +222,18 @@ internal class AndroidPlayerController(
             .setMediaMetadata(metadata)
             .setTag(this)
             .build()
+    }
+
+    private fun Int.toDomainRepeatMode(): RepeatMode = when (this) {
+        Player.REPEAT_MODE_ONE -> RepeatMode.One
+        Player.REPEAT_MODE_ALL -> RepeatMode.All
+        else -> RepeatMode.Off
+    }
+
+    private fun RepeatMode.toExoRepeatMode(): Int = when (this) {
+        RepeatMode.Off -> Player.REPEAT_MODE_OFF
+        RepeatMode.All -> Player.REPEAT_MODE_ALL
+        RepeatMode.One -> Player.REPEAT_MODE_ONE
     }
 }
 
