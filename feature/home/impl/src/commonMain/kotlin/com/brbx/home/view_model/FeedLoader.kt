@@ -53,7 +53,7 @@ internal class FeedLoaderImpl(
     }
 
     private suspend fun loadMix() {
-        mixPaginator = dailyMixUseCase()
+        mixPaginator = dailyMixUseCase().apply { loadNext() }
         mixPaginator?.state?.bindLatest(context = dispatcherDefault) { paged ->
             if (paged.exception != null) {
                 sendRetrySnackbar(paged.exception!!) { loadMix() }

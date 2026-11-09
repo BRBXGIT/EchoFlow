@@ -1,6 +1,5 @@
 package com.brbx.home.view_model
 
-import com.brbx.domain.use_case.GetDailyMixUseCase
 import com.brbx.feature_common.utils.CommonText
 import com.brbx.feature_common.view_model.EchoFlowEffect
 import com.brbx.home.model.HomeIntent
@@ -16,7 +15,6 @@ internal interface PlaylistOpener : HomeViewModelDelegate<HomeIntent.Playlists>
 
 internal class PlaylistOpenerImpl(
     override val mviScope: HomeMviScope,
-    private val mixUseCase: GetDailyMixUseCase,
     private val tracksStore: HomeTracksStore,
 ) : PlaylistOpener {
     override fun invoke(intent: HomeIntent.Playlists) {
@@ -26,14 +24,16 @@ internal class PlaylistOpenerImpl(
         }
     }
 
-    private fun openMix() = launchAction {
-        val route = PlaylistRoute(
-            playlist = Playlist.Paged(
-                title = CommonText.Res(value = Res.string.daily_mix_title),
-                paginator = mixUseCase(),
+    private fun openMix() = tracksStore.dailyMix?.let {
+        launchAction {
+            val route = PlaylistRoute(
+                playlist = Playlist.Paged(
+                    title = CommonText.Res(value = Res.string.daily_mix_title),
+                    paginator = it,
+                )
             )
-        )
-        postEffect(EchoFlowEffect.Navigate(key = route))
+            postEffect(EchoFlowEffect.Navigate(key = route))
+        }
     }
 
     private fun openRecent() {

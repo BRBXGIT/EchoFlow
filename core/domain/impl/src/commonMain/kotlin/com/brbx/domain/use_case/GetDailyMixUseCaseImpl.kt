@@ -9,8 +9,6 @@ internal class GetDailyMixUseCaseImpl(
 ) : GetDailyMixUseCase {
     private var cached: Paginator<Track>? = null
 
-    override suspend fun invoke(): Paginator<Track> =
-        cached ?: feedRepository.getFeedPaginator()
-            .apply { loadNext() }
-            .also { cached = it }
+    override fun invoke(): Paginator<Track> =
+        cached ?: feedRepository.getFeedPaginator().also { cached = it }
 }

@@ -4,5 +4,5 @@ import com.brbx.domain.model.common.Track
 import com.brbx.domain.pagination.Paginator
 
 interface UserFeedRepository {
-    suspend fun getFeedPaginator(): Paginator<Track>
+    fun getFeedPaginator(): Paginator<Track>
 }

@@ -13,7 +13,7 @@ internal class UserFeedRepositoryImpl(
     private val feedApi: UserFeedApi,
     private val handler: NetworkResponseHandler,
 ) : UserFeedRepository {
-    override suspend fun getFeedPaginator(): Paginator<Track> =
+    override fun getFeedPaginator(): Paginator<Track> =
         FlowPaginator(
             call = { next ->
                 handler.handle { feedApi.getFeedTracks(url = next) }

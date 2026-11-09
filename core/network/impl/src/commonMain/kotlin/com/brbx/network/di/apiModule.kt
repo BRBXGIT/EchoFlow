@@ -2,8 +2,8 @@ package com.brbx.network.di
 
 import com.brbx.network.api.AuthApi
 import com.brbx.network.api.AuthApiImpl
-import com.brbx.network.api.LikesTracksApi
-import com.brbx.network.api.LikesTracksApiImpl
+import com.brbx.network.api.TrackLikesApi
+import com.brbx.network.api.TrackLikesApiImpl
 import com.brbx.network.api.TrackApi
 import com.brbx.network.api.TrackApiImpl
 import com.brbx.network.api.UserFeedApi
@@ -19,5 +19,5 @@ internal val apiModule = module {
     singleOf(::UserHistoryApiImpl) bind UserHistoryApi::class
     singleOf(::UserFeedApiImpl) bind UserFeedApi::class
     singleOf(::TrackApiImpl) bind TrackApi::class
-    singleOf(::LikesTracksApiImpl) bind LikesTracksApi::class
+    singleOf(::TrackLikesApiImpl) bind TrackLikesApi::class
 }

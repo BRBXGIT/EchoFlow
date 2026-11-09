@@ -9,18 +9,18 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 
-internal class LikesTracksApiImpl(
+internal class TrackLikesApiImpl(
     private val clientProvider: AuthApiClientProvider,
-) : LikesTracksApi {
+) : TrackLikesApi {
 
     override suspend fun getTracks(url: String?): PaginatedDto<TrackDto> =
         clientProvider.client.get(urlString = url ?: LikesEndPoint) { setupPaging() }.body()
 
-    override suspend fun likeTrack(urn: String) {
+    override suspend fun like(urn: String) {
         clientProvider.client.post(urlString = likesInteractionEndPoint(urn))
     }
 
-    override suspend fun unlikeTrack(urn: String) {
+    override suspend fun unlike(urn: String) {
         clientProvider.client.delete(urlString = likesInteractionEndPoint(urn))
     }
 
