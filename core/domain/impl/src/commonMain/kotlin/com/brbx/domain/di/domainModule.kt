@@ -9,5 +9,6 @@ val domainModule = module {
     includes(
         useCaseModule,
         platformModule,
+        loaderModule,
     )
 }

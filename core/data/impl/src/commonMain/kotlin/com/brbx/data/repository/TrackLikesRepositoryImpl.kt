@@ -12,7 +12,7 @@ internal class TrackLikesRepositoryImpl(
     private val trackLikesApi: TrackLikesApi,
     private val handler: NetworkResponseHandler,
 ) : TrackLikesRepository {
-    override fun getTracks(url: String?): Paginator<Track> =
+    override fun getTracks(): Paginator<Track> =
         flowPaginator(
             mapper = { it.toDomain() },
             keySelector = { it.id }

@@ -6,7 +6,7 @@ import com.brbx.domain.pagination.Paginator
 
 interface TrackLikesRepository {
 
-    fun getTracks(url: String?): Paginator<Track>
+    fun getTracks(): Paginator<Track>
 
     suspend fun like(urn: String): RequestResult<Unit>
 
