@@ -10,7 +10,9 @@ internal class AuthUrlBuilderImpl(
     private var cachedUrl: String? = null
 
     override var currentCodeVerifier: String? = null
+        private set
     override var currentState: String? = null
+        private set
 
     override fun buildUrl(): String = cachedUrl ?: generateUrl().also { cachedUrl = it }
 
