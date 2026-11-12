@@ -1520,7 +1520,7 @@ private fun ExpandedPlayerPreview() =
         trackProvider = {
             PlayerTrack(
                 status = PlaybackStatus.Playing,
-                id = 2361,
+                urn = "soundcloud:tracks:2361",
                 poster = "comprehensam",
                 title = "hendrerit",
                 author = raw("usedcvnt"),

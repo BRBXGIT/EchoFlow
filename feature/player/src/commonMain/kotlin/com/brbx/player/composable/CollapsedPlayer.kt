@@ -307,7 +307,7 @@ private fun CollapsedPlayerPreview() =
                 poster = "",
                 title = "143 ways to lose your self",
                 author = raw("usedcvnt"),
-                id = 0,
+                urn = "soundcloud:tracks:0",
             )
         },
         modifier = Modifier.fillMaxWidth(),

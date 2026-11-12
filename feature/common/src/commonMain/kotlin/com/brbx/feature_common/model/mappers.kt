@@ -9,7 +9,7 @@ import kotlinx.collections.immutable.toPersistentList
 
 fun Track.toUi(): TrackItem =
     TrackItem(
-        id = id,
+        urn = urn,
         title = title,
         poster = mediumResArtworkUrl,
         artist = user?.name,

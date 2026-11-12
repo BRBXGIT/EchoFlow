@@ -38,25 +38,25 @@ internal fun HomeContent(
 
 private val PreviewTracks = persistentListOf(
     TrackItem(
-        id = 1L,
+        urn = "soundcloud:tracks:1",
         title = "Midnight City",
         poster = null,
         artist = "M83",
     ),
     TrackItem(
-        id = 2L,
+        urn = "soundcloud:tracks:2",
         title = "Starboy",
         poster = null,
         artist = "The Weeknd",
     ),
     TrackItem(
-        id = 3L,
+        urn = "soundcloud:tracks:3",
         title = "Get Lucky",
         poster = null,
         artist = "Daft Punk",
     ),
     TrackItem(
-        id = 4L,
+        urn = "soundcloud:tracks:4",
         title = "Resonance",
         poster = null,
         artist = "HOME",

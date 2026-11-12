@@ -19,14 +19,13 @@ internal fun <DTO, DOMAIN> PaginatedDto<DTO>.toDomain(
 
 internal fun TrackDto.toDomain(): Track =
     Track(
-        id = id,
+        urn = urn,
         title = title,
         artworkUrl = artworkUrl,
         description = description,
         streamable = streamable,
         duration = durationMs,
         user = user?.toDomain(),
-        urn = urn,
     )
 
 private fun UserDto.toDomain(): User =

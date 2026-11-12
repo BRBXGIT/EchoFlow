@@ -26,7 +26,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
 
     val currentTrack = state.distinctMap { it.currentTrack }
 
-    val currentTrackId = state.distinctMap { it.currentTrack?.id }
+    val currentTrackUrn = state.distinctMap { it.currentTrack?.urn }
 
     val isCurrentTrackPlaying = state.distinctMap { it.currentTrack?.status?.isPlaying() }
 

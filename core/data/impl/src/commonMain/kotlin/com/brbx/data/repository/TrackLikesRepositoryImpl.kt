@@ -15,7 +15,7 @@ internal class TrackLikesRepositoryImpl(
     override fun getTracks(): Paginator<Track> =
         flowPaginator(
             mapper = { it.toDomain() },
-            keySelector = { it.id }
+            keySelector = { it.urn }
         ) { next ->
             handler.handle { trackLikesApi.getTracks(url = next) }
         }

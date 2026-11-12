@@ -44,7 +44,7 @@ import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.ScrollableLazyHorizontalStaggeredGrid
-import com.brbx.design_system.components.di.currentPlayingTrackId
+import com.brbx.design_system.components.di.currentPlayingTrackUrn
 import com.brbx.design_system.components.utils.asColorProducer
 import com.brbx.design_system.components.utils.rememberWithAlpha
 import com.brbx.design_system.theme.mColors
@@ -183,7 +183,7 @@ private fun RecentTracksGrid(
     onTrackClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val currentPlayingId = currentPlayingTrackId
+    val currentPlayingUrn = currentPlayingTrackUrn
     TracksCrossfade(
         modifier = modifier,
         loading = recentLoading,
@@ -194,7 +194,7 @@ private fun RecentTracksGrid(
                 modifier = Modifier.fillMaxWidth(),
                 rowCount = rowCount,
             ) {
-                tracks(currentPlayingId, currentTracks, onTrackClick)
+                tracks(currentPlayingUrn, currentTracks, onTrackClick)
             }
         },
         loadingContent = {
@@ -226,18 +226,18 @@ private fun Empty() =
     }
 
 private fun LazyStaggeredGridScope.tracks(
-    currentPlayingId: Long?,
+    currentPlayingUrn: String?,
     tracks: ImmutableList<TrackItem>,
     onTrackClick: (Int) -> Unit
 ) =
     itemsIndexed(
         items = tracks,
-        key = { _, track -> track.id },
+        key = { _, track -> track.urn },
     ) { index, track ->
-        val itemWidth = remember(track.id) { calculateTrackContentWidth(key = track.id) }
+        val itemWidth = remember(track.urn) { calculateTrackContentWidth(key = track.urn) }
         RecentTrackItem(
             track = track,
-            isPlaying = track.id == currentPlayingId,
+            isPlaying = track.urn == currentPlayingUrn,
             onClick = { onTrackClick(index) },
             modifier = Modifier
                 .animateItem()
@@ -474,12 +474,12 @@ private fun RecentTrackItemPreview() =
     Row(horizontalArrangement = Arrangement.spacedBy(mDimens.micro4)) {
         RecentTrackItem(
             isPlaying = false,
-            track = TrackItem(id = 1L, poster = null, title = "143 ways to lose yourself", artist = null),
+            track = TrackItem(urn = "soundcloud:tracks:1", poster = null, title = "143 ways to lose yourself", artist = null),
             onClick = {},
         )
         RecentTrackItem(
             isPlaying = true,
-            track = TrackItem(id = 2L, poster = null, title = "Over the Horizon", artist = "Samsung"),
+            track = TrackItem(urn = "soundcloud:tracks:2", poster = null, title = "Over the Horizon", artist = "Samsung"),
             onClick = {},
         )
     }
@@ -490,8 +490,8 @@ private fun RecentTracksPreview() =
     RecentTracks(
         recentLoading = false,
         tracks = persistentListOf(
-            TrackItem(id = 1L, title = "Song 1", poster = null, artist = "Artist 1"),
-            TrackItem(id = 2L, title = "Song 2", poster = null, artist = "Artist 2"),
+            TrackItem(urn = "soundcloud:tracks:1", title = "Song 1", poster = null, artist = "Artist 1"),
+            TrackItem(urn = "soundcloud:tracks:2", title = "Song 2", poster = null, artist = "Artist 2"),
         ),
         dispatchIntent = {},
     )

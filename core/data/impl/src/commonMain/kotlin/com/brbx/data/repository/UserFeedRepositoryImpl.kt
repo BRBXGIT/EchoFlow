@@ -16,7 +16,7 @@ internal class UserFeedRepositoryImpl(
     override fun getFeedPaginator(): Paginator<Track> =
         flowPaginator(
             mapper = { it.toDomain() },
-            keySelector = { it.id },
+            keySelector = { it.urn },
         ) { next ->
             handler.handle { feedApi.getFeedTracks(url = next) }
                 .map { pagedFeed ->

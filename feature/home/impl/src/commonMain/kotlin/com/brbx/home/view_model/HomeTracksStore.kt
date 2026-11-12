@@ -5,7 +5,7 @@ import com.brbx.domain.pagination.Paginator
 
 internal class HomeTracksStore {
 
-    private val tracksMap = mutableMapOf<Long, Track>()
+    private val tracksMap = mutableMapOf<String, Track>()
 
     var recent: List<Track> = emptyList()
         set(value) {
@@ -20,5 +20,5 @@ internal class HomeTracksStore {
         }
 
     private fun putTracks(tracks: Iterable<Track>?) =
-        tracks?.forEach { track -> tracksMap[track.id] = track }
+        tracks?.forEach { track -> tracksMap[track.urn] = track }
 }

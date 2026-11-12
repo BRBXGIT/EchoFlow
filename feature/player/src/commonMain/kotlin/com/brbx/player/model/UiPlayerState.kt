@@ -28,7 +28,7 @@ data class ControlState(
 
 @Immutable
 data class PlayerTrack(
-    val id: Long,
+    val urn: String,
     val poster: String?,
     val title: String,
     val author: CommonText,

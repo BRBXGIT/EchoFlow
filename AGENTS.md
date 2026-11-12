@@ -99,7 +99,7 @@ EchoFlow/
       }
 
   private fun mapTrack(dto: TrackDto) = Track(
-      id = dto.id,
+      urn = dto.urn,
       title = dto.title,
       durationMs = dto.duration,
   )

@@ -41,7 +41,7 @@ import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
-import com.brbx.design_system.components.di.currentPlayingTrackId
+import com.brbx.design_system.components.di.currentPlayingTrackUrn
 import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -78,7 +78,7 @@ internal fun PlaylistContent(
 ) {
     val listState = rememberLazyListState()
 
-    val currentPlayingTrackId = currentPlayingTrackId
+    val currentPlayingTrackUrn = currentPlayingTrackUrn
     PaginatedLazyColumn(
         state = listState,
         modifier = modifier,
@@ -92,7 +92,7 @@ internal fun PlaylistContent(
         ),
     ) {
         playlistContent(
-            currentPlayingId = currentPlayingTrackId,
+            currentPlayingUrn = currentPlayingTrackUrn,
             listState = listState,
             playlistName = playlistName,
             tracks = tracks,
@@ -109,7 +109,7 @@ internal fun PlaylistContent(
 }
 
 private fun LazyListScope.playlistContent(
-    currentPlayingId: Long?,
+    currentPlayingUrn: String?,
     playlistName: String,
     tracks: ImmutableList<TrackItem>,
     listState: LazyListState,
@@ -156,12 +156,12 @@ private fun LazyListScope.playlistContent(
 
     itemsIndexed(
         items = tracks,
-        key = { index, item -> "${item.id}_$index" },
+        key = { index, item -> "${item.urn}_$index" },
     ) { index, track ->
         TrackItem(
             onClick = { onTrackClick(index) },
             trackItem = track,
-            isPlaying = track.id == currentPlayingId,
+            isPlaying = track.urn == currentPlayingUrn,
             isFirst = index == 0,
             isLast = index == tracks.lastIndex,
             modifier = Modifier
@@ -390,19 +390,19 @@ private fun Modifier.headerParallaxScroll(listState: LazyListState) = graphicsLa
 
 private val PreviewTracks = persistentListOf(
     TrackItem(
-        id = 1L,
+        urn = "soundcloud:tracks:1",
         title = "143 ways to lose yourself",
         poster = null,
         artist = "usedcvnt",
     ),
     TrackItem(
-        id = 2L,
+        urn = "soundcloud:tracks:2",
         title = "Midnight City",
         poster = null,
         artist = "M83",
     ),
     TrackItem(
-        id = 3L,
+        urn = "soundcloud:tracks:3",
         title = "Starboy",
         poster = null,
         artist = "The Weeknd",

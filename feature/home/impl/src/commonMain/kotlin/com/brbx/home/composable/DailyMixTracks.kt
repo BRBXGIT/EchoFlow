@@ -44,7 +44,7 @@ import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.components.TrackItemShimmer
-import com.brbx.design_system.components.di.currentPlayingTrackId
+import com.brbx.design_system.components.di.currentPlayingTrackUrn
 import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -406,7 +406,7 @@ private fun MixTracksList(
     onTrackClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val currentPlayingId = currentPlayingTrackId
+    val currentPlayingUrn = currentPlayingTrackUrn
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(space = mDimens.micro2),
@@ -415,7 +415,7 @@ private fun MixTracksList(
             TrackItem(
                 onClick = { onTrackClick(index) },
                 trackItem = track,
-                isPlaying = track.id == currentPlayingId,
+                isPlaying = track.urn == currentPlayingUrn,
                 isFirst = index == 0,
                 isLast = (index == tracks.lastIndex),
                 modifier = Modifier.fillMaxWidth(),
@@ -528,25 +528,25 @@ private fun MixShimmerLoading(
 
 private val PreviewTracks = persistentListOf(
     TrackItem(
-        id = 1L,
+        urn = "soundcloud:tracks:1",
         title = "Midnight City",
         poster = "https://example.com/artwork1.jpg",
         artist = "M83",
     ),
     TrackItem(
-        id = 2L,
+        urn = "soundcloud:tracks:2",
         title = "Starboy",
         poster = "https://example.com/artwork2.jpg",
         artist = "The Weeknd",
     ),
     TrackItem(
-        id = 3L,
+        urn = "soundcloud:tracks:3",
         title = "Get Lucky",
         poster = "https://example.com/artwork3.jpg",
         artist = "Daft Punk",
     ),
     TrackItem(
-        id = 4L,
+        urn = "soundcloud:tracks:4",
         title = "Resonance",
         poster = "https://example.com/artwork4.jpg",
         artist = "HOME",

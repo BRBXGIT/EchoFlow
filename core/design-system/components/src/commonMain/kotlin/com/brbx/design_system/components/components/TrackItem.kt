@@ -42,8 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowPreview
-import com.brbx.design_system.components.di.currentPlayingTrackId
 import com.brbx.design_system.components.di.currentPlayingTrackPaused
+import com.brbx.design_system.components.di.currentPlayingTrackUrn
 import com.brbx.design_system.components.utils.asColorProducer
 import com.brbx.design_system.components.utils.rememberWithAlpha
 import com.brbx.design_system.theme.mColors
@@ -59,7 +59,7 @@ import kotlin.math.sin
 
 @Immutable
 data class TrackItem(
-    val id: Long,
+    val urn: String,
     val title: String,
     val poster: String?,
     val artist: String?,
@@ -80,9 +80,9 @@ private val ItemPosterShape: Shape
 @Composable
 fun TrackItem(
     trackItem: TrackItem,
-    onClick: (Long) -> Unit,
+    onClick: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isPlaying: Boolean = trackItem.id == currentPlayingTrackId,
+    isPlaying: Boolean = trackItem.urn == currentPlayingTrackUrn,
     isPaused: Boolean? = if (isPlaying) currentPlayingTrackPaused else null,
     isFirst: Boolean = false,
     isLast: Boolean = false,
@@ -91,7 +91,7 @@ fun TrackItem(
     playingCorner: Dp = PlayingCorner,
 ) =
     TrackItemContainer(
-        onClick = { onClick(trackItem.id) },
+        onClick = { onClick(trackItem.urn) },
         isPlaying = isPlaying,
         isFirst = isFirst,
         isLast = isLast,
@@ -433,7 +433,7 @@ private fun TrackItemPreview() =
         onClick = {},
         isPlaying = true,
         trackItem = TrackItem(
-            id = 1L,
+            urn = "soundcloud:tracks:1",
             poster = null,
             title = "143 ways to lose yourself",
             artist = "usedcvnt",

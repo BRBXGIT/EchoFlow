@@ -216,7 +216,7 @@ internal class AndroidPlayerController(
             .build()
 
         return MediaItem.Builder()
-            .setMediaId(id.toString())
+            .setMediaId(urn)
             .setUri("$echoFlowTrackScheme://$urn".toUri())
             .setMimeType(MimeTypes.APPLICATION_M3U8)
             .setMediaMetadata(metadata)

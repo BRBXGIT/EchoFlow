@@ -29,7 +29,7 @@ internal class PlayerStateObserverImpl(
         getPlayerStateUseCase() bindLatest { playerState ->
             val domainTrack = playerState.currentTrack
             val previousTrack = currentTrack
-            val isSameTrack = domainTrack != null && domainTrack.id == previousTrack?.id
+            val isSameTrack = domainTrack != null && domainTrack.urn == previousTrack?.urn
 
             val uiTrack = when {
                 domainTrack == null -> null
@@ -54,7 +54,7 @@ internal class PlayerStateObserverImpl(
 
     private fun Track.toUi(status: PlaybackStatus) =
         PlayerTrack(
-            id = id,
+            urn = urn,
             poster = highResArtworkUrl,
             title = title,
             author = user?.name?.asCommonText()
