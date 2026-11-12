@@ -10,7 +10,7 @@ import com.brbx.data.controller.PlayerController
 import com.brbx.data.provider.PlayerProvider
 import com.brbx.data.provider.PlayerProviderImpl
 import org.koin.android.ext.koin.androidContext
-import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -35,5 +35,5 @@ internal val androidControllerModule = module {
             dispatcherIo = getIoDispatcher(),
         )
     }
-    singleOf(::MediaServiceIntentProviderImpl) bind MediaServiceIntentProvider::class
+    factoryOf(::MediaServiceIntentProviderImpl) bind MediaServiceIntentProvider::class
 }

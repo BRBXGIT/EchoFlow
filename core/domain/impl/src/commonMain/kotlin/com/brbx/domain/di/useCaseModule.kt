@@ -34,19 +34,19 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 internal val useCaseModule = module {
-    singleOf(::GetUserAuthStateUseCaseImpl) bind GetUserAuthStateUseCase::class
+    factoryOf(::GetUserAuthStateUseCaseImpl) bind GetUserAuthStateUseCase::class
     factoryOf(::AuthenticateUserUseCaseImpl) bind AuthenticateUserUseCase::class
-    singleOf(::GetUserRecentlyTracksUseCaseImpl) bind GetUserRecentlyTracksUseCase::class
+    factoryOf(::GetUserRecentlyTracksUseCaseImpl) bind GetUserRecentlyTracksUseCase::class
     singleOf(::GetDailyMixUseCaseImpl) bind GetDailyMixUseCase::class
-    singleOf(::GetPlayerStateUseCaseImpl) bind GetPlayerStateUseCase::class
-    singleOf(::SeekToPositionUseCaseImpl) bind SeekToPositionUseCase::class
-    singleOf(::SetPlaybackQueueUseCaseImpl) bind SetPlaybackQueueUseCase::class
-    singleOf(::SkipToNextTrackUseCaseImpl) bind SkipToNextTrackUseCase::class
-    singleOf(::SkipToPreviousTrackUseCaseImpl) bind SkipToPreviousTrackUseCase::class
-    singleOf(::AddToPlaybackQueueUseCaseImpl) bind AddToPlaybackQueueUseCase::class
-    singleOf(::TogglePlaybackUseCaseImpl) bind TogglePlaybackUseCase::class
-    singleOf(::ToggleRepeatModeUseCaseImpl) bind ToggleRepeatModeUseCase::class
-    singleOf(::ToggleTrackLikeUseCaseImpl) bind ToggleTrackLikeUseCase::class
+    factoryOf(::GetPlayerStateUseCaseImpl) bind GetPlayerStateUseCase::class
+    factoryOf(::SeekToPositionUseCaseImpl) bind SeekToPositionUseCase::class
+    factoryOf(::SetPlaybackQueueUseCaseImpl) bind SetPlaybackQueueUseCase::class
+    factoryOf(::SkipToNextTrackUseCaseImpl) bind SkipToNextTrackUseCase::class
+    factoryOf(::SkipToPreviousTrackUseCaseImpl) bind SkipToPreviousTrackUseCase::class
+    factoryOf(::AddToPlaybackQueueUseCaseImpl) bind AddToPlaybackQueueUseCase::class
+    factoryOf(::TogglePlaybackUseCaseImpl) bind TogglePlaybackUseCase::class
+    factoryOf(::ToggleRepeatModeUseCaseImpl) bind ToggleRepeatModeUseCase::class
+    factoryOf(::ToggleTrackLikeUseCaseImpl) bind ToggleTrackLikeUseCase::class
     factoryOf(::IsTrackLikedUseCaseImpl) bind IsTrackLikedUseCase::class
 }
 

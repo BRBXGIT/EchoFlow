@@ -10,7 +10,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 internal val resolverModule = module {
-    single<UrlRedirectResolver> {
+    factory<UrlRedirectResolver> {
         UrlRedirectResolverImpl(
             dispatcherIo = getIoDispatcher(),
         )
