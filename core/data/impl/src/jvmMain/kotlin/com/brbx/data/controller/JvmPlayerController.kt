@@ -108,6 +108,10 @@ internal class JvmPlayerController(
         else -> seekTo(0L)
     }
 
+    override fun toggleRepeatMode() {
+        TODO("Not yet implemented")
+    }
+
     // --- Queue Commands ---
 
     override fun onTrackAdded(track: Track, insertIndex: Int) {
