@@ -54,3 +54,12 @@ inline fun <T, R> RequestResult<T>.fold(
         is RequestResult.Success -> onSuccess(this.value)
         is RequestResult.Exception -> onException(this.value)
     }
+
+suspend inline fun <T, R> RequestResult<T>.foldSuspend(
+    onSuccess: suspend (T) -> R,
+    onException: suspend (RequestException) -> R
+): R =
+    when (this) {
+        is RequestResult.Success -> onSuccess(this.value)
+        is RequestResult.Exception -> onException(this.value)
+    }

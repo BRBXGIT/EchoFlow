@@ -12,6 +12,8 @@ import com.brbx.domain.use_case.GetUserAuthStateUseCase
 import com.brbx.domain.use_case.GetUserAuthStateUseCaseImpl
 import com.brbx.domain.use_case.GetUserRecentlyTracksUseCase
 import com.brbx.domain.use_case.GetUserRecentlyTracksUseCaseImpl
+import com.brbx.domain.use_case.IsTrackLikedUseCase
+import com.brbx.domain.use_case.IsTrackLikedUseCaseImpl
 import com.brbx.domain.use_case.SeekToPositionUseCase
 import com.brbx.domain.use_case.SeekToPositionUseCaseImpl
 import com.brbx.domain.use_case.SetPlaybackQueueUseCase
@@ -45,5 +47,6 @@ internal val useCaseModule = module {
     singleOf(::TogglePlaybackUseCaseImpl) bind TogglePlaybackUseCase::class
     singleOf(::ToggleRepeatModeUseCaseImpl) bind ToggleRepeatModeUseCase::class
     singleOf(::ToggleTrackLikeUseCaseImpl) bind ToggleTrackLikeUseCase::class
+    factoryOf(::IsTrackLikedUseCaseImpl) bind IsTrackLikedUseCase::class
 }
 

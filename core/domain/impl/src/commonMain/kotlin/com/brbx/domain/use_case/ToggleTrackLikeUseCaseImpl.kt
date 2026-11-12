@@ -7,18 +7,16 @@ import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.common.success
+import com.brbx.domain.use_case.base.BaseTrackLikesUseCase
 
 internal class ToggleTrackLikeUseCaseImpl(
     private val repository: TrackLikesRepository,
     private val source: TrackLikesUrnsSource,
-    private val fetcher: TrackLikesUrnsFetcher,
-) : ToggleTrackLikeUseCase {
+    fetcher: TrackLikesUrnsFetcher,
+) : BaseTrackLikesUseCase(fetcher), ToggleTrackLikeUseCase {
 
     override suspend fun invoke(urn: String): RequestResult<Unit> =
-        fetcher.fetch().fold(
-            onSuccess = { flow -> toggleLike(urn, isLiked = urn in flow.value) },
-            onException = { failure(it) }
-        )
+        withFetcherSuspend { toggleLike(urn, isLiked = urn in it) }
 
     private suspend fun toggleLike(urn: String, isLiked: Boolean): RequestResult<Unit> =
         when (isLiked) {
