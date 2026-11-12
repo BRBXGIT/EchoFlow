@@ -49,9 +49,8 @@ inline infix fun <T, R> RequestResult<T>.flatMap(transform: (T) -> RequestResult
 inline fun <T, R> RequestResult<T>.fold(
     onSuccess: (T) -> R,
     onException: (RequestException) -> R
-): R {
-    return when (this) {
+): R =
+    when (this) {
         is RequestResult.Success -> onSuccess(this.value)
         is RequestResult.Exception -> onException(this.value)
     }
-}

@@ -1,19 +1,18 @@
-package com.brbx.domain.use_case
+package com.brbx.data.fetcher
 
 import com.brbx.data.datasource.TrackLikesUrnsSource
-import com.brbx.domain.loader.TrackLikesUrnsLoader
+import com.brbx.data.loader.TrackLikesUrnsLoader
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.common.success
 import kotlinx.coroutines.flow.StateFlow
 
-internal class FetchTrackLikesUrnsUseCaseImpl(
+internal class TrackLikesUrnsFetcherImpl(
     private val loader: TrackLikesUrnsLoader,
     private val trackLikesUrnsSource: TrackLikesUrnsSource,
-) : FetchTrackLikesUrnsUseCase {
-
-    override fun invoke(): RequestResult<StateFlow<Set<String>>> {
+) : TrackLikesUrnsFetcher {
+    override fun fetch(): RequestResult<StateFlow<Set<String>>> {
         if (trackLikesUrnsSource.isLoaded) return successUrns
 
         return loader.loadAllLikedTracksUrns().fold(

@@ -1,4 +1,4 @@
-package com.brbx.domain.loader
+package com.brbx.data.loader
 
 import com.brbx.data.repository.TrackLikesRepository
 import com.brbx.domain.model.common.RequestResult
