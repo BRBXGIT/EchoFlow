@@ -3,26 +3,36 @@ package com.brbx.player.view_model
 import com.brbx.domain.model.PlaybackTrack
 import com.brbx.domain.model.PlayerControls
 import com.brbx.domain.model.PlayerProgress
+import com.brbx.domain.model.common.fold
 import com.brbx.domain.use_case.GetPlayerStateUseCase
+import com.brbx.domain.use_case.IsTrackLikedUseCase
 import com.brbx.feature_common.utils.asCommonText
 import com.brbx.mvi_core.helpers.bindLatest
+import com.brbx.mvi_core.helpers.launchAction
+import com.brbx.mvi_core.helpers.stateFlow
 import com.brbx.player.model.ControlState
+import com.brbx.player.model.LikeState
 import com.brbx.player.model.PlaybackProgress
 import com.brbx.player.model.PlayerTrack
 import com.brbx.player.model.formatDuration
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.collectLatest
 
 internal interface PlayerStateObserver : PlayerMviDelegate
 
 internal class PlayerStateObserverImpl(
     override val mviScope: PlayerMviScope,
     private val getPlayerStateUseCase: GetPlayerStateUseCase,
+    private val isTrackLikedUseCase: IsTrackLikedUseCase,
+    private val dispatcherDefault: CoroutineDispatcher,
 ) : PlayerStateObserver {
 
     init {
         observePlayerState()
+        observeIsLiked()
     }
 
     private fun observePlayerState() =
@@ -81,6 +91,21 @@ internal class PlayerStateObserverImpl(
         ControlState(
             isShuffleEnabled = isShuffleEnabled,
             repeatMode = repeatMode,
-            isFavorite = false, // TODO
         )
+
+    private fun observeIsLiked() = launchAction(dispatcherDefault) {
+        stateFlow.collectLatest { ui ->
+            ui.currentTrack?.let { track ->
+                isTrackLikedUseCase(track.urn) bindLatest { result ->
+                    result.fold(
+                        onException = { updateControls { copy(likeState = LikeState.Exception) } },
+                        onSuccess = {
+                            val likeState = if (it) LikeState.Liked else LikeState.NotLiked
+                            updateControls { copy(likeState = likeState) }
+                        },
+                    )
+                }
+            }
+        }
+    }
 }

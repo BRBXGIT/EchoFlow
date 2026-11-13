@@ -259,8 +259,8 @@ private fun ColumnScope.CompactExpandedPlayerContent(
     Micro8Spacer()
     SecondaryControlsBar(
         controlsProvider = controlsProvider,
-        onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
-        onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
+        onShuffleClick = { dispatchIntent(PlayerIntent.Controls.ToggleShuffle) },
+        onRepeatClick = { dispatchIntent(PlayerIntent.Controls.ToggleRepeat) },
         onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
     )
 }
@@ -534,8 +534,8 @@ private fun WideControlDeckCardContent(
     )
     SecondaryControlsBar(
         controlsProvider = controlsProvider,
-        onShuffleClick = { dispatchIntent(PlayerIntent.Mode.ToggleShuffle) },
-        onRepeatClick = { dispatchIntent(PlayerIntent.Mode.ToggleRepeat) },
+        onShuffleClick = { dispatchIntent(PlayerIntent.Controls.ToggleShuffle) },
+        onRepeatClick = { dispatchIntent(PlayerIntent.Controls.ToggleRepeat) },
         onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
     )
 }
@@ -1337,7 +1337,7 @@ private fun SecondaryControlsBarContent(
     )
     SecondaryToggleSegment(
         imageVector = BrokenSolar.Like.Heart,
-        isSelected = controls.isFavorite,
+        isSelected = controls.likeState,
         position = ButtonGroupPosition.End,
         onClick = onFavoriteClick,
         modifier = itemModifier,

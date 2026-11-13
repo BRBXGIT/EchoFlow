@@ -11,12 +11,9 @@ sealed interface PlayerIntent {
         data object SkipToPrevious : Seek
     }
 
-    sealed interface Mode : PlayerIntent {
-        data object ToggleShuffle : Mode
-        data object ToggleRepeat : Mode
-    }
-
-    sealed interface TrackAction : PlayerIntent {
-        data object ToggleFavorite : TrackAction
+    sealed interface Controls : PlayerIntent {
+        data object ToggleShuffle : Controls
+        data object ToggleRepeat : Controls
+        data object ToggleLike : Controls
     }
 }

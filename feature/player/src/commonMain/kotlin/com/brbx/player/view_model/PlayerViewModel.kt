@@ -16,8 +16,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
 ) {
     private val playbackController by injectDelegate<PlaybackController>()
     private val seekController by injectDelegate<SeekController>()
-    private val modeController by injectDelegate<PlayerModeController>()
-    private val trackActionController by injectDelegate<TrackActionController>()
+    private val modeController by injectDelegate<ControlsController>()
     private val playerStateObserver by injectDelegate<PlayerStateObserver>()
 
     init {
@@ -39,8 +38,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     override fun dispatchIntent(intent: PlayerIntent) = when (intent) {
         is PlayerIntent.TogglePlaying -> playbackController(intent)
         is PlayerIntent.Seek -> seekController(intent)
-        is PlayerIntent.Mode -> modeController(intent)
-        is PlayerIntent.TrackAction -> trackActionController(intent)
+        is PlayerIntent.Controls -> modeController(intent)
     }
 
     private fun <T, R> Flow<T>.distinctMap(transform: suspend (value: T) -> R): Flow<R> =

@@ -23,8 +23,12 @@ data class UiPlayerState(
 data class ControlState(
     val isShuffleEnabled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.Off,
-    val isFavorite: Boolean = false,
+    val likeState: LikeState = LikeState.Loading,
 )
+
+enum class LikeState {
+    Loading, NotLiked, Liked, Exception,
+}
 
 @Immutable
 data class PlayerTrack(
