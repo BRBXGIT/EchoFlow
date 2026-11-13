@@ -1,8 +1,8 @@
 package com.brbx.domain.use_case
 
 import com.brbx.domain.model.PlayerState
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
 
 fun interface GetPlayerStateUseCase {
-    operator fun invoke(): StateFlow<PlayerState>
+    operator fun invoke(): Flow<PlayerState>
 }

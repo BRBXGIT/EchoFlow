@@ -16,7 +16,7 @@ internal class ToggleTrackLikeUseCaseImpl(
 ) : BaseTrackLikesUseCase(fetcher), ToggleTrackLikeUseCase {
 
     override suspend fun invoke(urn: String): RequestResult<Unit> =
-        withFetcherSuspend { toggleLike(urn, isLiked = urn in it) }
+        withFetcher { toggleLike(urn, isLiked = urn in it) }
 
     private suspend fun toggleLike(urn: String, isLiked: Boolean): RequestResult<Unit> =
         when (isLiked) {
