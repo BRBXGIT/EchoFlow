@@ -5,12 +5,35 @@ import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.RequestException
 
 data class PlayerState(
-    val currentTrack: Track? = null,
-    val currentPositionMs: Long = 0L,
+    val currentTrack: PlaybackTrack? = null,
     val queue: List<Track> = emptyList(),
-    val status: PlaybackStatus = PlaybackStatus.Idle,
-    val repeatMode: RepeatMode = RepeatMode.Off,
+    val progress: PlayerProgress = PlayerProgress(),
+    val controls: PlayerControls = PlayerControls(),
     val exception: RequestException? = null,
+) {
+    fun updateTrack(block: PlaybackTrack.() -> PlaybackTrack): PlayerState =
+        copy(currentTrack = currentTrack?.block())
+
+    fun updateProgress(block: PlayerProgress.() -> PlayerProgress): PlayerState =
+        copy(progress = progress.block())
+
+    fun updateControls(block: PlayerControls.() -> PlayerControls): PlayerState =
+        copy(controls = controls.block())
+}
+
+data class PlaybackTrack(
+    val track: Track,
+    val status: PlaybackStatus = PlaybackStatus.Idle,
+)
+
+data class PlayerProgress(
+    val currentPositionMs: Long = 0L,
+    val durationMs: Long = 0L,
+)
+
+data class PlayerControls(
+    val isShuffleEnabled: Boolean = false,
+    val repeatMode: RepeatMode = RepeatMode.Off,
 )
 
 enum class RepeatMode {

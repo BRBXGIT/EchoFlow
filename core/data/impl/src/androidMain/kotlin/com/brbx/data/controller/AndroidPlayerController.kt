@@ -62,7 +62,7 @@ internal class AndroidPlayerController(
             handlePlayerExceptions(exception = error)
 
         override fun onRepeatModeChanged(repeatMode: Int) =
-            reduce { copy(repeatMode = repeatMode.toDomainRepeatMode()) }
+            updateRepeatMode(repeatMode = repeatMode.toDomainRepeatMode())
     }
 
     init {
@@ -76,20 +76,20 @@ internal class AndroidPlayerController(
 
     override fun resume() {
         startPlaybackService()
-        if (player.playbackState == Player.STATE_ENDED) {
-            player.seekTo(0, 0L)
-        } else if (player.playbackState == Player.STATE_IDLE) {
-            player.prepare()
+        when (player.playbackState) {
+            Player.STATE_ENDED -> player.seekTo(0, 0L)
+            Player.STATE_IDLE -> player.prepare()
         }
         player.play()
     }
 
     override fun getCurrentPositionMs(): Long = player.currentPosition
 
-    override fun seekTo(positionMs: Long) {
-        val pos = positionMs.coerceAt0()
-        player.seekTo(pos).also { updatePosition(pos) }
-    }
+    override fun seekTo(positionMs: Long) =
+        positionMs.coerceAt0().let { pos ->
+            player.seekTo(pos)
+            updatePosition(positionMs = pos)
+        }
 
     override fun skipToNext() =
         if (player.hasNextMediaItem()) player.seekToNextMediaItem() else Unit
@@ -120,6 +120,7 @@ internal class AndroidPlayerController(
         startPlaybackService()
         currentQueue = tracks
         currentTrackIndex = startIndex.coerceIn(0, tracks.lastIndex)
+        val activeTrack = tracks.getOrNull(currentTrackIndex)
 
         player.setMediaItems(tracks.map { it.mapToMediaItem() }, currentTrackIndex, 0L)
         player.prepare()
@@ -127,10 +128,10 @@ internal class AndroidPlayerController(
 
         reduce {
             copy(
+                currentTrack = activeTrack.toPlaybackTrack(status = PlaybackStatus.Playing),
                 queue = tracks,
-                currentTrack = tracks.getOrNull(currentTrackIndex),
-                currentPositionMs = 0L,
-                status = PlaybackStatus.Playing,
+                progress = activeTrack.toProgress(positionMs = 0L),
+                exception = null,
             )
         }
     }
@@ -139,10 +140,13 @@ internal class AndroidPlayerController(
 
     private fun updateTrackAndPosition() {
         currentTrackIndex = player.currentMediaItemIndex
+        val activeTrack = currentQueue.getOrNull(currentTrackIndex)
+        val positionMs = getCurrentPositionMs().coerceAt0()
+
         reduce {
             copy(
-                currentTrack = currentQueue.getOrNull(currentTrackIndex),
-                currentPositionMs = getCurrentPositionMs().coerceAt0(),
+                currentTrack = activeTrack.toPlaybackTrack(status = resolvePlaybackStatus()),
+                progress = activeTrack.toProgress(positionMs = positionMs),
             )
         }
     }
@@ -171,7 +175,7 @@ internal class AndroidPlayerController(
     // --- Setup & Error Handling ---
 
     private fun initializePlayer() {
-        playerProvider.onFailedUrlException = { e -> reduce { copy(exception = e) } }
+        playerProvider.onFailedUrlException = { e -> updateException(exception = e) }
         player.addListener(playerListener)
         updatePlaybackStatus()
     }
@@ -186,16 +190,16 @@ internal class AndroidPlayerController(
             tokenUpdaterJob = scope.launch(dispatcherIo) {
                 authRepository.refreshTokens() onSuccess {
                     withContext(dispatcherMainImmediate) {
-                        reduce { copy(exception = null) }
+                        updateException(exception = null)
                         player.prepare()
                         player.play()
                     }
                 } onException { e ->
-                    reduce { copy(exception = e) }
+                    updateException(exception = e)
                 }
             }
         } else {
-            reduce { copy(exception = requestException) }
+            updateException(exception = requestException)
         }
     }
 
@@ -258,7 +262,12 @@ class PlaybackService : MediaSessionService(), KoinComponent {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val sessionPlayer = mediaSession?.player
-        if (sessionPlayer == null || !sessionPlayer.playWhenReady || sessionPlayer.playbackState == Player.STATE_IDLE || sessionPlayer.playbackState == Player.STATE_ENDED) {
+        if (
+            sessionPlayer == null ||
+            !sessionPlayer.playWhenReady ||
+            sessionPlayer.playbackState == Player.STATE_IDLE ||
+            sessionPlayer.playbackState == Player.STATE_ENDED
+        ) {
             stopSelf()
         }
         super.onTaskRemoved(rootIntent)

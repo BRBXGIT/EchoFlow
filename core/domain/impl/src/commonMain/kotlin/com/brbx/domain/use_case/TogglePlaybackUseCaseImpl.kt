@@ -7,7 +7,7 @@ internal class TogglePlaybackUseCaseImpl(
     private val playerController: PlayerController,
 ) : TogglePlaybackUseCase {
     override fun invoke() =
-        when (playerController.playerState.value.status) {
+        when (playerController.playerState.value.currentTrack?.status) {
             PlaybackStatus.Playing -> playerController.pause()
             PlaybackStatus.Stopped -> playerController.resume()
             else -> {}

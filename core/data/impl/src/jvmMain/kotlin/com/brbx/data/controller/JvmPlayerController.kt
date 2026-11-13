@@ -1,6 +1,7 @@
 package com.brbx.data.controller
 
 import com.brbx.data.resolver.VlcMediaResolver
+import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.enums.PlaybackStatus
@@ -46,12 +47,7 @@ internal class JvmPlayerController(
 
         override fun finished(mediaPlayer: MediaPlayer) {
             scope.launch {
-                val nextIndex = currentTrackIndex + 1
-                if (nextIndex in currentQueue.indices) {
-                    playTrackAtIndex(nextIndex)
-                } else {
-                    handlePlayStateChange(isPlaying = false, status = PlaybackStatus.Idle)
-                }
+                handleTrackFinished()
             }
         }
 
@@ -72,45 +68,46 @@ internal class JvmPlayerController(
     override fun pause() =
         player.controls().setPause(true)
 
-    override fun resume() {
-        when (player.status().state()) {
-            State.PAUSED -> player.controls().play()
-            State.PLAYING -> Unit
-            State.ENDED, State.STOPPED, State.NOTHING_SPECIAL, State.ERROR, null -> {
-                if (currentQueue.isNotEmpty()) {
-                    val index = if (currentTrackIndex in currentQueue.indices) currentTrackIndex else 0
-                    playTrackAtIndex(index, fromStart = true)
-                }
+    override fun resume() = when (player.status().state()) {
+        State.PAUSED -> player.controls().play()
+        State.PLAYING -> Unit
+        State.ENDED, State.STOPPED, State.NOTHING_SPECIAL, State.ERROR, null -> {
+            if (currentQueue.isNotEmpty()) {
+                val index = if (currentTrackIndex in currentQueue.indices) currentTrackIndex else 0
+                playTrackAtIndex(index = index, fromStart = true)
+            } else {
+                Unit
             }
-            else -> player.controls().play()
         }
+        else -> player.controls().play()
     }
 
     override fun getCurrentPositionMs(): Long =
         player.status().time().coerceAt0()
 
-    override fun seekTo(positionMs: Long) {
-        val pos = positionMs.coerceAt0()
-        player.controls().setTime(pos)
-        updatePosition(positionMs = pos)
-    }
+    override fun seekTo(positionMs: Long) =
+        positionMs.coerceAt0().let { pos ->
+            player.controls().setTime(pos)
+            updatePosition(positionMs = pos)
+        }
 
     override fun skipToNext() {
         val nextIndex = currentTrackIndex + 1
-        if (nextIndex in currentQueue.indices) {
-            playTrackAtIndex(nextIndex)
+        when {
+            nextIndex in currentQueue.indices -> playTrackAtIndex(nextIndex)
+            currentRepeatMode() == RepeatMode.All && currentQueue.isNotEmpty() -> playTrackAtIndex(0)
         }
     }
 
     override fun skipToPrevious() = when {
         getCurrentPositionMs() > SEEK_TO_PREVIOUS_THRESHOLD_MS -> seekTo(0L)
         currentTrackIndex - 1 in currentQueue.indices -> playTrackAtIndex(currentTrackIndex - 1)
+        currentRepeatMode() == RepeatMode.All && currentQueue.isNotEmpty() -> playTrackAtIndex(currentQueue.lastIndex)
         else -> seekTo(0L)
     }
 
-    override fun toggleRepeatMode() {
-        TODO("Not yet implemented")
-    }
+    override fun toggleRepeatMode() =
+        updateRepeatMode(repeatMode = currentRepeatMode().next())
 
     // --- Queue Commands ---
 
@@ -140,7 +137,25 @@ internal class JvmPlayerController(
 
     // --- Internal Playback & Error Handling ---
 
-    private fun playTrackAtIndex(index: Int, fromStart: Boolean = true, resumePositionMs: Long = 0L) {
+    private fun handleTrackFinished() {
+        val nextIndex = currentTrackIndex + 1
+        when {
+            currentRepeatMode() == RepeatMode.One && currentTrackIndex in currentQueue.indices ->
+                playTrackAtIndex(currentTrackIndex)
+            nextIndex in currentQueue.indices ->
+                playTrackAtIndex(nextIndex)
+            currentRepeatMode() == RepeatMode.All && currentQueue.isNotEmpty() ->
+                playTrackAtIndex(0)
+            else ->
+                handlePlayStateChange(isPlaying = false, status = PlaybackStatus.Idle)
+        }
+    }
+
+    private fun playTrackAtIndex(
+        index: Int,
+        fromStart: Boolean = true,
+        resumePositionMs: Long = 0L,
+    ) {
         if (index !in currentQueue.indices) return
         currentTrackIndex = index
         val track = currentQueue[index]
@@ -148,10 +163,9 @@ internal class JvmPlayerController(
 
         reduce {
             copy(
+                currentTrack = track.toPlaybackTrack(status = PlaybackStatus.Idle),
                 queue = currentQueue,
-                currentTrack = track,
-                currentPositionMs = startMs,
-                status = PlaybackStatus.Idle,
+                progress = track.toProgress(positionMs = startMs),
                 exception = null,
             )
         }
@@ -161,7 +175,10 @@ internal class JvmPlayerController(
             mediaResolver.resolveMedia(urn = track.urn, startTimeMs = startMs).fold(
                 onException = { exception ->
                     withContext(dispatcherMainImmediate) {
-                        reduce { copy(exception = exception, status = PlaybackStatus.Idle) }
+                        reduce {
+                            updateTrack { copy(status = PlaybackStatus.Idle) }
+                                .copy(exception = exception)
+                        }
                     }
                 },
                 onSuccess = { media ->
@@ -173,7 +190,7 @@ internal class JvmPlayerController(
         }
     }
 
-    private fun handleRuntimePlayerError() {
+    private fun handleRuntimePlayerError() =
         if (!hasRetriedPlaybackError && currentTrackIndex in currentQueue.indices) {
             hasRetriedPlaybackError = true
             playTrackAtIndex(
@@ -183,9 +200,11 @@ internal class JvmPlayerController(
             )
         } else {
             hasRetriedPlaybackError = false
-            reduce { copy(exception = RequestException.Unknown, status = PlaybackStatus.Idle) }
+            reduce {
+                updateTrack { copy(status = PlaybackStatus.Idle) }
+                    .copy(exception = RequestException.Unknown)
+            }
         }
-    }
 
     private fun updatePlaybackStatus() {
         val status = resolvePlaybackStatus()
@@ -200,4 +219,7 @@ internal class JvmPlayerController(
         State.PAUSED -> PlaybackStatus.Stopped
         else -> PlaybackStatus.Idle
     }
+
+    private fun currentRepeatMode(): RepeatMode =
+        playerState.value.controls.repeatMode
 }

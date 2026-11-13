@@ -1,8 +1,8 @@
 package com.brbx.player.view_model
 
-import com.brbx.domain.model.PlayerState
-import com.brbx.domain.model.common.Track
-import com.brbx.domain.model.enums.PlaybackStatus
+import com.brbx.domain.model.PlaybackTrack
+import com.brbx.domain.model.PlayerControls
+import com.brbx.domain.model.PlayerProgress
 import com.brbx.domain.use_case.GetPlayerStateUseCase
 import com.brbx.feature_common.utils.asCommonText
 import com.brbx.mvi_core.helpers.bindLatest
@@ -29,64 +29,57 @@ internal class PlayerStateObserverImpl(
         getPlayerStateUseCase() bindLatest { playerState ->
             val domainTrack = playerState.currentTrack
             val previousTrack = currentTrack
-            val isSameTrack = domainTrack != null && domainTrack.urn == previousTrack?.urn
+            val isSameTrack = domainTrack != null && domainTrack.track.urn == previousTrack?.urn
 
             val uiTrack = when {
                 domainTrack == null -> null
-                !isSameTrack -> domainTrack.toUi(status = playerState.status)
-                previousTrack.status != playerState.status -> previousTrack.copy(status = playerState.status)
+                !isSameTrack -> domainTrack.toUi()
+                previousTrack.status != domainTrack.status -> previousTrack.copy(status = domainTrack.status)
                 else -> previousTrack
             }
 
-            val updatedState = copy(
+            copy(
                 currentTrack = uiTrack,
-                progress = playerState.toProgress(previousProgress = progress),
+                progress = playerState.progress.toUi(previousProgress = progress),
                 queue = playerState.queue.toPersistentList(),
-                controls = playerState.toControls(),
+                controls = playerState.controls.toUi(),
             )
-
-            if (isSameTrack) {
-                updatedState
-            } else {
-                updatedState.updateControls { copy(isFavorite = false) } // TODO Add real favorites logic
-            }
         }
 
-    private fun Track.toUi(status: PlaybackStatus) =
+    private fun PlaybackTrack.toUi(): PlayerTrack =
         PlayerTrack(
-            urn = urn,
-            poster = highResArtworkUrl,
-            title = title,
-            author = user?.name?.asCommonText()
+            urn = track.urn,
+            poster = track.highResArtworkUrl,
+            title = track.title,
+            author = track.user?.name?.asCommonText()
                 ?: DesignComponentsRes.string.unknown_artist_label.asCommonText(),
             status = status,
         )
 
-    private fun PlayerState.toProgress(previousProgress: PlaybackProgress?): PlaybackProgress {
-        val track = currentTrack ?: return PlaybackProgress()
-        val durationMs = track.duration?.coerceAtLeast(0L) ?: 0L
-        val positionMs = currentPositionMs.coerceIn(0L, if (durationMs > 0L) durationMs else 0L)
-        val fraction = if (durationMs > 0L) {
-            (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+    private fun PlayerProgress.toUi(previousProgress: PlaybackProgress?): PlaybackProgress {
+        val safeDurationMs = durationMs.coerceAtLeast(0L)
+        val safePositionMs = currentPositionMs.coerceIn(0L, safeDurationMs)
+        val fraction = if (safeDurationMs > 0L) {
+            (safePositionMs.toFloat() / safeDurationMs.toFloat()).coerceIn(0f, 1f)
         } else {
             0f
         }
-        val durationFormatted = if (durationMs == previousProgress?.durationMs && durationMs > 0L) {
+        val durationFormatted = if (safeDurationMs == previousProgress?.durationMs && safeDurationMs > 0L) {
             previousProgress.durationFormatted
         } else {
-            durationMs.formatDuration()
+            safeDurationMs.formatDuration()
         }
         return PlaybackProgress(
-            currentTimeFormatted = positionMs.formatDuration(),
-            durationMs = durationMs,
+            currentTimeFormatted = safePositionMs.formatDuration(),
+            durationMs = safeDurationMs,
             durationFormatted = durationFormatted,
             progressFraction = fraction,
         )
     }
 
-    private fun PlayerState.toControls(): ControlState =
+    private fun PlayerControls.toUi(): ControlState =
         ControlState(
-            isShuffleEnabled = false, // TODO
+            isShuffleEnabled = isShuffleEnabled,
             repeatMode = repeatMode,
             isFavorite = false, // TODO
         )

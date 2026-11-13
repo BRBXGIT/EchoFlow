@@ -1,8 +1,12 @@
 package com.brbx.data.controller
 
+import com.brbx.domain.model.PlaybackTrack
+import com.brbx.domain.model.PlayerProgress
 import com.brbx.domain.model.PlayerState
+import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.enums.PlaybackStatus
+import com.brbx.domain.model.enums.RequestException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -49,7 +53,9 @@ internal abstract class BasePlayerController(
         currentQueue = emptyList()
         currentTrackIndex = -1
         stopPositionUpdates()
-        reduce { PlayerState() }
+        reduce {
+            PlayerState(controls = controls)
+        }
     }
 
     protected abstract fun initializeQueue(tracks: List<Track>, startIndex: Int)
@@ -64,15 +70,31 @@ internal abstract class BasePlayerController(
         _state.update(function = transform)
 
     protected fun updatePosition(positionMs: Long) = reduce {
-        copy(currentPositionMs = positionMs.coerceAt0())
+        updateProgress {
+            copy(currentPositionMs = positionMs.coerceProgress(durationMs))
+        }
+    }
+
+    protected fun updateRepeatMode(repeatMode: RepeatMode) = reduce {
+        updateControls { copy(repeatMode = repeatMode) }
+    }
+
+    protected fun updateException(exception: RequestException?) = reduce {
+        copy(exception = exception)
     }
 
     protected fun handlePlayStateChange(isPlaying: Boolean, status: PlaybackStatus) {
+        val activeTrack = if (currentQueue.isEmpty()) {
+            null
+        } else {
+            currentQueue.getOrNull(currentTrackIndex) ?: _state.value.currentTrack?.track
+        }
+        val positionMs = getCurrentPositionMs().coerceAt0()
+
         reduce {
             copy(
-                status = status,
-                currentPositionMs = getCurrentPositionMs().coerceAt0(),
-                currentTrack = if (currentQueue.isEmpty()) null else currentQueue.getOrNull(currentTrackIndex) ?: currentTrack,
+                currentTrack = activeTrack.toPlaybackTrack(status = status),
+                progress = activeTrack.toProgress(positionMs = positionMs),
             )
         }
         if (isPlaying) startPositionUpdates() else stopPositionUpdates()
@@ -95,7 +117,26 @@ internal abstract class BasePlayerController(
 
     // --- Helpers & Constants ---
 
+    protected fun Track?.toPlaybackTrack(status: PlaybackStatus): PlaybackTrack? =
+        this?.let { track ->
+            PlaybackTrack(
+                track = track,
+                status = status,
+            )
+        }
+
+    protected fun Track?.toProgress(positionMs: Long): PlayerProgress {
+        val durationMs = this?.duration?.coerceAt0() ?: 0L
+        return PlayerProgress(
+            currentPositionMs = positionMs.coerceProgress(durationMs),
+            durationMs = durationMs,
+        )
+    }
+
     protected fun Long.coerceAt0(): Long = coerceAtLeast(0L)
+
+    private fun Long.coerceProgress(durationMs: Long): Long =
+        if (durationMs > 0L) coerceIn(0L, durationMs) else coerceAt0()
 
     companion object {
         protected const val POSITION_UPDATE_INTERVAL_MS = 200L
