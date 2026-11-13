@@ -26,6 +26,8 @@ import com.brbx.domain.use_case.TogglePlaybackUseCase
 import com.brbx.domain.use_case.TogglePlaybackUseCaseImpl
 import com.brbx.domain.use_case.ToggleRepeatModeUseCase
 import com.brbx.domain.use_case.ToggleRepeatModeUseCaseImpl
+import com.brbx.domain.use_case.ToggleShuffleModeUseCase
+import com.brbx.domain.use_case.ToggleShuffleModeUseCaseImpl
 import com.brbx.domain.use_case.ToggleTrackLikeUseCase
 import com.brbx.domain.use_case.ToggleTrackLikeUseCaseImpl
 import org.koin.core.module.dsl.factoryOf
@@ -48,5 +50,6 @@ internal val useCaseModule = module {
     factoryOf(::ToggleRepeatModeUseCaseImpl) bind ToggleRepeatModeUseCase::class
     factoryOf(::ToggleTrackLikeUseCaseImpl) bind ToggleTrackLikeUseCase::class
     factoryOf(::IsTrackLikedUseCaseImpl) bind IsTrackLikedUseCase::class
+    factoryOf(::ToggleShuffleModeUseCaseImpl) bind ToggleShuffleModeUseCase::class
 }
 

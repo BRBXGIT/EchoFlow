@@ -129,11 +129,8 @@ internal class JvmPlayerController(
         super.clearQueue()
     }
 
-    override fun initializeQueue(tracks: List<Track>, startIndex: Int) {
-        currentQueue = tracks
-        val targetIndex = startIndex.coerceIn(0, tracks.lastIndex)
-        playTrackAtIndex(targetIndex)
-    }
+    override fun initializeQueue(tracks: List<Track>, startIndex: Int) =
+        playTrackAtIndex(startIndex)
 
     // --- Internal Playback & Error Handling ---
 

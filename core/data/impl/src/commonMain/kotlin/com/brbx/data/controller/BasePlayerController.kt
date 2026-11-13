@@ -28,6 +28,7 @@ internal abstract class BasePlayerController(
     private val _state = MutableStateFlow(PlayerState())
     final override val playerState = _state.asStateFlow()
 
+    protected var originalQueue: List<Track> = emptyList()
     protected var currentQueue: List<Track> = emptyList()
     protected var currentTrackIndex: Int = -1
 
@@ -36,20 +37,63 @@ internal abstract class BasePlayerController(
     // --- Queue Management ---
 
     final override fun setQueue(tracks: List<Track>, startIndex: Int) =
-        if (tracks.isEmpty()) clearQueue() else initializeQueue(tracks, startIndex)
+        if (tracks.isEmpty()) clearQueue() else prepareAndInitializeQueue(tracks, startIndex)
 
     final override fun addToQueue(track: Track?) {
         val t = track ?: return
         if (currentQueue.isEmpty()) return setQueue(listOf(t), 0)
 
         val insertIndex = currentQueue.size
+        originalQueue = originalQueue + t
         currentQueue = currentQueue + t
         reduce { copy(queue = currentQueue) }
 
         onTrackAdded(t, insertIndex)
     }
 
+    final override fun toggleShuffleMode() {
+        val enableShuffle = !isShuffleEnabled()
+        if (currentQueue.isEmpty()) {
+            updateShuffleMode(isEnabled = enableShuffle)
+            return
+        }
+
+        val activeIndex = currentTrackIndex.coerceIn(0, currentQueue.lastIndex)
+        val activeTrack = currentQueue[activeIndex]
+
+        if (enableShuffle) {
+            currentQueue = currentQueue.shuffledFrom(activeIndex)
+            currentTrackIndex = 0
+        } else {
+            currentQueue = originalQueue
+            currentTrackIndex = originalQueue.indexOf(activeTrack).coerceAt0()
+        }
+
+        reduce {
+            updateControls { copy(isShuffleEnabled = enableShuffle) }
+                .copy(queue = currentQueue)
+        }
+
+        onQueueReordered()
+    }
+
+    private fun prepareAndInitializeQueue(tracks: List<Track>, startIndex: Int) {
+        originalQueue = tracks
+        val targetIndex = startIndex.coerceIn(0, tracks.lastIndex)
+
+        if (isShuffleEnabled()) {
+            currentQueue = tracks.shuffledFrom(targetIndex)
+            currentTrackIndex = 0
+        } else {
+            currentQueue = tracks
+            currentTrackIndex = targetIndex
+        }
+
+        initializeQueue(tracks = currentQueue, startIndex = currentTrackIndex)
+    }
+
     protected open fun clearQueue() {
+        originalQueue = emptyList()
         currentQueue = emptyList()
         currentTrackIndex = -1
         stopPositionUpdates()
@@ -57,6 +101,8 @@ internal abstract class BasePlayerController(
             PlayerState(controls = controls)
         }
     }
+
+    protected open fun onQueueReordered() = Unit
 
     protected abstract fun initializeQueue(tracks: List<Track>, startIndex: Int)
 
@@ -77,6 +123,10 @@ internal abstract class BasePlayerController(
 
     protected fun updateRepeatMode(repeatMode: RepeatMode) = reduce {
         updateControls { copy(repeatMode = repeatMode) }
+    }
+
+    protected fun updateShuffleMode(isEnabled: Boolean) = reduce {
+        updateControls { copy(isShuffleEnabled = isEnabled) }
     }
 
     protected fun updateException(exception: RequestException?) = reduce {
@@ -117,6 +167,9 @@ internal abstract class BasePlayerController(
 
     // --- Helpers & Constants ---
 
+    protected fun isShuffleEnabled(): Boolean =
+        _state.value.controls.isShuffleEnabled
+
     protected fun Track?.toPlaybackTrack(status: PlaybackStatus): PlaybackTrack? =
         this?.let { track ->
             PlaybackTrack(
@@ -135,8 +188,19 @@ internal abstract class BasePlayerController(
 
     protected fun Long.coerceAt0(): Long = coerceAtLeast(0L)
 
+    protected fun Int.coerceAt0(): Int = coerceAtLeast(0)
+
     private fun Long.coerceProgress(durationMs: Long): Long =
         if (durationMs > 0L) coerceIn(0L, durationMs) else coerceAt0()
+
+    private fun List<Track>.shuffledFrom(startIndex: Int): List<Track> =
+        if (isEmpty() || startIndex !in indices) {
+            shuffled()
+        } else {
+            val activeTrack = this[startIndex]
+            val remaining = filterIndexed { index, _ -> index != startIndex }.shuffled()
+            listOf(activeTrack) + remaining
+        }
 
     companion object {
         protected const val POSITION_UPDATE_INTERVAL_MS = 200L

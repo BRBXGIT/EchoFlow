@@ -2,10 +2,10 @@ package com.brbx.data.controller
 
 import com.brbx.domain.model.PlayerState
 import com.brbx.domain.model.common.Track
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 interface PlayerController {
-    val playerState: Flow<PlayerState>
+    val playerState: StateFlow<PlayerState>
 
     fun pause()
     fun resume()
@@ -18,4 +18,5 @@ interface PlayerController {
     fun skipToPrevious()
 
     fun toggleRepeatMode()
+    fun toggleShuffleMode()
 }

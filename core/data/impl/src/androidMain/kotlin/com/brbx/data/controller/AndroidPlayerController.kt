@@ -110,6 +110,21 @@ internal class AndroidPlayerController(
         }
     }
 
+    override fun onQueueReordered() {
+        val activePlayerIndex = player.currentMediaItemIndex
+        if (player.mediaItemCount == 0 || activePlayerIndex !in 0 until player.mediaItemCount) return
+
+        val itemsBefore = currentQueue
+            .subList(0, currentTrackIndex)
+            .map { it.mapToMediaItem() }
+        val itemsAfter = currentQueue
+            .subList(currentTrackIndex + 1, currentQueue.size)
+            .map { it.mapToMediaItem() }
+
+        player.replaceMediaItems(activePlayerIndex + 1, player.mediaItemCount, itemsAfter)
+        player.replaceMediaItems(0, activePlayerIndex, itemsBefore)
+    }
+
     override fun clearQueue() {
         player.stop()
         player.clearMediaItems()
@@ -118,11 +133,9 @@ internal class AndroidPlayerController(
 
     override fun initializeQueue(tracks: List<Track>, startIndex: Int) {
         startPlaybackService()
-        currentQueue = tracks
-        currentTrackIndex = startIndex.coerceIn(0, tracks.lastIndex)
-        val activeTrack = tracks.getOrNull(currentTrackIndex)
+        val activeTrack = tracks.getOrNull(startIndex)
 
-        player.setMediaItems(tracks.map { it.mapToMediaItem() }, currentTrackIndex, 0L)
+        player.setMediaItems(tracks.map { it.mapToMediaItem() }, startIndex, 0L)
         player.prepare()
         player.play()
 
