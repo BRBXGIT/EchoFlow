@@ -4,5 +4,5 @@ import com.brbx.domain.model.common.RequestResult
 import kotlinx.coroutines.flow.StateFlow
 
 interface TrackLikesUrnsFetcher {
-    fun fetch(): RequestResult<StateFlow<Set<String>>>
+    suspend fun fetch(): RequestResult<StateFlow<Set<String>>>
 }

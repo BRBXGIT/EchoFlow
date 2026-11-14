@@ -8,6 +8,8 @@ import com.brbx.domain.model.common.foldSuspend
 import com.brbx.domain.model.enums.RequestException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 
 internal abstract class BaseTrackLikesUseCase(
@@ -19,15 +21,16 @@ internal abstract class BaseTrackLikesUseCase(
     ) =
         fetcher.fetch().foldSuspend(
             onSuccess = { onSuccess(it.value) },
-            onException = onException
+            onException = onException,
         )
 
     protected fun <T> withFetcherFlow(
         onException: (RequestException) -> Flow<RequestResult<T>> = { flowOf(failure(it)) },
         onSuccess: (StateFlow<Set<String>>) -> Flow<RequestResult<T>>,
-    ) =
+    ): Flow<RequestResult<T>> = flow {
         fetcher.fetch().fold(
-            onSuccess = { onSuccess(it) },
-            onException = onException
+            onSuccess = { emitAll(onSuccess(it)) },
+            onException = { emitAll(onException(it)) },
         )
+    }
 }

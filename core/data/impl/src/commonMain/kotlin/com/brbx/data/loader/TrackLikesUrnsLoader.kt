@@ -7,25 +7,29 @@ import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.success
 
 internal interface TrackLikesUrnsLoader {
-    fun loadAllLikedTracksUrns(): RequestResult<Set<String>>
+    suspend fun loadAllLikedTracksUrns(): RequestResult<Set<String>>
 }
 
 internal class TrackLikesUrnsLoaderImpl(
     private val repository: TrackLikesRepository,
 ) : TrackLikesUrnsLoader {
-    override fun loadAllLikedTracksUrns(): RequestResult<Set<String>> {
-        val ids = mutableSetOf<String>()
-        var endReached = false
-        while (!endReached) {
-            val next = repository.getTracks().state.value
-            next.exception?.let {
+    override suspend fun loadAllLikedTracksUrns(): RequestResult<Set<String>> {
+        val paginator = repository.getTracks()
+        var lastCount = -1
+        while (!paginator.state.value.endReached) {
+            paginator.loadNext()
+            val state = paginator.state.value
+            state.exception?.let {
                 return failure(it)
-            } ?: ids.addAll(next.items.toUrnsSet())
-            endReached = next.endReached
+            }
+            if (state.items.size == lastCount) {
+                break
+            }
+            lastCount = state.items.size
         }
-        return success(ids)
+        return success(paginator.state.value.items.toUrnsSet())
     }
 
-    private fun List<Track>.toUrnsSet() =
-        this.map { it.urn }.toSet()
+    private fun List<Track>.toUrnsSet(): Set<String> =
+        map { it.urn }.toSet()
 }

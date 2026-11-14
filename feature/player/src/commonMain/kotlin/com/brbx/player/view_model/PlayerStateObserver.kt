@@ -9,6 +9,7 @@ import com.brbx.domain.use_case.IsTrackLikedUseCase
 import com.brbx.feature_common.utils.asCommonText
 import com.brbx.mvi_core.helpers.bindLatest
 import com.brbx.mvi_core.helpers.launchAction
+import com.brbx.mvi_core.helpers.reduce
 import com.brbx.mvi_core.helpers.stateFlow
 import com.brbx.player.model.ControlState
 import com.brbx.player.model.LikeState
@@ -20,6 +21,8 @@ import echoflow.core.design_system.components.generated.resources.unknown_artist
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 internal interface PlayerStateObserver : PlayerMviDelegate
 
@@ -48,11 +51,16 @@ internal class PlayerStateObserverImpl(
                 else -> previousTrack
             }
 
+            val preservedLikeState = when {
+                !isSameTrack -> if (domainTrack != null) LikeState.Loading else LikeState.NotLiked
+                else -> controls.likeState
+            }
+
             copy(
                 currentTrack = uiTrack,
                 progress = playerState.progress.toUi(previousProgress = progress),
                 queue = playerState.queue.toPersistentList(),
-                controls = playerState.controls.toUi(),
+                controls = playerState.controls.toUi(likeState = preservedLikeState),
             )
         }
 
@@ -87,25 +95,30 @@ internal class PlayerStateObserverImpl(
         )
     }
 
-    private fun PlayerControls.toUi(): ControlState =
+    private fun PlayerControls.toUi(likeState: LikeState = LikeState.Loading): ControlState =
         ControlState(
             isShuffleEnabled = isShuffleEnabled,
             repeatMode = repeatMode,
+            likeState = likeState,
         )
 
     private fun observeIsLiked() = launchAction(dispatcherDefault) {
-        stateFlow.collectLatest { ui ->
-            ui.currentTrack?.let { track ->
-                isTrackLikedUseCase(track.urn) bindLatest { result ->
-                    result.fold(
-                        onException = { updateControls { copy(likeState = LikeState.Exception) } },
-                        onSuccess = {
-                            val likeState = if (it) LikeState.Liked else LikeState.NotLiked
-                            updateControls { copy(likeState = likeState) }
-                        },
+        stateFlow
+            .map { it.currentTrack?.urn }
+            .distinctUntilChanged()
+            .collectLatest { trackUrn ->
+                if (trackUrn == null) {
+                    reduce { updateControls { copy(likeState = LikeState.NotLiked) } }
+                    return@collectLatest
+                }
+
+                isTrackLikedUseCase(trackUrn) bindLatest { result ->
+                    val likeState = result.fold(
+                        onException = { LikeState.Exception },
+                        onSuccess = { isLiked -> if (isLiked) LikeState.Liked else LikeState.NotLiked },
                     )
+                    updateControls { copy(likeState = likeState) }
                 }
             }
-        }
     }
 }

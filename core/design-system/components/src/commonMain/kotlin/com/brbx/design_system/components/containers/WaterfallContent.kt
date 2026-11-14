@@ -60,7 +60,7 @@ private fun <S> AnimatedContentTransitionScope<S>.waterfallTransition(
         animationSpec = motion.enterStructuralSpec(),
         initialOffsetY = { fullHeight -> fullHeight * sign }
     ) + fadeIn(
-        animationSpec = motion.nonSpatialMediumSpec()
+        animationSpec = motion.nonSpatialFastSpec()
     )
 
     val exit = slideOutVertically(
@@ -70,10 +70,5 @@ private fun <S> AnimatedContentTransitionScope<S>.waterfallTransition(
         animationSpec = motion.nonSpatialFastSpec()
     )
 
-    return (enter togetherWith exit).using(
-        SizeTransform(
-            clip = false,
-            sizeAnimationSpec = { _, _ -> motion.mediumSpatialSpec() }
-        )
-    )
+    return (enter togetherWith exit).using(SizeTransform(clip = false))
 }

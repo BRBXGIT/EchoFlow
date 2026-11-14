@@ -1,6 +1,6 @@
 package com.brbx.network.api
 
-import com.brbx.network.client.AuthApiClientProvider
+import com.brbx.network.client.ApiClientProvider
 import com.brbx.network.model.base.PaginatedDto
 import com.brbx.network.model.common.TrackDto
 import com.brbx.network.utils.setupPaging
@@ -10,7 +10,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.post
 
 internal class TrackLikesApiImpl(
-    private val clientProvider: AuthApiClientProvider,
+    private val clientProvider: ApiClientProvider,
 ) : TrackLikesApi {
 
     override suspend fun getTracks(url: String?): PaginatedDto<TrackDto> =
@@ -25,8 +25,9 @@ internal class TrackLikesApiImpl(
     }
 
     private companion object {
-        const val LikesEndPoint = "/me/likes/tracks"
+        private const val Likes = "/likes/tracks"
 
-        fun likesInteractionEndPoint(urn: String) = "$LikesEndPoint/$urn"
+        const val LikesEndPoint = "/me/likes/tracks"
+        fun likesInteractionEndPoint(urn: String) = "$Likes/$urn"
     }
 }
