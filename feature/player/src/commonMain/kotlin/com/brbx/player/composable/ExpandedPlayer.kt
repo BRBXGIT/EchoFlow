@@ -1,5 +1,12 @@
 package com.brbx.player.composable
 
+import androidx.compose.material3.CircularWavyProgressIndicator
+import com.brbx.design_system.components.containers.WaterfallContent
+import com.brbx.player.model.LikeState
+import dev.chiksmedina.solar.bold.Like
+import dev.chiksmedina.solar.bold.like.Heart
+import dev.chiksmedina.solar.broken.EssentionalUi
+import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -261,7 +268,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
         controlsProvider = controlsProvider,
         onShuffleClick = { dispatchIntent(PlayerIntent.Controls.ToggleShuffle) },
         onRepeatClick = { dispatchIntent(PlayerIntent.Controls.ToggleRepeat) },
-        onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
+        onFavoriteClick = { dispatchIntent(PlayerIntent.Controls.ToggleLike) },
     )
 }
 
@@ -536,7 +543,7 @@ private fun WideControlDeckCardContent(
         controlsProvider = controlsProvider,
         onShuffleClick = { dispatchIntent(PlayerIntent.Controls.ToggleShuffle) },
         onRepeatClick = { dispatchIntent(PlayerIntent.Controls.ToggleRepeat) },
-        onFavoriteClick = { dispatchIntent(PlayerIntent.TrackAction.ToggleFavorite) },
+        onFavoriteClick = { dispatchIntent(PlayerIntent.Controls.ToggleLike) },
     )
 }
 
@@ -1015,6 +1022,18 @@ private val TertiarySegmentColors: ColorPair
         content = mColors.onTertiary,
     )
 
+private val ErrorSegmentColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.errorContainer,
+        content = mColors.error,
+    )
+
+private val InactiveSegmentColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.surfaceContainerHigh,
+        content = mColors.onSurfaceVariant,
+    )
+
 private val SurfaceButtonColors: ColorPair
     @Composable get() = if (rememberIsLargeScreen()) {
         ColorPair(
@@ -1237,32 +1256,33 @@ private fun modifySize(size: Dp): Dp = (size.value / StepButtonSizeDivider).roun
 private enum class ButtonGroupPosition {
     Start {
         @Composable
+        @ReadOnlyComposable
         override fun getColorPair(isSelected: Boolean): ColorPair =
             getColorPairInternal(isSelected, PrimarySegmentColors)
     },
     Middle {
         @Composable
+        @ReadOnlyComposable
         override fun getColorPair(isSelected: Boolean): ColorPair =
             getColorPairInternal(isSelected, SecondarySegmentColors)
     },
     End {
         @Composable
+        @ReadOnlyComposable
         override fun getColorPair(isSelected: Boolean): ColorPair =
             getColorPairInternal(isSelected, TertiarySegmentColors)
     };
 
     @Composable
+    @ReadOnlyComposable
     abstract fun getColorPair(isSelected: Boolean): ColorPair
 
     @Composable
+    @ReadOnlyComposable
     protected fun getColorPairInternal(
         isSelected: Boolean,
         activePair: ColorPair,
-    ): ColorPair =
-        ColorPair(
-            container = if (isSelected) activePair.container else mColors.surfaceContainerHigh,
-            content = if (isSelected) activePair.content else mColors.onSurfaceVariant,
-        )
+    ): ColorPair = if (isSelected) activePair else InactiveSegmentColors
 }
 
 private val SecondaryButtonWidth @Composable @ReadOnlyComposable get() = mDimens.macro8 + mDimens.macro3
@@ -1311,38 +1331,139 @@ private fun SecondaryControlsBarContent(
     onRepeatClick: () -> Unit,
     onFavoriteClick: () -> Unit,
 ) {
-    val controls = controlsProvider()
     val itemModifier = Modifier.size(
         width = SecondaryButtonWidth,
         height = SecondaryButtonHeight,
     )
 
-    SecondaryToggleSegment(
-        imageVector = BrokenSolar.VideoAudioSound.Shuffle,
-        isSelected = controls.isShuffleEnabled,
-        position = ButtonGroupPosition.Start,
+    ShuffleToggleSegment(
+        controlsProvider = controlsProvider,
         onClick = onShuffleClick,
         modifier = itemModifier,
     )
-    val repeatMode = controls.repeatMode
-    val repeatIcon = if (repeatMode == RepeatMode.One)
-        BrokenSolar.VideoAudioSound.RepeatOne
-    else BrokenSolar.VideoAudioSound.Repeat
-    SecondaryToggleSegment(
-        imageVector = repeatIcon,
-        isSelected = repeatMode.isEnabled(),
-        position = ButtonGroupPosition.Middle,
+    RepeatToggleSegment(
+        controlsProvider = controlsProvider,
         onClick = onRepeatClick,
         modifier = itemModifier,
     )
-    SecondaryToggleSegment(
-        imageVector = BrokenSolar.Like.Heart,
-        isSelected = controls.likeState,
-        position = ButtonGroupPosition.End,
+    LikeToggleSegment(
+        controlsProvider = controlsProvider,
         onClick = onFavoriteClick,
         modifier = itemModifier,
     )
 }
+
+@Composable
+private fun ShuffleToggleSegment(
+    controlsProvider: () -> ControlState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isShuffleEnabled by rememberDerivedStateOf(controlsProvider) {
+        controlsProvider().isShuffleEnabled
+    }
+    SecondaryToggleSegment(
+        imageVector = BrokenSolar.VideoAudioSound.Shuffle,
+        isSelected = isShuffleEnabled,
+        position = ButtonGroupPosition.Start,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun RepeatToggleSegment(
+    controlsProvider: () -> ControlState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val repeatMode by rememberDerivedStateOf(controlsProvider) {
+        controlsProvider().repeatMode
+    }
+    val repeatIcon = if (repeatMode == RepeatMode.One) {
+        BrokenSolar.VideoAudioSound.RepeatOne
+    } else {
+        BrokenSolar.VideoAudioSound.Repeat
+    }
+    SecondaryToggleSegment(
+        imageVector = repeatIcon,
+        isSelected = repeatMode.isEnabled(),
+        position = ButtonGroupPosition.Middle,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun LikeToggleSegment(
+    controlsProvider: () -> ControlState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val likeState by rememberDerivedStateOf(controlsProvider) {
+        controlsProvider().likeState
+    }
+    LikeToggleSegmentContainer(
+        likeState = likeState,
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        LikeToggleSegmentContent(likeState = likeState)
+    }
+}
+
+@Composable
+private fun LikeToggleSegmentContainer(
+    likeState: LikeState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) =
+    SecondaryToggleSegmentContainer(
+        isSelected = likeState.isExpandedShape,
+        position = ButtonGroupPosition.End,
+        colorPair = likeState.toColorPair(),
+        enabled = likeState != LikeState.Loading,
+        onClick = onClick,
+        modifier = modifier,
+        content = content,
+    )
+
+@Composable
+private fun LikeToggleSegmentContent(
+    likeState: LikeState,
+) =
+    WaterfallContent(
+        targetState = likeState,
+        contentAlignment = Alignment.Center,
+    ) { state ->
+        when (state) {
+            LikeState.Loading -> LikeLoadingIndicator()
+            LikeState.Liked -> IconContent(imageVector = BoldSolar.Like.Heart)
+            LikeState.NotLiked -> IconContent(imageVector = BrokenSolar.Like.Heart)
+            LikeState.Exception -> IconContent(imageVector = BrokenSolar.EssentionalUi.DangerCircle)
+        }
+    }
+
+@Composable
+private fun LikeLoadingIndicator() =
+    CircularWavyProgressIndicator(
+        color = LocalContentColor.current,
+        modifier = Modifier.size(mDimens.macro2),
+    )
+
+private val LikeState.isExpandedShape: Boolean
+    get() = this == LikeState.Liked || this == LikeState.Exception
+
+@Composable
+@ReadOnlyComposable
+private fun LikeState.toColorPair(): ColorPair =
+    when (this) {
+        LikeState.Liked -> TertiarySegmentColors
+        LikeState.Exception -> ErrorSegmentColors
+        LikeState.Loading,
+        LikeState.NotLiked -> InactiveSegmentColors
+    }
 
 @Composable
 private fun SecondaryToggleSegment(
@@ -1355,6 +1476,7 @@ private fun SecondaryToggleSegment(
     SecondaryToggleSegmentContainer(
         isSelected = isSelected,
         position = position,
+        colorPair = position.getColorPair(isSelected),
         onClick = onClick,
         modifier = modifier,
     ) {
@@ -1365,8 +1487,10 @@ private fun SecondaryToggleSegment(
 private fun SecondaryToggleSegmentContainer(
     isSelected: Boolean,
     position: ButtonGroupPosition,
+    colorPair: ColorPair,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val fullRoundRadius = SecondaryButtonRadius
@@ -1393,12 +1517,14 @@ private fun SecondaryToggleSegmentContainer(
         animationSpec = mMotion.fastSpatialSpec(),
     )
 
-    val colorPair = position.getColorPair(isSelected)
     val containerColor = animateColorAsState(
         targetValue = colorPair.container,
         animationSpec = mMotion.nonSpatialFastSpec(),
     )
-    val contentColor = colorPair.content
+    val contentColor = animateColorAsState(
+        targetValue = colorPair.content,
+        animationSpec = mMotion.nonSpatialFastSpec(),
+    )
 
     Box(
         contentAlignment = Alignment.Center,
@@ -1415,9 +1541,12 @@ private fun SecondaryToggleSegmentContainer(
             .drawBehind {
                 drawRect(color = containerColor.value)
             }
-            .clickable(onClick = onClick),
+            .clickable(
+                enabled = enabled,
+                onClick = onClick,
+            ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides contentColor) {
+        CompositionLocalProvider(LocalContentColor provides contentColor.value) {
             content()
         }
     }
