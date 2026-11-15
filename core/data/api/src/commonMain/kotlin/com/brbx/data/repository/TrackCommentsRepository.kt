@@ -1,11 +1,15 @@
 package com.brbx.data.repository
 
-import com.brbx.domain.model.Comment
+import com.brbx.domain.model.comment.Comment
+import com.brbx.domain.model.comment.PostCommentAction
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.pagination.Paginator
 
 interface TrackCommentsRepository {
-    suspend fun getLatestComments(trackUrn: String): RequestResult<List<Comment>>
+    fun getComments(trackUrn: String): Paginator<Comment>
 
-    fun getFullComments(trackUrn: String): Paginator<Comment>
+    suspend fun postComment(
+        trackUrn: String,
+        action: PostCommentAction,
+    ): RequestResult<Unit>
 }

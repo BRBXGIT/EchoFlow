@@ -1,10 +1,17 @@
 package com.brbx.network.api
 
-import com.brbx.network.model.CommentDto
+import com.brbx.network.model.comment.CommentResponseDto
 import com.brbx.network.model.base.PaginatedDto
+import com.brbx.network.model.comment.CommentRequestDto
 
 interface TrackCommentsApi {
-    suspend fun postComment(trackUrn: String): List<CommentDto> // TODO, Fix post comments logic
+    suspend fun postComment(
+        trackUrn: String,
+        request: CommentRequestDto
+    )
 
-    suspend fun getComments(trackUrn: String): PaginatedDto<CommentDto>
+    suspend fun getComments(
+        trackUrn: String,
+        url: String?,
+    ): PaginatedDto<CommentResponseDto>
 }

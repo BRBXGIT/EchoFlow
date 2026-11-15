@@ -1,8 +1,6 @@
 package com.brbx.player.model
 
 import androidx.compose.runtime.Immutable
-import com.brbx.design_system.components.components.TrackItem
-import com.brbx.domain.model.Comment
 import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.enums.PlaybackStatus

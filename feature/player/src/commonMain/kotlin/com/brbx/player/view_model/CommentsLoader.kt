@@ -1,8 +1,8 @@
 package com.brbx.player.view_model
 
-import com.brbx.domain.model.Comment
+import com.brbx.domain.model.comment.Comment
 import com.brbx.domain.model.common.onSuccess
-import com.brbx.domain.use_case.GetLatestTrackCommentsUseCase
+import com.brbx.domain.use_case.GetTrackCommentsUseCase
 import com.brbx.feature_common.model.toUi
 import com.brbx.mvi_core.helpers.launchAction
 import com.brbx.mvi_core.helpers.stateFlow
@@ -18,7 +18,7 @@ internal interface CommentsLoader : PlayerIntentDelegate<PlayerIntent.Comment>
 
 internal class CommentsLoaderImpl(
     override val mviScope: PlayerMviScope,
-    private val getLatestCommentsUseCase: GetLatestTrackCommentsUseCase,
+    private val getLatestCommentsUseCase: GetTrackCommentsUseCase,
     private val dispatcherDefault: CoroutineDispatcher,
 ) : CommentsLoader {
 

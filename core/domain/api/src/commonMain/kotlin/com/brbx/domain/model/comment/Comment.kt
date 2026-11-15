@@ -1,9 +1,9 @@
-package com.brbx.domain.model
+package com.brbx.domain.model.comment
 
 import com.brbx.domain.model.common.User
 
 data class Comment(
     val body: String,
-    val timestamp: Long,
+    val timestamp: String,
     val user: User,
 )

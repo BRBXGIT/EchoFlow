@@ -1,11 +1,11 @@
-package com.brbx.network.model
+package com.brbx.network.model.comment
 
 import com.brbx.network.model.common.UserDto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CommentDto(
+data class CommentResponseDto(
     val body: String,
-    val timestamp: Long,
+    val timestamp: String,
     val user: UserDto,
 )

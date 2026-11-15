@@ -6,10 +6,10 @@ import com.brbx.domain.use_case.AuthenticateUserUseCase
 import com.brbx.domain.use_case.AuthenticateUserUseCaseImpl
 import com.brbx.domain.use_case.GetDailyMixUseCase
 import com.brbx.domain.use_case.GetDailyMixUseCaseImpl
-import com.brbx.domain.use_case.GetFullTrackCommentsUseCase
-import com.brbx.domain.use_case.GetFullTrackCommentsUseCaseImpl
-import com.brbx.domain.use_case.GetLatestTrackCommentsUseCase
-import com.brbx.domain.use_case.GetLatestTrackCommentsUseCaseImpl
+import com.brbx.domain.use_case.PostCommentForTrackUseCase
+import com.brbx.domain.use_case.PostCommentForTrackUseCaseImpl
+import com.brbx.domain.use_case.GetTrackCommentsUseCase
+import com.brbx.domain.use_case.GetTrackCommentsUseCaseImpl
 import com.brbx.domain.use_case.GetPlayerStateUseCase
 import com.brbx.domain.use_case.GetPlayerStateUseCaseImpl
 import com.brbx.domain.use_case.GetUserAuthStateUseCase
@@ -55,7 +55,7 @@ internal val useCaseModule = module {
     factoryOf(::ToggleTrackLikeUseCaseImpl) bind ToggleTrackLikeUseCase::class
     factoryOf(::IsTrackLikedUseCaseImpl) bind IsTrackLikedUseCase::class
     factoryOf(::ToggleShuffleModeUseCaseImpl) bind ToggleShuffleModeUseCase::class
-    factoryOf(::GetLatestTrackCommentsUseCaseImpl) bind GetLatestTrackCommentsUseCase::class
-    factoryOf(::GetFullTrackCommentsUseCaseImpl) bind GetFullTrackCommentsUseCase::class
+    factoryOf(::GetTrackCommentsUseCaseImpl) bind GetTrackCommentsUseCase::class
+    factoryOf(::PostCommentForTrackUseCaseImpl) bind PostCommentForTrackUseCase::class
 }
 
