@@ -1,7 +1,7 @@
 package com.brbx.network.di
 
-import com.brbx.network.api.CommentsApi
-import com.brbx.network.api.CommentsApiImpl
+import com.brbx.network.api.TrackCommentsApi
+import com.brbx.network.api.TrackCommentsApiImpl
 import com.brbx.network.client.ApiClientProvider
 import com.brbx.network.client.ApiClientProviderImpl
 import com.brbx.network.client.AuthApiClientProvider
@@ -13,5 +13,5 @@ import org.koin.dsl.module
 internal val apiClientModule = module {
     singleOf(::AuthApiClientProviderImpl) bind AuthApiClientProvider::class
     singleOf(::ApiClientProviderImpl) bind ApiClientProvider::class
-    singleOf(::CommentsApiImpl) bind CommentsApi::class
+    singleOf(::TrackCommentsApiImpl) bind TrackCommentsApi::class
 }

@@ -28,7 +28,7 @@ internal fun TrackDto.toDomain(): Track =
         user = user?.toDomain(),
     )
 
-private fun UserDto.toDomain(): User =
+internal fun UserDto.toDomain(): User =
     User(
         urn = urn,
         name = username,

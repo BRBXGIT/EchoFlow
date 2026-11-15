@@ -8,9 +8,9 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 
-internal class CommentsApiImpl(
+internal class TrackCommentsApiImpl(
     private val provider: ApiClientProvider,
-) : CommentsApi {
+) : TrackCommentsApi {
     override suspend fun getCommentsList(trackUrn: String): List<CommentDto> =
         provider.client.post(commentsEndPoint(trackUrn)).body()
 
