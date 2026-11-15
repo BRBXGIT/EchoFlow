@@ -13,15 +13,15 @@ internal class TrackCommentsRepositoryImpl(
     private val api: TrackCommentsApi,
     private val handler: NetworkResponseHandler,
 ) : TrackCommentsRepository {
-    override suspend fun getCommentsList(trackUrn: String): RequestResult<List<Comment>> =
-        handler.handle { api.getCommentsList(trackUrn).map { it.toDomain() } }
+    override suspend fun getLatestComments(trackUrn: String): RequestResult<List<Comment>> =
+        handler.handle { api.getLatestComments(trackUrn).map { it.toDomain() } }
 
-    override suspend fun getPaginatedComments(trackUrn: String): Paginator<Comment> =
+    override fun getFullComments(trackUrn: String): Paginator<Comment> =
         flowPaginator(
             mapper = { it.toDomain() },
             keySelector = { it },
         ) {
-            handler.handle { api.getPaginatedComments(trackUrn) }
+            handler.handle { api.getFullComments(trackUrn) }
         }
 
     private fun CommentDto.toDomain() =

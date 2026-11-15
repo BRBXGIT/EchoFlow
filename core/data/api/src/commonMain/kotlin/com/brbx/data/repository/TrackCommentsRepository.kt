@@ -5,7 +5,7 @@ import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.pagination.Paginator
 
 interface TrackCommentsRepository {
-    suspend fun getCommentsList(trackUrn: String): RequestResult<List<Comment>>
+    suspend fun getLatestComments(trackUrn: String): RequestResult<List<Comment>>
 
-    suspend fun getPaginatedComments(trackUrn: String): Paginator<Comment>
+    fun getFullComments(trackUrn: String): Paginator<Comment>
 }

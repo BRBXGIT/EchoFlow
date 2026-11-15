@@ -11,10 +11,10 @@ import io.ktor.client.request.post
 internal class TrackCommentsApiImpl(
     private val provider: ApiClientProvider,
 ) : TrackCommentsApi {
-    override suspend fun getCommentsList(trackUrn: String): List<CommentDto> =
+    override suspend fun getLatestComments(trackUrn: String): List<CommentDto> =
         provider.client.post(commentsEndPoint(trackUrn)).body()
 
-    override suspend fun getPaginatedComments(trackUrn: String): PaginatedDto<CommentDto> =
+    override suspend fun getFullComments(trackUrn: String): PaginatedDto<CommentDto> =
         provider.client.get(commentsEndPoint(trackUrn)) { setupPaging() }.body()
 
     private companion object {
