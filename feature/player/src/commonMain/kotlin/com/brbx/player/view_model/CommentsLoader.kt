@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-internal interface CommentsLoader : PlayerIntentDelegate<PlayerIntent.Comment>
+internal interface CommentsLoader : PlayerMviDelegate
 
 internal class CommentsLoaderImpl(
     override val mviScope: PlayerMviScope,
@@ -19,10 +19,6 @@ internal class CommentsLoaderImpl(
 
     init {
         loadComments()
-    }
-
-    override fun invoke(intent: PlayerIntent.Comment) {
-        TODO("Not yet implemented")
     }
 
     private fun loadComments() = launchAction(dispatcherDefault) {

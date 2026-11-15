@@ -9,6 +9,6 @@ data class CommentRequestDto(
     @Serializable
     data class Comment(
         val body: String,
-        val timestamp: String
+        val timestamp: Long
     )
 }
