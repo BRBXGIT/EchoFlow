@@ -3,6 +3,7 @@ package com.brbx.feature_common.model
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.domain.model.base.ItemsCollection
 import com.brbx.domain.model.common.Track
+import com.brbx.domain.model.common.User
 import com.brbx.domain.pagination.PaginationState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
@@ -23,3 +24,10 @@ fun PaginationState<Track>.toUi(): UiPaginationState<TrackItem> =
 
 fun ItemsCollection<Track>.toUi(): LoadingCollection<TrackItem> =
     toUi(itemsMapper = { it.toUi() })
+
+fun User.toUi(): UiUser =
+    UiUser(
+        urn = urn,
+        name = name,
+        avatarUrl = avatarUrl
+    )

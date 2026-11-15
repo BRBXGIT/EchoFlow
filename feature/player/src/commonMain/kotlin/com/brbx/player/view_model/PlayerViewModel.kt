@@ -18,9 +18,11 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     private val seekController by injectDelegate<SeekController>()
     private val modeController by injectDelegate<ControlsController>()
     private val playerStateObserver by injectDelegate<PlayerStateObserver>()
+    private val commentsLoader by injectDelegate<CommentsLoader>()
 
     init {
         playerStateObserver
+        commentsLoader
     }
 
     val currentTrack = state.distinctMap { it.currentTrack }

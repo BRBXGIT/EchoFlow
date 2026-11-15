@@ -1,9 +1,13 @@
 package com.brbx.player.model
 
 import androidx.compose.runtime.Immutable
+import com.brbx.design_system.components.components.TrackItem
+import com.brbx.domain.model.Comment
 import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.enums.PlaybackStatus
+import com.brbx.feature_common.model.UiPaginationState
+import com.brbx.feature_common.model.UiUser
 import com.brbx.feature_common.utils.CommonText
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -14,6 +18,7 @@ data class UiPlayerState(
     val queue: ImmutableList<Track> = persistentListOf(),
     val progress: PlaybackProgress? = PlaybackProgress(),
     val controls: ControlState = ControlState(),
+    val comments: CommentsState = CommentsState(),
 ) {
     fun updateControls(block: ControlState.() -> ControlState, ): UiPlayerState =
         copy(controls = controls.block())
@@ -45,4 +50,17 @@ data class PlaybackProgress(
     val durationMs: Long = 0L,
     val durationFormatted: String = 0L.formatDuration(),
     val progressFraction: Float = 0f,
+)
+
+@Immutable
+data class CommentsState(
+    val latestComments: ImmutableList<UiComment> = persistentListOf(),
+    val fullComments: UiPaginationState<UiComment> = UiPaginationState(isLoading = true)
+)
+
+@Immutable
+data class UiComment(
+    val body: String,
+    val timestamp: String,
+    val user: UiUser,
 )

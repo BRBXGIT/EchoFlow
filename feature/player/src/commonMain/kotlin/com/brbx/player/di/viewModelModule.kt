@@ -1,6 +1,8 @@
 package com.brbx.player.di
 
 import com.brbx.feature_common.view_model.mviDelegateOf
+import com.brbx.player.view_model.CommentsLoader
+import com.brbx.player.view_model.CommentsLoaderImpl
 import com.brbx.player.view_model.PlaybackController
 import com.brbx.player.view_model.PlaybackControllerImpl
 import com.brbx.player.view_model.ControlsController
@@ -19,6 +21,7 @@ internal val viewModelModule = module {
     mviDelegateOf(::SeekControllerImpl) bind SeekController::class
     mviDelegateOf(::ControlsControllerImpl) bind ControlsController::class
     mviDelegateOf(::PlayerStateObserverImpl) bind PlayerStateObserver::class
+    mviDelegateOf(::CommentsLoaderImpl) bind CommentsLoader::class
 
     viewModel<PlayerViewModel>()
 }
