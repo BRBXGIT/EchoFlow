@@ -1363,7 +1363,7 @@ private fun ShuffleToggleSegment(
         controlsProvider().isShuffleEnabled
     }
     SecondaryToggleSegment(
-        imageVector = BrokenSolar.VideoAudioSound.Shuffle,
+        icon = { BrokenSolar.VideoAudioSound.Shuffle },
         isSelected = isShuffleEnabled,
         position = ButtonGroupPosition.Start,
         onClick = onClick,
@@ -1386,7 +1386,7 @@ private fun RepeatToggleSegment(
         BrokenSolar.VideoAudioSound.Repeat
     }
     SecondaryToggleSegment(
-        imageVector = repeatIcon,
+        icon = { repeatIcon },
         isSelected = repeatMode.isEnabled(),
         position = ButtonGroupPosition.Middle,
         onClick = onClick,
@@ -1439,9 +1439,9 @@ private fun LikeToggleSegmentContent(
     ) { state ->
         when (state) {
             LikeState.Loading -> LikeLoadingIndicator()
-            LikeState.Liked -> IconContent(imageVector = BoldSolar.Like.Heart)
-            LikeState.NotLiked -> IconContent(imageVector = BrokenSolar.Like.Heart)
-            LikeState.Exception -> IconContent(imageVector = BrokenSolar.EssentionalUi.DangerCircle)
+            LikeState.Liked -> IconContent { BoldSolar.Like.Heart }
+            LikeState.NotLiked -> IconContent { BrokenSolar.Like.Heart }
+            LikeState.Exception -> IconContent { BrokenSolar.EssentionalUi.DangerCircle }
         }
     }
 
@@ -1467,7 +1467,7 @@ private fun LikeState.toColorPair(): ColorPair =
 
 @Composable
 private fun SecondaryToggleSegment(
-    imageVector: ImageVector,
+    icon: () -> ImageVector,
     isSelected: Boolean,
     position: ButtonGroupPosition,
     onClick: () -> Unit,
@@ -1480,7 +1480,7 @@ private fun SecondaryToggleSegment(
         onClick = onClick,
         modifier = modifier,
     ) {
-        IconContent(imageVector)
+        IconContent(icon)
     }
 
 @Composable
@@ -1521,10 +1521,6 @@ private fun SecondaryToggleSegmentContainer(
         targetValue = colorPair.container,
         animationSpec = mMotion.nonSpatialFastSpec(),
     )
-    val contentColor = animateColorAsState(
-        targetValue = colorPair.content,
-        animationSpec = mMotion.nonSpatialFastSpec(),
-    )
 
     Box(
         contentAlignment = Alignment.Center,
@@ -1546,7 +1542,7 @@ private fun SecondaryToggleSegmentContainer(
                 onClick = onClick,
             ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides contentColor.value) {
+        CompositionLocalProvider(LocalContentColor provides colorPair.content) {
             content()
         }
     }
@@ -1563,7 +1559,7 @@ private fun SurfaceCircleIconButton(
     modifier: Modifier = Modifier,
 ) =
     SurfaceCircleIconButtonContainer(onClick, modifier) {
-        IconContent(imageVector = imageVector)
+        IconContent { imageVector }
     }
 
 @Composable
@@ -1599,7 +1595,7 @@ private fun SegmentedIconButton(
         onClick = onClick,
         modifier = modifier,
     ) {
-        IconContent(imageVector = imageVector)
+        IconContent { imageVector }
     }
 
 @Composable
@@ -1624,9 +1620,9 @@ private fun SegmentedIconButtonContainer(
 }
 
 @Composable
-private fun IconContent(imageVector: ImageVector) =
+private fun IconContent(icon: () -> ImageVector) =
     EchoFlowIcon(
-        imageVector = imageVector,
+        imageVector = icon(),
         tint = LocalContentColor.current,
         modifier = Modifier.size(mDimens.macro1),
     )
