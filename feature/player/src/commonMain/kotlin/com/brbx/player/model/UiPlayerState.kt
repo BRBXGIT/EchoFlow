@@ -54,7 +54,7 @@ data class PlaybackProgress(
 
 @Immutable
 data class CommentsState(
-    val latestComments: ImmutableList<UiComment> = persistentListOf(),
+    val currentCommentForShow: UiComment? = null,
     val fullComments: UiPaginationState<UiComment> = UiPaginationState(isLoading = true)
 )
 

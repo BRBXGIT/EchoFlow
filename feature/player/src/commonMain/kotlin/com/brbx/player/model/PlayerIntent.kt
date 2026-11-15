@@ -16,4 +16,6 @@ sealed interface PlayerIntent {
         data object ToggleRepeat : Controls
         data object ToggleLike : Controls
     }
+
+    sealed interface Comment : PlayerIntent
 }

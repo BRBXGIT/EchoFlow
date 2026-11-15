@@ -70,7 +70,7 @@ internal class PlayerStateObserverImpl(
             urn = track.urn,
             poster = track.highResArtworkUrl,
             title = track.title,
-            author = raw(track.user?.name)
+            author = track.user?.name?.let(::raw)
                 ?: resource(DesignComponentsRes.string.unknown_artist_label),
             status = status,
         )

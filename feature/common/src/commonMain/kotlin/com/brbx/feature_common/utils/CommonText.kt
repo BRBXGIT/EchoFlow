@@ -12,10 +12,8 @@ sealed interface CommonText {
     @JvmInline value class Res(val value: StringResource) : CommonText
 }
 
-fun raw(value: String?): CommonText? = if (value == null) null else CommonText.Raw(value)
 fun raw(value: String): CommonText = CommonText.Raw(value)
 fun resource(value: StringResource): CommonText = CommonText.Res(value)
-
 
 @Composable
 fun CommonText.asString(): String =

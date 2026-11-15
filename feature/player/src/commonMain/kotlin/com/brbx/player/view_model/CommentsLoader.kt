@@ -5,17 +5,16 @@ import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.use_case.GetLatestTrackCommentsUseCase
 import com.brbx.feature_common.model.toUi
 import com.brbx.mvi_core.helpers.launchAction
-import com.brbx.mvi_core.helpers.reduce
 import com.brbx.mvi_core.helpers.stateFlow
+import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.UiComment
 import com.brbx.player.model.formatDuration
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-internal interface CommentsLoader : PlayerMviDelegate
+internal interface CommentsLoader : PlayerIntentDelegate<PlayerIntent.Comment>
 
 internal class CommentsLoaderImpl(
     override val mviScope: PlayerMviScope,
@@ -23,7 +22,13 @@ internal class CommentsLoaderImpl(
     private val dispatcherDefault: CoroutineDispatcher,
 ) : CommentsLoader {
 
+    private var latestComments = emptyList<UiComment>()
+
     init { fetchComments() }
+
+    override fun invoke(intent: PlayerIntent.Comment) {
+        TODO("Not yet implemented")
+    }
 
     private fun fetchComments() = launchAction(dispatcherDefault) {
         stateFlow
@@ -34,13 +39,13 @@ internal class CommentsLoaderImpl(
 
                 getLatestCommentsUseCase(trackUrn) onSuccess {
                     val mapped = it.toUi()
-                    reduce { copy(comments = comments.copy(latestComments = mapped)) }
+                    latestComments = mapped
                 }
             }
     }
 
     private fun List<Comment>.toUi() =
-        this.map { it.toUi() }.toPersistentList()
+        this.map { it.toUi() }
 
     private fun Comment.toUi(): UiComment =
         UiComment(
