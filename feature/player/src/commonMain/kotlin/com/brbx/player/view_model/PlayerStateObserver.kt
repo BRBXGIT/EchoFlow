@@ -9,10 +9,8 @@ import com.brbx.domain.use_case.IsTrackLikedUseCase
 import com.brbx.feature_common.utils.raw
 import com.brbx.feature_common.utils.resource
 import com.brbx.mvi_core.helpers.bindLatest
-import com.brbx.mvi_core.helpers.launchAction
-import com.brbx.mvi_core.helpers.reduce
 import com.brbx.mvi_core.helpers.stateFlow
-import com.brbx.player.model.ControlState
+import com.brbx.player.model.ControlsState
 import com.brbx.player.model.LikeState
 import com.brbx.player.model.PlaybackProgress
 import com.brbx.player.model.PlayerTrack
@@ -20,9 +18,10 @@ import com.brbx.player.model.formatDuration
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 internal interface PlayerStateObserver : PlayerMviDelegate
@@ -31,12 +30,11 @@ internal class PlayerStateObserverImpl(
     override val mviScope: PlayerMviScope,
     private val getPlayerStateUseCase: GetPlayerStateUseCase,
     private val isTrackLikedUseCase: IsTrackLikedUseCase,
-    private val dispatcherDefault: CoroutineDispatcher,
 ) : PlayerStateObserver {
 
     init {
         observePlayerState()
-        observeIsLiked()
+        observeTrackLikeState()
     }
 
     private fun observePlayerState() =
@@ -52,17 +50,43 @@ internal class PlayerStateObserverImpl(
                 else -> previousTrack
             }
 
-            val preservedLikeState = when {
+            val resolvedLikeState = when {
                 !isSameTrack -> if (domainTrack != null) LikeState.Loading else LikeState.NotLiked
                 else -> controls.likeState
+            }
+
+            val updatedQueue = if (playerState.queue == queue) {
+                queue
+            } else {
+                playerState.queue.toPersistentList()
             }
 
             copy(
                 currentTrack = uiTrack,
                 progress = playerState.progress.toUi(previousProgress = progress),
-                queue = playerState.queue.toPersistentList(),
-                controls = playerState.controls.toUi(likeState = preservedLikeState),
+                queue = updatedQueue,
+                controls = playerState.controls.toUi(likeState = resolvedLikeState),
             )
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeTrackLikeState() =
+        stateFlow
+            .map { it.currentTrack?.urn }
+            .distinctUntilChanged()
+            .flatMapLatest { trackUrn ->
+                if (trackUrn == null) {
+                    flowOf(LikeState.NotLiked)
+                } else {
+                    isTrackLikedUseCase(trackUrn).map { result ->
+                        result.fold(
+                            onException = { LikeState.Exception },
+                            onSuccess = { isLiked -> if (isLiked) LikeState.Liked else LikeState.NotLiked },
+                        )
+                    }
+                }
+            } bindLatest { likeState ->
+            updateControls { copy(likeState = likeState) }
         }
 
     private fun PlaybackTrack.toUi(): PlayerTrack =
@@ -75,51 +99,44 @@ internal class PlayerStateObserverImpl(
             status = status,
         )
 
-    private fun PlayerProgress.toUi(previousProgress: PlaybackProgress?): PlaybackProgress {
+    private fun PlayerProgress.toUi(previousProgress: PlaybackProgress): PlaybackProgress {
         val safeDurationMs = durationMs.coerceAtLeast(0L)
         val safePositionMs = currentPositionMs.coerceIn(0L, safeDurationMs)
+
         val fraction = if (safeDurationMs > 0L) {
             (safePositionMs.toFloat() / safeDurationMs.toFloat()).coerceIn(0f, 1f)
         } else {
             0f
         }
-        val durationFormatted = if (safeDurationMs == previousProgress?.durationMs && safeDurationMs > 0L) {
+
+        val isSameSecond = safePositionMs / 1_000L == previousProgress.currentPositionMs / 1_000L &&
+                previousProgress.currentPositionMs > 0L
+        val currentTimeFormatted = if (isSameSecond) {
+            previousProgress.currentTimeFormatted
+        } else {
+            safePositionMs.formatDuration()
+        }
+
+        val isSameDuration = safeDurationMs == previousProgress.durationMs && safeDurationMs > 0L
+        val durationFormatted = if (isSameDuration) {
             previousProgress.durationFormatted
         } else {
             safeDurationMs.formatDuration()
         }
+
         return PlaybackProgress(
-            currentTimeFormatted = safePositionMs.formatDuration(),
+            currentPositionMs = safePositionMs,
+            currentTimeFormatted = currentTimeFormatted,
             durationMs = safeDurationMs,
             durationFormatted = durationFormatted,
             progressFraction = fraction,
         )
     }
 
-    private fun PlayerControls.toUi(likeState: LikeState = LikeState.Loading): ControlState =
-        ControlState(
+    private fun PlayerControls.toUi(likeState: LikeState): ControlsState =
+        ControlsState(
             isShuffleEnabled = isShuffleEnabled,
             repeatMode = repeatMode,
             likeState = likeState,
         )
-
-    private fun observeIsLiked() = launchAction(dispatcherDefault) {
-        stateFlow
-            .map { it.currentTrack?.urn }
-            .distinctUntilChanged()
-            .collectLatest { trackUrn ->
-                if (trackUrn == null) {
-                    reduce { updateControls { copy(likeState = LikeState.NotLiked) } }
-                    return@collectLatest
-                }
-
-                isTrackLikedUseCase(trackUrn) bindLatest { result ->
-                    val likeState = result.fold(
-                        onException = { LikeState.Exception },
-                        onSuccess = { isLiked -> if (isLiked) LikeState.Liked else LikeState.NotLiked },
-                    )
-                    updateControls { copy(likeState = likeState) }
-                }
-            }
-    }
 }

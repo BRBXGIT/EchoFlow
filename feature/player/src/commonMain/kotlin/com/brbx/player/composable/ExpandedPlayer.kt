@@ -260,7 +260,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
     MainPlaybackControls(
         trackProvider = trackProvider,
         onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
-        onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
+        onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlayback) },
         onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
     )
     Micro8Spacer()
@@ -536,7 +536,7 @@ private fun WideControlDeckCardContent(
     MainPlaybackControls(
         trackProvider = trackProvider,
         onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
-        onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
+        onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlayback) },
         onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
     )
     SecondaryControlsBar(

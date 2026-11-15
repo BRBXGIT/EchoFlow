@@ -66,7 +66,7 @@ internal fun CollapsedPlayer(
         Buttons(
             trackProvider = trackProvider,
             onPreviousClick = { dispatchIntent(PlayerIntent.Seek.SkipToPrevious) },
-            onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlaying) },
+            onPlayPauseClick = { dispatchIntent(PlayerIntent.TogglePlayback) },
             onNextClick = { dispatchIntent(PlayerIntent.Seek.SkipToNext) },
         )
     }

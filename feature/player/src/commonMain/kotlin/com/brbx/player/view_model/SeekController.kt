@@ -22,10 +22,10 @@ internal class SeekControllerImpl(
     }
 
     private fun seekToProgress(progress: Float) {
-        val durationMs = state.progress?.durationMs ?: 0L
-        if (durationMs > 0L) {
-            val targetPositionMs = (progress.coerceIn(0f, 1f) * durationMs).toLong()
-            seekToPositionUseCase(targetPositionMs)
-        }
+        val durationMs = state.progress.durationMs
+        if (durationMs <= 0L) return
+
+        val targetPositionMs = (progress.coerceIn(0f, 1f) * durationMs).toLong()
+        seekToPositionUseCase(targetPositionMs)
     }
 }

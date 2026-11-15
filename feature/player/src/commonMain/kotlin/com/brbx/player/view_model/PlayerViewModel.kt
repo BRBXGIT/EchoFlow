@@ -16,32 +16,30 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
 ) {
     private val playbackController by injectDelegate<PlaybackController>()
     private val seekController by injectDelegate<SeekController>()
-    private val modeController by injectDelegate<ControlsController>()
+    private val controlsController by injectDelegate<ControlsController>()
     private val playerStateObserver by injectDelegate<PlayerStateObserver>()
-    private val commentsLoader by injectDelegate<CommentsLoader>()
+    private val commentsObserver by injectDelegate<CommentsLoader>()
 
     init {
         playerStateObserver
-        commentsLoader
+        commentsObserver
     }
 
     val currentTrack = state.distinctMap { it.currentTrack }
-
     val currentTrackUrn = state.distinctMap { it.currentTrack?.urn }
-
-    val isCurrentTrackPlaying = state.distinctMap { it.currentTrack?.status?.isPlaying() }
-
+    val isCurrentTrackPlaying = state.distinctMap { it.currentTrack?.status?.isPlaying() == true }
     val controls = state.distinctMap { it.controls }
-
-    val durationFormatted = state.distinctMap { it.progress?.durationFormatted.orEmpty() }
-
     val progress = state.distinctMap { it.progress }
+    val durationFormatted = state.distinctMap { it.progress.durationFormatted }
+    val comments = state.distinctMap { it.comments }
+    val activeComment = state.distinctMap { it.comments.activeComment }
 
-    override fun dispatchIntent(intent: PlayerIntent) = when (intent) {
-        is PlayerIntent.TogglePlaying -> playbackController(intent)
-        is PlayerIntent.Seek -> seekController(intent)
-        is PlayerIntent.Controls -> modeController(intent)
-    }
+    override fun dispatchIntent(intent: PlayerIntent) =
+        when (intent) {
+            is PlayerIntent.TogglePlayback -> playbackController(intent)
+            is PlayerIntent.Seek -> seekController(intent)
+            is PlayerIntent.Controls -> controlsController(intent)
+        }
 
     private fun <T, R> Flow<T>.distinctMap(transform: suspend (value: T) -> R): Flow<R> =
         map(transform).distinctUntilChanged()

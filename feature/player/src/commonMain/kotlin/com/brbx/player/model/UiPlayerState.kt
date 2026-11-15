@@ -14,16 +14,19 @@ import kotlinx.collections.immutable.persistentListOf
 data class UiPlayerState(
     val currentTrack: PlayerTrack? = null,
     val queue: ImmutableList<Track> = persistentListOf(),
-    val progress: PlaybackProgress? = PlaybackProgress(),
-    val controls: ControlState = ControlState(),
+    val progress: PlaybackProgress = PlaybackProgress(),
+    val controls: ControlsState = ControlsState(),
     val comments: CommentsState = CommentsState(),
 ) {
-    fun updateControls(block: ControlState.() -> ControlState, ): UiPlayerState =
+    fun updateControls(block: ControlsState.() -> ControlsState): UiPlayerState =
         copy(controls = controls.block())
+
+    fun updateComments(block: CommentsState.() -> CommentsState): UiPlayerState =
+        copy(comments = comments.block())
 }
 
 @Immutable
-data class ControlState(
+data class ControlsState(
     val isShuffleEnabled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.Off,
     val likeState: LikeState = LikeState.Loading,
@@ -44,16 +47,17 @@ data class PlayerTrack(
 
 @Immutable
 data class PlaybackProgress(
-    val currentTimeFormatted: String = 0L.formatDuration(),
     val durationMs: Long = 0L,
+    val currentPositionMs: Long = 0L,
+    val currentTimeFormatted: String = 0L.formatDuration(),
     val durationFormatted: String = 0L.formatDuration(),
     val progressFraction: Float = 0f,
 )
 
 @Immutable
 data class CommentsState(
-    val currentCommentForShow: UiComment? = null,
-    val fullComments: UiPaginationState<UiComment> = UiPaginationState(isLoading = true)
+    val activeComment: UiComment? = null,
+    val pagination: UiPaginationState<UiComment> = UiPaginationState(isLoading = false),
 )
 
 @Immutable

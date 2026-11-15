@@ -3,7 +3,7 @@ package com.brbx.player.model
 import kotlin.jvm.JvmInline
 
 sealed interface PlayerIntent {
-    data object TogglePlaying : PlayerIntent
+    data object TogglePlayback : PlayerIntent
 
     sealed interface Seek : PlayerIntent {
         @JvmInline value class SeekToProgress(val progress: Float) : Seek
