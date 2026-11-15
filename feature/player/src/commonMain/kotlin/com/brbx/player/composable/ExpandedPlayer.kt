@@ -1034,6 +1034,12 @@ private val InactiveSegmentColors: ColorPair
         content = mColors.onSurfaceVariant,
     )
 
+private val DisabledSegmentsColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.surfaceContainerLow,
+        content = mColors.onSurfaceVariant,
+    )
+
 private val SurfaceButtonColors: ColorPair
     @Composable get() = if (rememberIsLargeScreen()) {
         ColorPair(
@@ -1461,7 +1467,7 @@ private fun LikeState.toColorPair(): ColorPair =
     when (this) {
         LikeState.Liked -> TertiarySegmentColors
         LikeState.Exception -> ErrorSegmentColors
-        LikeState.Loading,
+        LikeState.Loading -> DisabledSegmentsColors
         LikeState.NotLiked -> InactiveSegmentColors
     }
 
