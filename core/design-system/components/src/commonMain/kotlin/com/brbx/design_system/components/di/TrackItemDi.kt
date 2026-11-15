@@ -5,7 +5,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 
 val LocalCurrentPlayingTrackUrn = compositionLocalOf<String?> { null }
-val LocalCurrentPlayingTrackPaused = compositionLocalOf<Boolean?> { null }
+val LocalCurrentPlayingTrackIsPlaying = compositionLocalOf<Boolean?> { null }
 
 val currentPlayingTrackUrn @Composable @ReadOnlyComposable get() = LocalCurrentPlayingTrackUrn.current
-val currentPlayingTrackPaused @Composable @ReadOnlyComposable get() = LocalCurrentPlayingTrackPaused.current
+val currentPlayingTrackIsPlaying @Composable @ReadOnlyComposable get() = LocalCurrentPlayingTrackIsPlaying.current

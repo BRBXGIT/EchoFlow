@@ -9,7 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.common_app.composable.NavSuite
 import com.brbx.common_app.model.AppEffect
 import com.brbx.common_app.view_model.AppViewModel
-import com.brbx.design_system.components.di.LocalCurrentPlayingTrackPaused
+import com.brbx.design_system.components.di.LocalCurrentPlayingTrackIsPlaying
 import com.brbx.design_system.components.di.LocalCurrentPlayingTrackUrn
 import com.brbx.feature_common.composable.HandleEchoFlowEffects
 import com.brbx.navigation.EchoFlowNavGraph
@@ -75,7 +75,7 @@ private fun EchoFlowNavContent(
     CompositionLocalProvider(
         LocalNavigator provides navigator,
         LocalCurrentPlayingTrackUrn provides currentTrackUrn,
-        LocalCurrentPlayingTrackPaused provides isPlaying,
+        LocalCurrentPlayingTrackIsPlaying provides isPlaying,
     ) {
         EchoFlowNavGraph()
     }

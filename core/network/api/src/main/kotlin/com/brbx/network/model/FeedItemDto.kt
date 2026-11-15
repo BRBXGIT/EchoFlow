@@ -1,4 +1,4 @@
-package com.brbx.network.model.feed
+package com.brbx.network.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
