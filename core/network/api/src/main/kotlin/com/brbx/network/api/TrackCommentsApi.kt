@@ -4,7 +4,7 @@ import com.brbx.network.model.CommentDto
 import com.brbx.network.model.base.PaginatedDto
 
 interface TrackCommentsApi {
-    suspend fun getLatestComments(trackUrn: String): List<CommentDto>
+    suspend fun postComment(trackUrn: String): List<CommentDto> // TODO, Fix post comments logic
 
-    suspend fun getFullComments(trackUrn: String): PaginatedDto<CommentDto>
+    suspend fun getComments(trackUrn: String): PaginatedDto<CommentDto>
 }
