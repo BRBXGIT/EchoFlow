@@ -4,8 +4,9 @@ import androidx.compose.material3.SnackbarDuration
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.onException
 import com.brbx.domain.model.enums.RequestException
-import com.brbx.feature_common.utils.asCommonText
 import com.brbx.feature_common.utils.asRes
+import com.brbx.feature_common.utils.raw
+import com.brbx.feature_common.utils.resource
 import com.brbx.mvi_core.helpers.postEffect
 
 fun EchoFlowIntentDelegate<*, *, *>.sendRetrySnackbar(
@@ -17,10 +18,10 @@ fun EchoFlowIntentDelegate<*, *, *>.sendRetrySnackbar(
     postEffect(
         EchoFlowEffect.Snackbar(
             dismissable = dismissable,
-            text = e.asRes().asCommonText(),
+            text = resource(e.asRes()),
             duration = duration,
             action = EchoFlowEffect.Snackbar.Action(
-                text = "Retry".asCommonText(),
+                text = raw("Retry"),
                 onClick = callback,
             ),
         )

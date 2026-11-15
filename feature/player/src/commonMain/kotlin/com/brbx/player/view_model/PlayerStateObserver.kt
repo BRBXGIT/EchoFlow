@@ -6,7 +6,8 @@ import com.brbx.domain.model.PlayerProgress
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.use_case.GetPlayerStateUseCase
 import com.brbx.domain.use_case.IsTrackLikedUseCase
-import com.brbx.feature_common.utils.asCommonText
+import com.brbx.feature_common.utils.raw
+import com.brbx.feature_common.utils.resource
 import com.brbx.mvi_core.helpers.bindLatest
 import com.brbx.mvi_core.helpers.launchAction
 import com.brbx.mvi_core.helpers.reduce
@@ -69,8 +70,8 @@ internal class PlayerStateObserverImpl(
             urn = track.urn,
             poster = track.highResArtworkUrl,
             title = track.title,
-            author = track.user?.name?.asCommonText()
-                ?: DesignComponentsRes.string.unknown_artist_label.asCommonText(),
+            author = raw(track.user?.name)
+                ?: resource(DesignComponentsRes.string.unknown_artist_label),
             status = status,
         )
 
