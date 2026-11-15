@@ -30,7 +30,7 @@ internal fun TrackDto.toDomain(): Track =
 
 private fun UserDto.toDomain(): User =
     User(
-        id = id,
+        urn = urn,
         name = username,
         avatarUrl = avatarUrl,
     )
