@@ -9,7 +9,6 @@ import com.brbx.feature_common.model.UiPaginationState
 import com.brbx.feature_common.model.toUi
 import com.brbx.mvi_core.helpers.launchAction
 import com.brbx.mvi_core.helpers.reduce
-import com.brbx.mvi_core.helpers.state
 import com.brbx.mvi_core.helpers.stateFlow
 import com.brbx.player.model.CommentsState
 import com.brbx.player.model.UiComment
@@ -25,9 +24,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
-private val ActiveCommentDisplayDuration = 4_000L.milliseconds
+// How long each comment is shown before the rotation picks the next one.
+private val CommentDisplayDuration = 4.seconds
+
+// Half-width of the lookup window around the playhead (ms).
+// A comment at timestamp T is "near" position P when T in [P - Jitter, P].
+private const val CommentJitterMs = 3_000L
 
 internal interface CommentsDelegate : PlayerMviDelegate
 
@@ -41,6 +45,10 @@ internal class CommentsDelegateImpl(
         observeTrackChanges()
     }
 
+    // =========================================================================
+    // Track lifecycle
+    // =========================================================================
+
     private fun observeTrackChanges() = launchAction(dispatcherDefault) {
         stateFlowMappedByUrn().collectLatest { trackUrn ->
             resetCommentsState()
@@ -49,81 +57,102 @@ internal class CommentsDelegateImpl(
             val paginator = getCommentsUseCase(trackUrn)
             paginator.loadNext()
 
-            val sortedPaginationFlow = paginator.state
-                .map { state -> state.copy(items = state.items.sortedBy { it.timestamp }) }
+            // Sort once at the boundary so all downstream consumers receive sorted items.
+            val sortedPaginationFlow: Flow<PaginationState<Comment>> = paginator.state
+                .map { it.copy(items = it.items.sortedBy(Comment::timestamp)) }
                 .distinctUntilChanged()
 
             coroutineScope {
-                launch { syncPaginatorStateToUi(sortedPaginationFlow) }
-                launch { observePaginationTriggers(paginator, sortedPaginationFlow) }
-                launch { syncActiveComment(sortedPaginationFlow) }
+                launch { syncPaginationToUi(sortedPaginationFlow) }
+                // Pagination trigger and comment rotation run in independent coroutines.
+                // FlowPaginator.load() is guarded by isLoading/isRefreshing checks,
+                // so a concurrent BottomSheet loadNext() call is safe — it becomes a no-op.
+                launch { observeAutoPageLoad(paginator, sortedPaginationFlow) }
+                launch { driveCommentRotation(sortedPaginationFlow) }
             }
         }
     }
 
-    private suspend fun syncPaginatorStateToUi(
-        sortedPaginationFlow: Flow<PaginationState<Comment>>,
-    ) =
-        sortedPaginationFlow.collectLatest { paginationState ->
-            reduce {
-                updateComments {
-                    copy(pagination = paginationState.toUi())
-                }
-            }
+    // =========================================================================
+    // Pagination → UI state sync
+    // =========================================================================
+
+    private suspend fun syncPaginationToUi(flow: Flow<PaginationState<Comment>>) =
+        flow.collectLatest { paginationState ->
+            reduce { updateComments { copy(pagination = paginationState.toUi()) } }
         }
 
-    private suspend fun observePaginationTriggers(
+    /**
+     * Automatically loads the next page when the playhead reaches
+     * the last known comment timestamp.
+     *
+     * Concurrency: [Paginator.loadNext] is a suspend fun guarded internally
+     * by isLoading / isRefreshing inside [FlowPaginator], so calling it
+     * concurrently with the BottomSheet is safe — the duplicate becomes a no-op.
+     */
+    private suspend fun observeAutoPageLoad(
         paginator: Paginator<Comment>,
         sortedPaginationFlow: Flow<PaginationState<Comment>>,
-    ) =
-        combine(
-            stateFlowDistinctMapped { it.progress.currentPositionMs },
-            sortedPaginationFlow,
-        ) { currentPositionMs, paginationState ->
-            currentPositionMs to paginationState
-        }.collect { (currentPositionMs, paginationState) ->
-            triggerPaginationIfNeeded(
-                paginator = paginator,
-                paginationState = paginationState,
-                currentPositionMs = currentPositionMs,
-            )
+    ) = combine(
+        stateFlowDistinctMapped { it.progress.currentPositionMs },
+        sortedPaginationFlow,
+    ) { positionMs, page -> positionMs to page }
+        .collect { (positionMs, page) ->
+            if (page.endReached || page.isLoading) return@collect
+            val lastTimestamp = page.items.lastOrNull()?.timestamp ?: return@collect
+            if (positionMs >= lastTimestamp) paginator.loadNext()
         }
 
-    private suspend fun syncActiveComment(
+    // =========================================================================
+    // Comment rotation
+    // =========================================================================
+
+    /**
+     * Drives "now-playing" comment display using SoundCloud-style timing:
+     *
+     * - **While playing**: every [CommentDisplayDuration] show the comment whose
+     *   timestamp is closest to the current playhead (within [CommentJitterMs]).
+     * - **On seek**: snap immediately to the comment at the new position.
+     * - **On pause/resume**: stop/restart the rotation timer.
+     */
+    private suspend fun driveCommentRotation(
         sortedPaginationFlow: Flow<PaginationState<Comment>>,
     ) = coroutineScope {
         val sortedCommentsFlow = sortedPaginationFlow
             .map { it.items }
             .distinctUntilChanged()
 
+        // All mutable state is local to this coroutine — no cross-coroutine sharing.
         var rotationJob: Job? = null
-        var activeComment: Comment? = null
         var lastShownTimestamp: Long = Long.MIN_VALUE
         var lastIsPlaying: Boolean? = null
         var latestComments: List<Comment> = emptyList()
 
-        fun startRotation(initialComment: Comment) {
+        /** Comment near the playhead in the jitter window [positionMs - Jitter, positionMs]. */
+        fun findCommentAt(positionMs: Long): Comment? =
+            latestComments.lastOrNull { it.timestamp in (positionMs - CommentJitterMs)..positionMs }
+
+        /** Next sequential comment after [afterMs] up to [positionMs]. */
+        fun findNextComment(afterMs: Long, positionMs: Long): Comment? =
+            latestComments.firstOrNull { it.timestamp in (afterMs + 1)..positionMs }
+
+        fun startRotation(seed: Comment) {
             rotationJob?.cancel()
             rotationJob = launch(start = CoroutineStart.UNDISPATCHED) {
-                var currentToDisplay: Comment? = initialComment
+                var next: Comment? = seed
+                while (next != null) {
+                    lastShownTimestamp = next.timestamp
+                    showActiveComment(next)
 
-                while (currentToDisplay != null) {
-                    activeComment = currentToDisplay
-                    lastShownTimestamp = currentToDisplay.timestamp
-                    showActiveComment(currentToDisplay)
+                    delay(CommentDisplayDuration)
 
-                    delay(ActiveCommentDisplayDuration)
+                    val playerState = stateFlow.value
+                    if (playerState.currentTrack?.status?.isPlaying() != true) return@launch
 
-                    val isStillPlaying = stateFlow.value.currentTrack?.status?.isPlaying() == true
-                    if (!isStillPlaying) return@launch
-
-                    val positionAfterDelay = stateFlow.value.progress.currentPositionMs
-                    currentToDisplay = latestComments.firstOrNull { comment ->
-                        comment.timestamp in (lastShownTimestamp + 1)..positionAfterDelay
-                    }
+                    val positionMs = playerState.progress.currentPositionMs
+                    next = findNextComment(afterMs = lastShownTimestamp, positionMs = positionMs)
+                        ?: findCommentAt(positionMs)
                 }
-
-                activeComment = null
                 clearActiveComment()
             }
         }
@@ -131,119 +160,102 @@ internal class CommentsDelegateImpl(
         combine(
             stateFlowDistinctMapped { it.progress.currentPositionMs },
             stateFlowDistinctMapped { it.currentTrack?.status?.isPlaying() == true },
+            stateFlowDistinctMapped { it.progress.isSeeking },
             sortedCommentsFlow,
-            ::PlaybackSnapshot,
-        ).collect { (currentPositionMs, isPlaying, sortedComments) ->
-            latestComments = sortedComments
-
-            val isSeek = state.progress.isSeeking
+            ::CommentSnapshot,
+        ).collect { (positionMs, isPlaying, isSeeking, comments) ->
+            latestComments = comments
             val isPlayingChanged = lastIsPlaying != null && isPlaying != lastIsPlaying
-
             lastIsPlaying = isPlaying
 
-            if (isSeek) {
-                rotationJob?.cancel()
-                rotationJob = null
-
-                val candidate = sortedComments.lastOrNull { it.timestamp <= currentPositionMs }
-                if (candidate == null) {
-                    activeComment = null
-                    lastShownTimestamp = Long.MIN_VALUE
-                    clearActiveComment()
-                } else if (isPlaying) {
-                    startRotation(candidate)
-                } else {
-                    activeComment = candidate
-                    lastShownTimestamp = candidate.timestamp
-                    showActiveComment(candidate)
-                }
-                return@collect
-            }
-
-            if (isPlayingChanged) {
-                if (!isPlaying) {
+            when {
+                // ── Seek ─────────────────────────────────────────────────────
+                isSeeking -> {
                     rotationJob?.cancel()
                     rotationJob = null
-                    return@collect
-                } else {
-                    val currentActive = activeComment
-                    if (currentActive != null) {
-                        startRotation(currentActive)
-                        return@collect
+                    lastShownTimestamp = Long.MIN_VALUE
+
+                    val candidate = findCommentAt(positionMs)
+                    when {
+                        candidate == null -> clearActiveComment()
+                        isPlaying -> startRotation(candidate)
+                        else -> {
+                            lastShownTimestamp = candidate.timestamp
+                            showActiveComment(candidate)
+                        }
                     }
                 }
-            }
 
-            if (rotationJob?.isActive == true) {
-                return@collect
-            }
+                // ── Paused ───────────────────────────────────────────────────
+                isPlayingChanged && !isPlaying -> {
+                    rotationJob?.cancel()
+                    rotationJob = null
+                }
 
-            if (!isPlaying) {
-                if (activeComment == null && lastShownTimestamp == Long.MIN_VALUE) {
-                    val candidate = sortedComments.lastOrNull { it.timestamp <= currentPositionMs }
+                // ── Resumed ──────────────────────────────────────────────────
+                isPlayingChanged && isPlaying -> {
+                    val candidate = findCommentAt(positionMs)
+                        ?: findNextComment(afterMs = lastShownTimestamp, positionMs = positionMs)
+                    if (candidate != null) startRotation(candidate)
+                }
+
+                // ── Rotation already running — nothing to do ─────────────────
+                rotationJob?.isActive == true -> Unit
+
+                // ── Paused, first comment not yet shown ──────────────────────
+                !isPlaying && lastShownTimestamp == Long.MIN_VALUE -> {
+                    val candidate = findCommentAt(positionMs)
                     if (candidate != null) {
-                        activeComment = candidate
                         lastShownTimestamp = candidate.timestamp
                         showActiveComment(candidate)
                     }
                 }
-                return@collect
-            }
 
-            val candidate = sortedComments.lastOrNull { comment ->
-                comment.timestamp in (lastShownTimestamp + 1)..currentPositionMs
-            }
-            if (candidate != null) {
-                startRotation(candidate)
+                // ── Playing, kick off rotation ───────────────────────────────
+                isPlaying -> {
+                    val candidate = findNextComment(afterMs = lastShownTimestamp, positionMs = positionMs)
+                        ?: findCommentAt(positionMs)
+                    if (candidate != null) startRotation(candidate)
+                }
             }
         }
     }
 
-    private suspend fun triggerPaginationIfNeeded(
-        paginator: Paginator<Comment>,
-        paginationState: PaginationState<Comment>,
-        currentPositionMs: Long,
-    ) {
-        if (paginationState.endReached || paginationState.isLoading) return
-
-        val lastCommentTimestamp = paginationState.items.lastOrNull()?.timestamp ?: return
-        if (currentPositionMs >= lastCommentTimestamp) {
-            paginator.loadNext()
-        }
-    }
+    // =========================================================================
+    // State helpers
+    // =========================================================================
 
     private fun showActiveComment(comment: Comment) {
-        val uiComment = comment.toUi()
+        val uiComment = comment.toUiComment()
         if (stateFlow.value.comments.activeComment == uiComment) return
-        reduce {
-            updateComments { copy(activeComment = uiComment) }
-        }
+        reduce { updateComments { copy(activeComment = uiComment) } }
     }
 
     private fun clearActiveComment() {
         if (stateFlow.value.comments.activeComment == null) return
-        reduce {
-            updateComments { copy(activeComment = null) }
-        }
+        reduce { updateComments { copy(activeComment = null) } }
     }
 
-    private fun resetCommentsState() = reduce {
-        copy(comments = CommentsState())
-    }
+    private fun resetCommentsState() = reduce { copy(comments = CommentsState()) }
+
+    // =========================================================================
+    // Mappers
+    // =========================================================================
 
     private fun PaginationState<Comment>.toUi(): UiPaginationState<UiComment> =
-        toUi { it.toUi() }
+        toUi { it.toUiComment() }
 
-    private fun Comment.toUi(): UiComment =
+    private fun Comment.toUiComment(): UiComment =
         UiComment(
             body = body,
             timestamp = timestamp.formatDuration(),
             user = user.toUi(),
         )
 
-    private data class PlaybackSnapshot(
+    private data class CommentSnapshot(
         val currentPositionMs: Long,
         val isPlaying: Boolean,
+        val isSeeking: Boolean,
         val sortedComments: List<Comment>,
     )
 }
