@@ -18,7 +18,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     private val seekController by injectDelegate<SeekController>()
     private val controlsController by injectDelegate<ControlsController>()
     private val playerStateObserver by injectDelegate<PlayerStateObserver>()
-    private val commentsObserver by injectDelegate<CommentsLoader>()
+    private val commentsObserver by injectDelegate<CommentsDelegate>()
 
     init {
         playerStateObserver

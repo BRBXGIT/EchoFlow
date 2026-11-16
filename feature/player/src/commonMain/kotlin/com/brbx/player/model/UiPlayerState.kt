@@ -52,6 +52,7 @@ data class PlaybackProgress(
     val currentTimeFormatted: String = 0L.formatDuration(),
     val durationFormatted: String = 0L.formatDuration(),
     val progressFraction: Float = 0f,
+    val isSeeking: Boolean = false,
 )
 
 @Immutable

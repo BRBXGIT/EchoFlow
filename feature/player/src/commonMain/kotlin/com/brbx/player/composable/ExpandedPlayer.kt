@@ -255,6 +255,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
         onSeek = { progress ->
             dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
         },
+        onSeekStarted = { dispatchIntent(PlayerIntent.Seek.TurnOnSeeking) }
     )
     Micro8Spacer()
     MainPlaybackControls(
@@ -532,6 +533,9 @@ private fun WideControlDeckCardContent(
         onSeek = { progress ->
             dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
         },
+        onSeekStarted = {
+            dispatchIntent(PlayerIntent.Seek.TurnOnSeeking)
+        }
     )
     MainPlaybackControls(
         trackProvider = trackProvider,
@@ -843,11 +847,13 @@ private fun SeekBarSection(
     currentTimeProvider: () -> String,
     durationFormattedProvider: () -> String,
     onSeek: (Float) -> Unit,
+    onSeekStarted: () -> Unit,
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
     SeekBarSectionContainer(modifier) {
         SeekBarSectionContent(
+            onSeekStarted = onSeekStarted,
             trackProvider = trackProvider,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
@@ -872,10 +878,12 @@ private fun SeekBarSectionContent(
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     durationFormattedProvider: () -> String,
+    onSeekStarted: () -> Unit,
     onSeek: (Float) -> Unit,
     trackProvider: () -> PlayerTrack,
 ) {
     PlayerSeekbar(
+        onSeekStarted = onSeekStarted,
         trackProvider = trackProvider,
         progressProvider = progressProvider,
         onSeek = onSeek,
@@ -897,6 +905,7 @@ private val InactiveSeekbarTrackColor
 @Composable
 private fun PlayerSeekbar(
     progressProvider: () -> Float,
+    onSeekStarted: () -> Unit,
     onSeek: (Float) -> Unit,
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
@@ -910,6 +919,7 @@ private fun PlayerSeekbar(
         valueProvider = progressProvider,
         onValueChange = { newProgress ->
             dragProgress = newProgress
+            onSeekStarted()
         },
         onValueChangeFinished = {
             onSeek(dragProgress)
