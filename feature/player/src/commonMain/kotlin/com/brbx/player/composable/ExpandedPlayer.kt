@@ -720,7 +720,6 @@ private val CommentCardShape: Shape
         bottomStart = mShapes.smallRadius,
     )
 
-// TODO Redundant recomposes
 @Composable
 private fun TrackArtwork(
     activeCommentProvider: () -> UiComment?,
@@ -898,7 +897,7 @@ private fun CommentAuthorText(
     }
 
     EllipsedText(
-        text = activeCommentProvider().body,
+        text = activeCommentProvider().user.name,
         color = colorProducer,
         style = style,
         modifier = modifier,

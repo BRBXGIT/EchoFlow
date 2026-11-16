@@ -87,9 +87,9 @@ private fun ActiveExpandablePlayer(
         playerSheetState.progress > 0.001f
     }
 
-    val lastComment = remember { mutableStateOf<UiComment?>(null) }
     val lastProgress = remember { mutableFloatStateOf(0f) }
     val lastTime = remember { mutableStateOf("") }
+    val lastComment = remember { mutableStateOf<UiComment?>(null) }
     ExpandablePlayer(
         state = playerSheetState,
         trackProvider = trackProvider,
@@ -118,11 +118,13 @@ private fun ActiveExpandablePlayer(
 private inline fun <T> cacheWhen(
     condition: Boolean,
     state: MutableState<T>,
-    provider: () -> T?
+    provider: () -> T?,
 ): T {
-    val value = provider()
-    if (condition && value != null) {
-        state.value = value
+    if (condition) {
+        val value = provider()
+        if (value != null) {
+            state.value = value
+        }
     }
     return state.value
 }
