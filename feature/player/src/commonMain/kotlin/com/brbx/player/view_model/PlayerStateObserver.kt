@@ -9,7 +9,6 @@ import com.brbx.domain.use_case.IsTrackLikedUseCase
 import com.brbx.feature_common.utils.raw
 import com.brbx.feature_common.utils.resource
 import com.brbx.mvi_core.helpers.bindLatest
-import com.brbx.mvi_core.helpers.stateFlow
 import com.brbx.player.model.ControlsState
 import com.brbx.player.model.LikeState
 import com.brbx.player.model.PlaybackProgress
@@ -19,7 +18,6 @@ import echoflow.core.design_system.components.generated.resources.DesignComponen
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -71,21 +69,18 @@ internal class PlayerStateObserverImpl(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeTrackLikeState() =
-        stateFlow
-            .map { it.currentTrack?.urn }
-            .distinctUntilChanged()
-            .flatMapLatest { trackUrn ->
-                if (trackUrn == null) {
-                    flowOf(LikeState.NotLiked)
-                } else {
-                    isTrackLikedUseCase(trackUrn).map { result ->
-                        result.fold(
-                            onException = { LikeState.Exception },
-                            onSuccess = { isLiked -> if (isLiked) LikeState.Liked else LikeState.NotLiked },
-                        )
-                    }
+        stateFlowMappedByUrn().flatMapLatest { trackUrn ->
+            if (trackUrn == null) {
+                flowOf(LikeState.NotLiked)
+            } else {
+                isTrackLikedUseCase(trackUrn).map { result ->
+                    result.fold(
+                        onException = { LikeState.Exception },
+                        onSuccess = { isLiked -> if (isLiked) LikeState.Liked else LikeState.NotLiked },
+                    )
                 }
-            } bindLatest { likeState ->
+            }
+        } bindLatest { likeState ->
             updateControls { copy(likeState = likeState) }
         }
 

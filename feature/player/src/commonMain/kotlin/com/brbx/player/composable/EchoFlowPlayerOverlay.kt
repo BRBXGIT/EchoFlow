@@ -13,7 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.theme.mMotion
-import com.brbx.player.model.ControlState
+import com.brbx.player.model.ControlsState
 import com.brbx.player.model.PlayerTrack
 import com.brbx.player.view_model.PlayerViewModel
 
@@ -70,7 +70,7 @@ private fun ActiveExpandablePlayer(
     collapsedBottomOffsetPx: () -> Int,
 ) {
     val controlsState = playerViewModel.controls.collectAsStateWithLifecycle(
-        initialValue = ControlState(),
+        initialValue = ControlsState(),
     )
     val durationFormattedState = playerViewModel.durationFormatted.collectAsStateWithLifecycle(
         initialValue = "",

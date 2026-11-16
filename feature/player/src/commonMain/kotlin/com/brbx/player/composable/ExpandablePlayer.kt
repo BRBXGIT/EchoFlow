@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
-import com.brbx.player.model.ControlState
+import com.brbx.player.model.ControlsState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
 import kotlinx.coroutines.CoroutineScope
@@ -146,7 +146,7 @@ private class PlayerSheetStateImpl(
 @Composable
 internal fun ExpandablePlayer(
     trackProvider: () -> PlayerTrack,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,

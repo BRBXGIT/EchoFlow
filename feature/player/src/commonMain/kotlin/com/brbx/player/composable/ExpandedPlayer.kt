@@ -78,7 +78,7 @@ import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.utils.CommonText
 import com.brbx.feature_common.utils.asString
 import com.brbx.feature_common.utils.raw
-import com.brbx.player.model.ControlState
+import com.brbx.player.model.ControlsState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
 import dev.chiksmedina.solar.BoldSolar
@@ -127,7 +127,7 @@ private val WideControlDeckMaxWidth = 540.dp
 @Composable
 internal fun ExpandedPlayer(
     trackProvider: () -> PlayerTrack,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
@@ -184,7 +184,7 @@ private fun ExpandedPlayerAdaptiveContainer(
 @Composable
 private fun CompactExpandedPlayer(
     trackProvider: () -> PlayerTrack,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
@@ -223,7 +223,7 @@ private fun CompactExpandedPlayerContainer(
 @Composable
 private fun ColumnScope.CompactExpandedPlayerContent(
     trackProvider: () -> PlayerTrack,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
@@ -294,7 +294,7 @@ private fun CompactArtworkStage(
 private fun WideExpandedPlayer(
     trackProvider: () -> PlayerTrack,
     durationFormattedProvider: () -> String,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -332,7 +332,7 @@ private fun WideExpandedPlayerContainer(
 @Composable
 private fun ColumnScope.WideExpandedPlayerContent(
     trackProvider: () -> PlayerTrack,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
@@ -362,7 +362,7 @@ private fun ColumnScope.WideExpandedPlayerContent(
 @Composable
 private fun WidePlayerBody(
     trackProvider: () -> PlayerTrack,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
@@ -395,7 +395,7 @@ private fun WidePlayerBodyContainer(
 @Composable
 private fun RowScope.WidePlayerBodyContent(
     trackProvider: () -> PlayerTrack,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
@@ -442,7 +442,7 @@ private fun WideArtworkPane(
 private fun WideControlDeckPane(
     trackProvider: () -> PlayerTrack,
     durationFormattedProvider: () -> String,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -473,7 +473,7 @@ private fun WideControlDeckPaneContainer(
 @Composable
 private fun WideControlDeckCard(
     trackProvider: () -> PlayerTrack,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
@@ -515,7 +515,7 @@ private fun WideControlDeckCardContainer(
 private fun WideControlDeckCardContent(
     trackProvider: () -> PlayerTrack,
     durationFormattedProvider: () -> String,
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     dispatchIntent: (PlayerIntent) -> Unit,
@@ -1297,7 +1297,7 @@ private val SecondaryButtonRadius @Composable @ReadOnlyComposable get() = Second
 
 @Composable
 private fun SecondaryControlsBar(
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     onShuffleClick: () -> Unit,
     onRepeatClick: () -> Unit,
     onFavoriteClick: () -> Unit,
@@ -1332,7 +1332,7 @@ private fun SecondaryControlsBarContainer(
 
 @Composable
 private fun SecondaryControlsBarContent(
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     onShuffleClick: () -> Unit,
     onRepeatClick: () -> Unit,
     onFavoriteClick: () -> Unit,
@@ -1361,7 +1361,7 @@ private fun SecondaryControlsBarContent(
 
 @Composable
 private fun ShuffleToggleSegment(
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1379,7 +1379,7 @@ private fun ShuffleToggleSegment(
 
 @Composable
 private fun RepeatToggleSegment(
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1402,7 +1402,7 @@ private fun RepeatToggleSegment(
 
 @Composable
 private fun LikeToggleSegment(
-    controlsProvider: () -> ControlState,
+    controlsProvider: () -> ControlsState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1659,7 +1659,7 @@ private fun ExpandedPlayerPreview() =
         },
         onCollapseClick = {},
         durationFormattedProvider = { "02:44" },
-        controlsProvider = { ControlState() },
+        controlsProvider = { ControlsState() },
         progressProvider = { 0.33f },
         currentTimeProvider = { "00:32" },
         dispatchIntent = {},
