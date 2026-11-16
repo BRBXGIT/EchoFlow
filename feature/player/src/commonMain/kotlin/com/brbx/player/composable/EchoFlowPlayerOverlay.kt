@@ -15,6 +15,7 @@ import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.theme.mMotion
 import com.brbx.player.model.ControlsState
 import com.brbx.player.model.PlayerTrack
+import com.brbx.player.model.UiComment
 import com.brbx.player.view_model.PlayerViewModel
 
 @Stable
@@ -86,10 +87,10 @@ private fun ActiveExpandablePlayer(
         playerSheetState.progress > 0.001f
     }
 
+    val lastComment = remember { mutableStateOf<UiComment?>(null) }
     val lastProgress = remember { mutableFloatStateOf(0f) }
     val lastTime = remember { mutableStateOf("") }
     ExpandablePlayer(
-        activeCommentProvider = { activeComment.value },
         state = playerSheetState,
         trackProvider = trackProvider,
         controlsProvider = { controlsState.value },
@@ -104,6 +105,11 @@ private fun ActiveExpandablePlayer(
         currentTimeProvider = {
             cacheWhen(isExpandedVisible.value, lastTime) {
                 progressState.value?.currentTimeFormatted
+            }
+        },
+        activeCommentProvider = {
+            cacheWhen(isExpandedVisible.value, lastComment) {
+                activeComment.value
             }
         },
     )

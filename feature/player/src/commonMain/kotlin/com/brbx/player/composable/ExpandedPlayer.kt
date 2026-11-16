@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -719,6 +720,7 @@ private val CommentCardShape: Shape
         bottomStart = mShapes.smallRadius,
     )
 
+// TODO Redundant recomposes
 @Composable
 private fun TrackArtwork(
     activeCommentProvider: () -> UiComment?,
@@ -727,11 +729,8 @@ private fun TrackArtwork(
 ) {
     val isPlaying by rememberDerivedStateOf(trackProvider) { trackProvider().status.isPlaying() }
     val poster by rememberDerivedStateOf(trackProvider) { trackProvider().poster }
-    TrackArtworkContainer(
-        isPlaying = isPlaying,
-        modifier = modifier,
-    ) {
-        TrackArtworkContent(poster = poster)
+    TrackArtworkContainer(isPlaying, modifier) {
+        TrackArtworkContent(poster)
         ArtworkCommentOverlay(
             activeCommentProvider = activeCommentProvider,
             modifier = Modifier
