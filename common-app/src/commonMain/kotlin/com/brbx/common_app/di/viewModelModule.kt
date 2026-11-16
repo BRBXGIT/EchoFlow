@@ -1,22 +1,15 @@
 package com.brbx.common_app.di
 
-import com.brbx.common_app.view_model.AppMviScope
 import com.brbx.common_app.view_model.AppViewModel
 import com.brbx.common_app.view_model.AuthStateDelegate
 import com.brbx.common_app.view_model.AuthStateDelegateImpl
-import com.brbx.core_common.dispatchers.getIoDispatcher
-import com.brbx.feature_common.view_model.mviDelegate
+import com.brbx.feature_common.view_model.mviDelegateOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.viewModel
 
 internal val viewModelModule = module {
-    mviDelegate<AuthStateDelegate, AppMviScope> { scope ->
-        AuthStateDelegateImpl(
-            mviScope = scope,
-            getUserAuthStateUseCase = get(),
-            dispatcherIo = getIoDispatcher(),
-        )
-    }
+    mviDelegateOf(::AuthStateDelegateImpl) bind AuthStateDelegate::class
 
     viewModel<AppViewModel>()
 }

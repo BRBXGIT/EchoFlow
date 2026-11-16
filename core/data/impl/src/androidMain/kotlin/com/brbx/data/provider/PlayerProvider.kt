@@ -17,6 +17,7 @@ import com.brbx.data.loader.TrackStreamsLoader
 import com.brbx.domain.model.common.onException
 import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.model.enums.RequestException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -32,6 +33,7 @@ internal class PlayerProviderImpl(
     private val context: Context,
     private val tokensSource: AuthTokenSource,
     private val streamsLoader: TrackStreamsLoader,
+    private val dispatcherIo: CoroutineDispatcher,
 ) : PlayerProvider {
 
     override var onFailedUrlException: ((RequestException) -> Unit)? = null
@@ -41,7 +43,7 @@ internal class PlayerProviderImpl(
     private val okHttpClient by lazy {
         OkHttpClient.Builder()
             .addInterceptor { chain ->
-                val token = runBlocking {
+                val token = runBlocking(dispatcherIo) {
                     tokensSource.tokens.filterNotNull().first().access
                 }
                 val request = chain.request().newBuilder()

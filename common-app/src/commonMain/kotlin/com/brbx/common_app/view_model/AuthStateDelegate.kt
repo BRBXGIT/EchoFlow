@@ -12,14 +12,12 @@ import com.brbx.mvi_core.helpers.postEffect
 import com.brbx.mvi_core.helpers.postScreenEffect
 import com.brbx.navigation.EchoFlowNavKey
 import com.brbx.onboarding.OnboardingRoute
-import kotlinx.coroutines.CoroutineDispatcher
 
 internal interface AuthStateDelegate : AppViewModelDelegate<AppIntent.AuthState>
 
 internal class AuthStateDelegateImpl(
     override val mviScope: AppMviScope,
     private val getUserAuthStateUseCase: GetUserAuthStateUseCase,
-    private val dispatcherIo: CoroutineDispatcher,
 ) : AuthStateDelegate {
 
     init {
@@ -34,12 +32,11 @@ internal class AuthStateDelegateImpl(
         }
     }
 
-    private fun bindAuthState() =
-        getUserAuthStateUseCase().bindLatest(context = dispatcherIo) { copy(authState = it) }
+    private fun bindAuthState() = getUserAuthStateUseCase() bindLatest { copy(authState = it) }
 
     private fun observeAuthState() {
         var previous: UserAuthState? = null
-        getUserAuthStateUseCase().collectFlowLatest(context = dispatcherIo) { state ->
+        getUserAuthStateUseCase().collectFlowLatest { state ->
             if (previous != null) {
                 if (state == UserAuthState.Authorized && previous == UserAuthState.Unauthorized) {
                     executeAuthChange(HomeRoute)

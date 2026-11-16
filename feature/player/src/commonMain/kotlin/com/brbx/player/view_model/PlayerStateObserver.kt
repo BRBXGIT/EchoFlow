@@ -17,6 +17,7 @@ import com.brbx.player.model.formatDuration
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -28,6 +29,7 @@ internal class PlayerStateObserverImpl(
     override val mviScope: PlayerMviScope,
     private val getPlayerStateUseCase: GetPlayerStateUseCase,
     private val isTrackLikedUseCase: IsTrackLikedUseCase,
+    private val dispatcherDefault: CoroutineDispatcher,
 ) : PlayerStateObserver {
 
     init {
@@ -80,7 +82,7 @@ internal class PlayerStateObserverImpl(
                     )
                 }
             }
-        } bindLatest { likeState ->
+        }.bindLatest(dispatcherDefault) { likeState ->
             updateControls { copy(likeState = likeState) }
         }
 
