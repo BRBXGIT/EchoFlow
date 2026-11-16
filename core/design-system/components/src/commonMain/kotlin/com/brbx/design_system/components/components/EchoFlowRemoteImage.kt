@@ -24,7 +24,7 @@ fun EchoFlowRemoteImage(
     contentDescription: String? = null,
     filterQuality: FilterQuality = FilterQuality.Low,
     contentScale: ContentScale = ContentScale.Crop,
-    crossfadeDuration: Int = 300,
+    crossfadeDuration: Int = 150,
     imageLoader: ImageLoader = SingletonImageLoader.get(LocalPlatformContext.current),
     onLoading: @Composable (SubcomposeAsyncImageScope.(AsyncImagePainter.State.Loading) -> Unit)? = null,
     onError: @Composable (SubcomposeAsyncImageScope.(AsyncImagePainter.State.Error) -> Unit)? = null,

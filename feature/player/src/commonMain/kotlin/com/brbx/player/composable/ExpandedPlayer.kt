@@ -1,12 +1,5 @@
 package com.brbx.player.composable
 
-import androidx.compose.material3.CircularWavyProgressIndicator
-import com.brbx.design_system.components.containers.WaterfallContent
-import com.brbx.player.model.LikeState
-import dev.chiksmedina.solar.bold.Like
-import dev.chiksmedina.solar.bold.like.Heart
-import dev.chiksmedina.solar.broken.EssentionalUi
-import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -35,6 +28,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -61,6 +55,7 @@ import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.MarqueeText
 import com.brbx.design_system.components.components.WavySlider
+import com.brbx.design_system.components.containers.WaterfallContent
 import com.brbx.design_system.components.utils.asColorProducer
 import com.brbx.design_system.components.utils.rememberColorProducer
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
@@ -75,25 +70,32 @@ import com.brbx.design_system.theme.mTypography
 import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.isPlaying
+import com.brbx.feature_common.model.UiUser
 import com.brbx.feature_common.utils.CommonText
 import com.brbx.feature_common.utils.asString
 import com.brbx.feature_common.utils.raw
 import com.brbx.player.model.ControlsState
+import com.brbx.player.model.LikeState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
+import com.brbx.player.model.UiComment
 import dev.chiksmedina.solar.BoldSolar
 import dev.chiksmedina.solar.BrokenSolar
+import dev.chiksmedina.solar.bold.Like
 import dev.chiksmedina.solar.bold.VideoAudioSound
+import dev.chiksmedina.solar.bold.like.Heart
 import dev.chiksmedina.solar.bold.videoaudiosound.Pause
 import dev.chiksmedina.solar.bold.videoaudiosound.Play
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipNext
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipPrevious
 import dev.chiksmedina.solar.broken.Arrows
+import dev.chiksmedina.solar.broken.EssentionalUi
 import dev.chiksmedina.solar.broken.Like
 import dev.chiksmedina.solar.broken.List
 import dev.chiksmedina.solar.broken.TextFormatting
 import dev.chiksmedina.solar.broken.VideoAudioSound
 import dev.chiksmedina.solar.broken.arrows.AltArrowDown
+import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import dev.chiksmedina.solar.broken.like.Heart
 import dev.chiksmedina.solar.broken.list.Playlist2
 import dev.chiksmedina.solar.broken.textformatting.Text
@@ -126,6 +128,7 @@ private val WideControlDeckMaxWidth = 540.dp
 
 @Composable
 internal fun ExpandedPlayer(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
@@ -140,6 +143,7 @@ internal fun ExpandedPlayer(
 
         if (isLargeScreen) {
             WideExpandedPlayer(
+                activeCommentProvider = activeCommentProvider,
                 trackProvider = trackProvider,
                 controlsProvider = controlsProvider,
                 durationFormattedProvider = durationFormattedProvider,
@@ -150,6 +154,7 @@ internal fun ExpandedPlayer(
             )
         } else {
             CompactExpandedPlayer(
+                activeCommentProvider = activeCommentProvider,
                 trackProvider = trackProvider,
                 controlsProvider = controlsProvider,
                 durationFormattedProvider = durationFormattedProvider,
@@ -183,6 +188,7 @@ private fun ExpandedPlayerAdaptiveContainer(
 
 @Composable
 private fun CompactExpandedPlayer(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
@@ -194,6 +200,7 @@ private fun CompactExpandedPlayer(
 ) =
     CompactExpandedPlayerContainer(modifier) {
         CompactExpandedPlayerContent(
+            activeCommentProvider = activeCommentProvider,
             trackProvider = trackProvider,
             durationFormattedProvider = durationFormattedProvider,
             controlsProvider = controlsProvider,
@@ -222,6 +229,7 @@ private fun CompactExpandedPlayerContainer(
 
 @Composable
 private fun ColumnScope.CompactExpandedPlayerContent(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
@@ -236,6 +244,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
         onQueueClick = { /* TODO */ },
     )
     CompactArtworkStage(
+        activeCommentProvider = activeCommentProvider,
         trackProvider = trackProvider,
         modifier = Modifier
             .weight(1f)
@@ -275,6 +284,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
 
 @Composable
 private fun CompactArtworkStage(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
@@ -283,6 +293,7 @@ private fun CompactArtworkStage(
         modifier = modifier.padding(vertical = mDimens.micro8),
     ) {
         TrackArtwork(
+            activeCommentProvider = activeCommentProvider,
             trackProvider = trackProvider,
         )
     }
@@ -293,6 +304,7 @@ private fun CompactArtworkStage(
 
 @Composable
 private fun WideExpandedPlayer(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     durationFormattedProvider: () -> String,
     controlsProvider: () -> ControlsState,
@@ -304,6 +316,7 @@ private fun WideExpandedPlayer(
 ) =
     WideExpandedPlayerContainer(modifier) {
         WideExpandedPlayerContent(
+            activeCommentProvider = activeCommentProvider,
             controlsProvider = controlsProvider,
             trackProvider = trackProvider,
             durationFormattedProvider = durationFormattedProvider,
@@ -332,6 +345,7 @@ private fun WideExpandedPlayerContainer(
 
 @Composable
 private fun ColumnScope.WideExpandedPlayerContent(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
@@ -348,6 +362,7 @@ private fun ColumnScope.WideExpandedPlayerContent(
     )
     Spacer(modifier = Modifier.height(mDimens.macro1))
     WidePlayerBody(
+        activeCommentProvider = activeCommentProvider,
         durationFormattedProvider = durationFormattedProvider,
         trackProvider = trackProvider,
         controlsProvider = controlsProvider,
@@ -362,6 +377,7 @@ private fun ColumnScope.WideExpandedPlayerContent(
 
 @Composable
 private fun WidePlayerBody(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
@@ -372,6 +388,7 @@ private fun WidePlayerBody(
 ) =
     WidePlayerBodyContainer(modifier) {
         WidePlayerBodyContent(
+            activeCommentProvider = activeCommentProvider,
             trackProvider = trackProvider,
             durationFormattedProvider = durationFormattedProvider,
             controlsProvider = controlsProvider,
@@ -395,6 +412,7 @@ private fun WidePlayerBodyContainer(
 
 @Composable
 private fun RowScope.WidePlayerBodyContent(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
@@ -403,6 +421,7 @@ private fun RowScope.WidePlayerBodyContent(
     dispatchIntent: (PlayerIntent) -> Unit,
 ) {
     WideArtworkPane(
+        activeCommentProvider = activeCommentProvider,
         trackProvider = trackProvider,
         modifier = Modifier
             .weight(1f)
@@ -423,6 +442,7 @@ private fun RowScope.WidePlayerBodyContent(
 
 @Composable
 private fun WideArtworkPane(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
@@ -431,6 +451,7 @@ private fun WideArtworkPane(
         modifier = modifier.padding(all = mDimens.micro8),
     ) {
         TrackArtwork(
+            activeCommentProvider = activeCommentProvider,
             trackProvider = trackProvider,
             modifier = Modifier.sizeIn(
                 maxWidth = WideArtworkMaxSize,
@@ -677,11 +698,30 @@ private fun TopBarActionGroupContent(
 }
 
 // =========================================================================
-// ARTWORK
+// ARTWORK & LIVE COMMENTS OVERLAY
 // =========================================================================
+
+private const val CommentOverlayMaxWidthFraction = 0.55f
+private const val CommentCardContainerAlpha = 0.94f
+private const val CommentMaxLines = 2
+
+private val CommentCardColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.surfaceContainerLowest.copy(alpha = CommentCardContainerAlpha),
+        content = mColors.onSurface,
+    )
+
+private val CommentCardShape: Shape
+    @Composable @ReadOnlyComposable get() = RoundedCornerShape(
+        topStart = mShapes.largeRadius,
+        topEnd = mShapes.largeRadius,
+        bottomEnd = mShapes.largeRadius,
+        bottomStart = mShapes.smallRadius,
+    )
 
 @Composable
 private fun TrackArtwork(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) {
@@ -692,6 +732,13 @@ private fun TrackArtwork(
         modifier = modifier,
     ) {
         TrackArtworkContent(poster = poster)
+        ArtworkCommentOverlay(
+            activeCommentProvider = activeCommentProvider,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = mDimens.micro8)
+                .fillMaxWidth(CommentOverlayMaxWidthFraction),
+        )
     }
 }
 
@@ -733,6 +780,179 @@ private fun TrackArtworkContent(
         model = poster,
         modifier = Modifier.fillMaxSize(),
     )
+
+@Composable
+private fun ArtworkCommentOverlay(
+    activeCommentProvider: () -> UiComment?,
+    modifier: Modifier = Modifier,
+) {
+    val comment = activeCommentProvider()
+    WaterfallContent(
+        targetState = comment,
+        contentAlignment = Alignment.BottomCenter,
+        modifier = modifier,
+    ) { targetComment ->
+        if (targetComment != null) {
+            val notNullProvider = { targetComment }
+            ArtworkCommentCard(notNullProvider)
+        }
+    }
+}
+
+@Composable
+private fun ArtworkCommentCard(
+    activeCommentProvider: () -> UiComment,
+    modifier: Modifier = Modifier,
+) =
+    ArtworkCommentCardContainer(modifier) {
+        ArtworkCommentCardContent(activeCommentProvider)
+    }
+
+@Composable
+private fun ArtworkCommentCardContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val colors = CommentCardColors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(mDimens.micro4),
+        modifier = modifier
+            .clip(CommentCardShape)
+            .background(colors.container)
+            .padding(
+                horizontal = mDimens.micro8,
+                vertical = mDimens.micro4,
+            ),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides colors.content) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun ArtworkCommentCardContent(
+    activeCommentProvider: () -> UiComment,
+) {
+    CommentAvatar(activeCommentProvider)
+    CommentTextSection(activeCommentProvider)
+}
+
+@Composable
+private fun CommentAvatar(
+    activeCommentProvider: () -> UiComment,
+    modifier: Modifier = Modifier,
+) =
+    EchoFlowRemoteImage(
+        model = activeCommentProvider().user.avatarUrl,
+        modifier = modifier
+            .size(mDimens.macro2)
+            .clip(CircleShape)
+            .background(mColors.primaryContainer),
+    )
+
+@Composable
+private fun CommentTextSection(
+    activeCommentProvider: () -> UiComment,
+    modifier: Modifier = Modifier,
+) =
+    Column(
+        verticalArrangement = Arrangement.spacedBy(mDimens.micro1),
+        modifier = modifier,
+    ) {
+        CommentHeaderRow(activeCommentProvider)
+        CommentBodyText(activeCommentProvider)
+    }
+
+@Composable
+private fun CommentHeaderRow(
+    activeCommentProvider: () -> UiComment,
+    modifier: Modifier = Modifier,
+) =
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(mDimens.micro2),
+        modifier = modifier,
+    ) {
+        CommentAuthorText(
+            activeCommentProvider = activeCommentProvider,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        CommentTimestampText(activeCommentProvider)
+    }
+
+@Composable
+private fun CommentAuthorText(
+    activeCommentProvider: () -> UiComment,
+    modifier: Modifier = Modifier,
+) {
+    val color = mColors.primary
+    val colorProducer = rememberColorProducer(color)
+    val baseStyle = mTypography.labelSmall
+    val fontFamily = gFlexFontFamily()
+    val style = remember(baseStyle, fontFamily) {
+        baseStyle.copy(
+            fontWeight = FontWeight.Bold,
+            fontFamily = fontFamily,
+        )
+    }
+
+    EllipsedText(
+        text = activeCommentProvider().body,
+        color = colorProducer,
+        style = style,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun CommentTimestampText(
+    activeCommentProvider: () -> UiComment,
+    modifier: Modifier = Modifier,
+) {
+    val color = mColors.onSurfaceVariant
+    val colorProducer = rememberColorProducer(color)
+    val baseStyle = mTypography.labelSmall
+    val fontFamily = gFlexFontFamily()
+    val style = remember(baseStyle, fontFamily) {
+        baseStyle.copy(
+            fontWeight = FontWeight.Medium,
+            fontFamily = fontFamily,
+        )
+    }
+
+    EllipsedText(
+        text = activeCommentProvider().timestamp,
+        color = colorProducer,
+        style = style,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun CommentBodyText(
+    activeCommentProvider: () -> UiComment,
+    modifier: Modifier = Modifier,
+) {
+    val contentColor = LocalContentColor.current
+    val colorProducer = rememberColorProducer(contentColor)
+    val baseStyle = mTypography.bodySmall
+    val fontFamily = gFlexFontFamily()
+    val style = remember(baseStyle, fontFamily) {
+        baseStyle.copy(
+            fontFamily = fontFamily,
+        )
+    }
+
+    EllipsedText(
+        text = activeCommentProvider().body,
+        color = colorProducer,
+        style = style,
+        maxLines = CommentMaxLines,
+        modifier = modifier,
+    )
+}
 
 // =========================================================================
 // TRACK HEADER
@@ -1658,6 +1878,17 @@ private fun Micro8Spacer() = Spacer(modifier = Modifier.height(mDimens.micro8))
 @Composable
 private fun ExpandedPlayerPreview() =
     ExpandedPlayer(
+        activeCommentProvider = {
+            UiComment(
+                body = "dicunt",
+                timestamp = "mazim",
+                user = UiUser(
+                    urn = "graecis",
+                    name = "Jacklyn Slater",
+                    avatarUrl = "https://duckduckgo.com/?q=molestie",
+                ),
+            )
+        },
         trackProvider = {
             PlayerTrack(
                 status = PlaybackStatus.Playing,

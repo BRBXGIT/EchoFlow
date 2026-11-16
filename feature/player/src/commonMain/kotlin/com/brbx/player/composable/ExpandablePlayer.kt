@@ -39,6 +39,7 @@ import com.brbx.design_system.theme.mMotion
 import com.brbx.player.model.ControlsState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
+import com.brbx.player.model.UiComment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -145,6 +146,7 @@ private class PlayerSheetStateImpl(
 
 @Composable
 internal fun ExpandablePlayer(
+    activeCommentProvider: () -> UiComment?,
     trackProvider: () -> PlayerTrack,
     controlsProvider: () -> ControlsState,
     durationFormattedProvider: () -> String,
@@ -173,6 +175,7 @@ internal fun ExpandablePlayer(
         },
         expandedContent = {
             ExpandedPlayer(
+                activeCommentProvider = activeCommentProvider,
                 trackProvider = trackProvider,
                 controlsProvider = controlsProvider,
                 durationFormattedProvider = durationFormattedProvider,

@@ -78,6 +78,9 @@ private fun ActiveExpandablePlayer(
     val progressState = playerViewModel.progress.collectAsStateWithLifecycle(
         initialValue = null,
     )
+    val activeComment = playerViewModel.activeComment.collectAsStateWithLifecycle(
+        initialValue = null
+    )
 
     val isExpandedVisible = rememberDerivedStateOf(playerSheetState) {
         playerSheetState.progress > 0.001f
@@ -86,6 +89,7 @@ private fun ActiveExpandablePlayer(
     val lastProgress = remember { mutableFloatStateOf(0f) }
     val lastTime = remember { mutableStateOf("") }
     ExpandablePlayer(
+        activeCommentProvider = { activeComment.value },
         state = playerSheetState,
         trackProvider = trackProvider,
         controlsProvider = { controlsState.value },
