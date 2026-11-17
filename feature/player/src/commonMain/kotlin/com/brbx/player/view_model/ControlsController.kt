@@ -5,7 +5,6 @@ import com.brbx.domain.use_case.ToggleRepeatModeUseCase
 import com.brbx.domain.use_case.ToggleShuffleModeUseCase
 import com.brbx.domain.use_case.ToggleTrackLikeUseCase
 import com.brbx.mvi_core.helpers.launchAction
-import com.brbx.mvi_core.helpers.reduce
 import com.brbx.mvi_core.helpers.state
 import com.brbx.player.model.LikeState
 import com.brbx.player.model.PlayerIntent
@@ -30,14 +29,14 @@ internal class ControlsControllerImpl(
     }
 
     private fun toggleLike() {
-        val trackUrn = state.currentTrack?.urn ?: return
+        val trackUrn = state.currentTrackUrn ?: return
         if (state.controls.likeState == LikeState.Loading) return
 
-        reduce { updateControls { copy(likeState = LikeState.Loading) } }
+        reduceControls { copy(likeState = LikeState.Loading) }
         launchAction(dispatcherDefault) {
             delay(LikeFeedbackDelay)
             toggleTrackLikeUseCase(trackUrn) onException {
-                reduce { updateControls { copy(likeState = LikeState.Exception) } }
+                reduceControls { copy(likeState = LikeState.Exception) }
             }
         }
     }

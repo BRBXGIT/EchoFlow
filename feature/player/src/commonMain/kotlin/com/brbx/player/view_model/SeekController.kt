@@ -3,7 +3,6 @@ package com.brbx.player.view_model
 import com.brbx.domain.use_case.SeekToPositionUseCase
 import com.brbx.domain.use_case.SkipToNextTrackUseCase
 import com.brbx.domain.use_case.SkipToPreviousTrackUseCase
-import com.brbx.mvi_core.helpers.reduce
 import com.brbx.mvi_core.helpers.state
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.formatDuration
@@ -34,15 +33,13 @@ internal class SeekControllerImpl(
         val targetPositionMs = (coercedProgress * durationMs).toLong()
         lastTargetPositionMs = targetPositionMs
 
-        reduce {
-            updateProgress {
-                copy(
-                    isSeeking = true,
-                    currentSeekingProgressMs = targetPositionMs,
-                    progressFraction = coercedProgress,
-                    currentTimeFormatted = targetPositionMs.formatDuration(),
-                )
-            }
+        reduceProgress {
+            copy(
+                isSeeking = true,
+                currentSeekingProgressMs = targetPositionMs,
+                progressFraction = coercedProgress,
+                currentTimeFormatted = targetPositionMs.formatDuration(),
+            )
         }
     }
 
@@ -54,14 +51,12 @@ internal class SeekControllerImpl(
             seekToPositionUseCase(targetPositionMs)
         }
 
-        reduce {
-            updateProgress {
-                copy(
-                    isSeeking = false,
-                    currentSeekingProgressMs = null,
-                    currentPositionMs = targetPositionMs ?: currentPositionMs,
-                )
-            }
+        reduceProgress {
+            copy(
+                isSeeking = false,
+                currentSeekingProgressMs = null,
+                currentPositionMs = targetPositionMs ?: currentPositionMs,
+            )
         }
     }
 }

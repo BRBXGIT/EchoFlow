@@ -1,16 +1,15 @@
 package com.brbx.player.view_model
 
 import com.brbx.domain.model.comment.Comment
-import com.brbx.domain.model.enums.isPlaying
 import com.brbx.domain.pagination.PaginationState
 import com.brbx.domain.pagination.Paginator
 import com.brbx.domain.use_case.GetTrackCommentsUseCase
 import com.brbx.feature_common.model.UiPaginationState
 import com.brbx.feature_common.model.toUi
 import com.brbx.mvi_core.helpers.launchAction
-import com.brbx.mvi_core.helpers.reduce
-import com.brbx.mvi_core.helpers.stateFlow
+import com.brbx.mvi_core.helpers.state
 import com.brbx.player.model.CommentsState
+import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.UiComment
 import com.brbx.player.model.formatDuration
 import kotlinx.coroutines.CoroutineDispatcher
@@ -39,7 +38,7 @@ private val SeekCommentUpdateInterval = 900.milliseconds
 private val MaxCommentLagMs = 7.seconds.inWholeMilliseconds
 private val PlaybackLookaheadMs = 1.seconds.inWholeMilliseconds
 
-internal interface CommentsDelegate : PlayerMviDelegate
+internal interface CommentsDelegate : PlayerIntentDelegate<PlayerIntent.PostComment>
 
 internal class CommentsDelegateImpl(
     override val mviScope: PlayerMviScope,
@@ -48,12 +47,14 @@ internal class CommentsDelegateImpl(
 ) : CommentsDelegate {
 
     private val currentPositionMs: Long
-        get() = stateFlow.value.progress.let {
-            it.currentSeekingProgressMs ?: it.currentPositionMs
-        }
+        get() = state.progress.effectivePositionMs
 
     init {
         observeTrackChanges()
+    }
+
+    override fun invoke(intent: PlayerIntent.PostComment) {
+        TODO("Not yet implemented")
     }
 
     private fun observeTrackChanges() = launchAction(dispatcherDefault) {
@@ -76,7 +77,7 @@ internal class CommentsDelegateImpl(
 
     private suspend fun syncPaginationToUi(flow: Flow<PaginationState<Comment>>) =
         flow.collectLatest { paginationState ->
-            reduce { updateComments { copy(pagination = paginationState.toUi()) } }
+            reduceComments { copy(pagination = paginationState.toUi()) }
         }
 
     // =========================================================================
@@ -92,37 +93,8 @@ internal class CommentsDelegateImpl(
         var lastPositionMs = 0L
         var wasSeeking = false
 
-        combine(
-            stateFlowDistinctMapped { it.currentTrack?.status?.isPlaying() == true },
-            stateFlowDistinctMapped { it.progress.isSeeking },
-            ::Pair,
-        ).collectLatest { (isPlaying, isSeeking) ->
-            if (isSeeking) {
-                wasSeeking = true
-                shownComments.clear()
-                lastShownTimestamp = 0L
-                observeSeekingComment(sortedPaginationFlow)
-                return@collectLatest
-            }
-
-            if (!isPlaying) {
-                if (stateFlow.value.comments.activeComment == null || wasSeeking) {
-                    wasSeeking = false
-                    val comment = resolveCommentForCurrentPosition(
-                        paginator = paginator,
-                        minTimestampMs = 0L,
-                        shownComments = emptySet(),
-                    )
-                    if (comment != null) {
-                        lastShownTimestamp = comment.timestamp
-                        shownComments.add(comment)
-                    }
-                    updateActiveComment(comment)
-                }
-                return@collectLatest
-            }
-
-            if (stateFlow.value.comments.activeComment == null || wasSeeking) {
+        suspend fun ensureActiveComment() {
+            if (state.comments.activeComment == null || wasSeeking) {
                 wasSeeking = false
                 val comment = resolveCommentForCurrentPosition(
                     paginator = paginator,
@@ -135,6 +107,23 @@ internal class CommentsDelegateImpl(
                 }
                 updateActiveComment(comment)
             }
+        }
+
+        combine(
+            selectFlow { it.isPlaying },
+            selectFlow { it.progress.isSeeking },
+            ::Pair,
+        ).collectLatest { (isPlaying, isSeeking) ->
+            if (isSeeking) {
+                wasSeeking = true
+                shownComments.clear()
+                lastShownTimestamp = 0L
+                observeSeekingComment(sortedPaginationFlow)
+                return@collectLatest
+            }
+
+            ensureActiveComment()
+            if (!isPlaying) return@collectLatest
 
             while (currentCoroutineContext().isActive) {
                 delay(randomDisplayDuration())
@@ -166,16 +155,16 @@ internal class CommentsDelegateImpl(
     private suspend fun observeSeekingComment(
         sortedPaginationFlow: Flow<PaginationState<Comment>>,
     ) = combine(
-        stateFlowDistinctMapped { it.progress.currentSeekingProgressMs }.filterNotNull(),
+        selectFlow { it.progress.currentSeekingProgressMs }.filterNotNull(),
         sortedPaginationFlow.map { it.items }.distinctUntilChanged(),
         ::Pair,
-        )
-            .conflate()
-            .collect { (seekingPositionMs, comments) ->
-                val comment = comments.findClosestComment(positionMs = seekingPositionMs)
-                updateActiveComment(comment)
-                delay(SeekCommentUpdateInterval)
-            }
+    )
+        .conflate()
+        .collect { (seekingPositionMs, comments) ->
+            val comment = comments.findClosestComment(positionMs = seekingPositionMs)
+            updateActiveComment(comment)
+            delay(SeekCommentUpdateInterval)
+        }
 
     private suspend fun resolveCommentForCurrentPosition(
         paginator: Paginator<Comment>,
@@ -230,11 +219,11 @@ internal class CommentsDelegateImpl(
 
     private fun updateActiveComment(comment: Comment?) {
         val uiComment = comment?.toUiComment()
-        if (stateFlow.value.comments.activeComment == uiComment) return
-        reduce { updateComments { copy(activeComment = uiComment) } }
+        if (state.comments.activeComment == uiComment) return
+        reduceComments { copy(activeComment = uiComment) }
     }
 
-    private fun resetCommentsState() = reduce { copy(comments = CommentsState()) }
+    private fun resetCommentsState() = reduceComments { CommentsState() }
 
     private fun PaginationState<Comment>.toUi(): UiPaginationState<UiComment> =
         toUi { it.toUiComment() }

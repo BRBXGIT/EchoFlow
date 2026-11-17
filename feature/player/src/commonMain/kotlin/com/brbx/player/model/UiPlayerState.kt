@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.enums.PlaybackStatus
+import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.model.UiPaginationState
 import com.brbx.feature_common.model.UiUser
 import com.brbx.feature_common.utils.CommonText
@@ -18,6 +19,12 @@ data class UiPlayerState(
     val controls: ControlsState = ControlsState(),
     val comments: CommentsState = CommentsState(),
 ) {
+    val currentTrackUrn: String?
+        get() = currentTrack?.urn
+
+    val isPlaying: Boolean
+        get() = currentTrack?.status?.isPlaying() == true
+
     fun updateControls(block: ControlsState.() -> ControlsState): UiPlayerState =
         copy(controls = controls.block())
 
@@ -57,7 +64,10 @@ data class PlaybackProgress(
     val progressFraction: Float = 0f,
     val isSeeking: Boolean = false,
     val currentSeekingProgressMs: Long? = null,
-)
+) {
+    val effectivePositionMs: Long
+        get() = currentSeekingProgressMs ?: currentPositionMs
+}
 
 @Immutable
 data class CommentsState(
