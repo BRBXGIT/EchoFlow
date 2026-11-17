@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private val MinDisplayDuration = 3.seconds
 private val MaxDisplayDuration = 5.seconds
-private val SeekCommentUpdateInterval = 400.milliseconds
+private val SeekCommentUpdateInterval = 900.milliseconds
 
 private val MaxCommentLagMs = 7.seconds.inWholeMilliseconds
 private val PlaybackLookaheadMs = 1.seconds.inWholeMilliseconds
@@ -150,13 +150,13 @@ internal class CommentsDelegateImpl(
         stateFlowDistinctMapped { it.progress.currentSeekingProgressMs }.filterNotNull(),
         sortedPaginationFlow.map { it.items }.distinctUntilChanged(),
         ::Pair,
-    )
-        .conflate()
-        .collect { (seekingPositionMs, comments) ->
-            val comment = comments.findClosestComment(positionMs = seekingPositionMs)
-            updateActiveComment(comment)
-            delay(SeekCommentUpdateInterval)
-        }
+        )
+            .conflate()
+            .collect { (seekingPositionMs, comments) ->
+                val comment = comments.findClosestComment(positionMs = seekingPositionMs)
+                updateActiveComment(comment)
+                delay(SeekCommentUpdateInterval)
+            }
 
     private suspend fun resolveCommentForCurrentPosition(
         paginator: Paginator<Comment>,

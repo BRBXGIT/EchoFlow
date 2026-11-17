@@ -61,9 +61,11 @@ internal class PlayerStateObserverImpl(
                 playerState.queue.toPersistentList()
             }
 
+            val previousProgress = if (isSameTrack) progress else PlaybackProgress()
+
             copy(
                 currentTrack = uiTrack,
-                progress = playerState.progress.toUi(previousProgress = progress),
+                progress = playerState.progress.toUi(previousProgress = previousProgress),
                 queue = updatedQueue,
                 controls = playerState.controls.toUi(likeState = resolvedLikeState),
             )
@@ -100,7 +102,11 @@ internal class PlayerStateObserverImpl(
         val safeDurationMs = durationMs.coerceAtLeast(0L)
         val safePositionMs = currentPositionMs.coerceIn(0L, safeDurationMs)
 
-        val fraction = if (safeDurationMs > 0L) {
+        val isSeeking = previousProgress.isSeeking
+
+        val fraction = if (isSeeking) {
+            previousProgress.progressFraction
+        } else if (safeDurationMs > 0L) {
             (safePositionMs.toFloat() / safeDurationMs.toFloat()).coerceIn(0f, 1f)
         } else {
             0f
@@ -108,10 +114,10 @@ internal class PlayerStateObserverImpl(
 
         val isSameSecond = safePositionMs / 1_000L == previousProgress.currentPositionMs / 1_000L &&
                 previousProgress.currentPositionMs > 0L
-        val currentTimeFormatted = if (isSameSecond) {
-            previousProgress.currentTimeFormatted
-        } else {
-            safePositionMs.formatDuration()
+        val currentTimeFormatted = when {
+            isSeeking -> previousProgress.currentTimeFormatted
+            isSameSecond -> previousProgress.currentTimeFormatted
+            else -> safePositionMs.formatDuration()
         }
 
         val isSameDuration = safeDurationMs == previousProgress.durationMs && safeDurationMs > 0L
@@ -122,11 +128,13 @@ internal class PlayerStateObserverImpl(
         }
 
         return PlaybackProgress(
-            currentPositionMs = safePositionMs,
+            currentPositionMs = if (isSeeking) previousProgress.currentPositionMs else safePositionMs,
             currentTimeFormatted = currentTimeFormatted,
             durationMs = safeDurationMs,
             durationFormatted = durationFormatted,
             progressFraction = fraction,
+            isSeeking = isSeeking,
+            currentSeekingProgressMs = if (isSeeking) previousProgress.currentSeekingProgressMs else null,
         )
     }
 
