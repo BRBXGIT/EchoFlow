@@ -90,12 +90,14 @@ import dev.chiksmedina.solar.broken.Arrows
 import dev.chiksmedina.solar.broken.EssentionalUi
 import dev.chiksmedina.solar.broken.Like
 import dev.chiksmedina.solar.broken.List
+import dev.chiksmedina.solar.broken.MessagesConversation
 import dev.chiksmedina.solar.broken.TextFormatting
 import dev.chiksmedina.solar.broken.VideoAudioSound
 import dev.chiksmedina.solar.broken.arrows.AltArrowDown
 import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import dev.chiksmedina.solar.broken.like.Heart
 import dev.chiksmedina.solar.broken.list.Playlist2
+import dev.chiksmedina.solar.broken.messagesconversation.ChatRoundLine
 import dev.chiksmedina.solar.broken.textformatting.Text
 import dev.chiksmedina.solar.broken.videoaudiosound.Repeat
 import dev.chiksmedina.solar.broken.videoaudiosound.RepeatOne
@@ -251,6 +253,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
     Spacer(modifier = Modifier.height(mDimens.micro4))
     TrackHeader(
         trackProvider = trackProvider,
+        onCommentsClick = { dispatchIntent(PlayerIntent.Comments.ToggleSheetVisibility) },
         onLyricsClick = { /* TODO */ },
     )
     Spacer(modifier = Modifier.height(mDimens.macro1))
@@ -545,6 +548,7 @@ private fun WideControlDeckCardContent(
     TrackHeader(
         trackProvider = trackProvider,
         onLyricsClick = { /* TODO */ },
+        onCommentsClick = { dispatchIntent(PlayerIntent.Comments.ToggleSheetVisibility) },
     )
     SeekBarSection(
         trackProvider = trackProvider,
@@ -959,10 +963,12 @@ private fun CommentBodyText(
 private fun TrackHeader(
     trackProvider: () -> PlayerTrack,
     onLyricsClick: () -> Unit,
+    onCommentsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
     TrackHeaderContainer(modifier) {
         TrackHeaderContent(
+            onCommentsClick = onCommentsClick,
             trackProvider = trackProvider,
             onLyricsClick = onLyricsClick,
         )
@@ -984,10 +990,35 @@ private fun TrackHeaderContainer(
 private fun RowScope.TrackHeaderContent(
     trackProvider: () -> PlayerTrack,
     onLyricsClick: () -> Unit,
+    onCommentsClick: () -> Unit,
 ) {
     ExpandedTrackLabels(
         trackProvider = trackProvider,
         modifier = Modifier.weight(1f),
+    )
+    ExpandedTrackLabelsActions(onLyricsClick, onCommentsClick)
+}
+
+@Composable
+private fun ExpandedTrackLabelsActions(
+    onLyricsClick: () -> Unit,
+    onCommentsClick: () -> Unit,
+) =
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(mDimens.micro1),
+    ) {
+        ExpandedTrackLabelsActionsContent(onLyricsClick, onCommentsClick)
+    }
+
+@Composable
+private fun ExpandedTrackLabelsActionsContent(
+    onLyricsClick: () -> Unit,
+    onCommentsClick: () -> Unit,
+) {
+    SurfaceCircleIconButton(
+        imageVector = BrokenSolar.MessagesConversation.ChatRoundLine,
+        onClick = onCommentsClick,
     )
     SurfaceCircleIconButton(
         imageVector = BrokenSolar.TextFormatting.Text,
