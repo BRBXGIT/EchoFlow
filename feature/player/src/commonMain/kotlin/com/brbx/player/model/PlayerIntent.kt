@@ -5,7 +5,10 @@ import kotlin.jvm.JvmInline
 sealed interface PlayerIntent {
     data object TogglePlayback : PlayerIntent
 
-    @JvmInline value class PostComment(val comment: String) : PlayerIntent
+    sealed interface Comments : PlayerIntent {
+        @JvmInline value class PostComment(val comment: String) : Comments
+        data object LoadNext : Comments
+    }
 
     sealed interface Seek : PlayerIntent {
         data object FinishSeeking : Seek

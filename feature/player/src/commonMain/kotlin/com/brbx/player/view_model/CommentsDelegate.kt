@@ -4,6 +4,7 @@ import com.brbx.domain.model.comment.Comment
 import com.brbx.domain.pagination.PaginationState
 import com.brbx.domain.pagination.Paginator
 import com.brbx.domain.use_case.GetTrackCommentsUseCase
+import com.brbx.domain.use_case.PostCommentForTrackUseCase
 import com.brbx.feature_common.model.UiPaginationState
 import com.brbx.feature_common.model.toUi
 import com.brbx.mvi_core.helpers.launchAction
@@ -38,13 +39,16 @@ private val SeekCommentUpdateInterval = 900.milliseconds
 private val MaxCommentLagMs = 7.seconds.inWholeMilliseconds
 private val PlaybackLookaheadMs = 1.seconds.inWholeMilliseconds
 
-internal interface CommentsDelegate : PlayerIntentDelegate<PlayerIntent.PostComment>
+internal interface CommentsDelegate : PlayerIntentDelegate<PlayerIntent.Comments>
 
 internal class CommentsDelegateImpl(
     override val mviScope: PlayerMviScope,
     private val getCommentsUseCase: GetTrackCommentsUseCase,
+    private val postCommentUseCase: PostCommentForTrackUseCase,
     private val dispatcherDefault: CoroutineDispatcher,
 ) : CommentsDelegate {
+
+    private lateinit var commentsPaginator: Paginator<Comment>
 
     private val currentPositionMs: Long
         get() = state.progress.effectivePositionMs
@@ -53,8 +57,21 @@ internal class CommentsDelegateImpl(
         observeTrackChanges()
     }
 
-    override fun invoke(intent: PlayerIntent.PostComment) {
-        TODO("Not yet implemented")
+    override fun invoke(intent: PlayerIntent.Comments) {
+        when (intent) {
+            PlayerIntent.Comments.LoadNext -> loadNextComments()
+            is PlayerIntent.Comments.PostComment -> postComment(intent.comment)
+        }
+    }
+
+    private fun loadNextComments() = launchAction(dispatcherDefault) {
+        commentsPaginator.loadNext()
+    }
+
+    private fun postComment(comment: String) = state.currentTrackUrn?.let { trackUrn ->
+        launchAction(dispatcherDefault) {
+            postCommentUseCase(trackUrn, comment, state.progress.currentPositionMs)
+        }
     }
 
     private fun observeTrackChanges() = launchAction(dispatcherDefault) {
@@ -62,15 +79,15 @@ internal class CommentsDelegateImpl(
             resetCommentsState()
             if (trackUrn == null) return@collectLatest
 
-            val paginator = getCommentsUseCase(trackUrn)
-            val sortedPaginationFlow = paginator.state
+            commentsPaginator = getCommentsUseCase(trackUrn)
+            val sortedPaginationFlow = commentsPaginator.state
                 .map { it.copy(items = it.items.sortedBy(Comment::timestamp)) }
                 .distinctUntilChanged()
 
             coroutineScope {
                 launch { syncPaginationToUi(sortedPaginationFlow) }
-                paginator.loadNext()
-                observeCommentsRotation(paginator, sortedPaginationFlow)
+                commentsPaginator.loadNext()
+                observeCommentsRotation(commentsPaginator, sortedPaginationFlow)
             }
         }
     }
