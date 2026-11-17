@@ -1,6 +1,8 @@
 package com.brbx.player.view_model
 
 import com.brbx.domain.model.comment.Comment
+import com.brbx.domain.model.common.onException
+import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.pagination.PaginationState
 import com.brbx.domain.pagination.Paginator
 import com.brbx.domain.use_case.GetTrackCommentsUseCase
@@ -60,6 +62,7 @@ internal class CommentsDelegateImpl(
     override fun invoke(intent: PlayerIntent.Comments) {
         when (intent) {
             PlayerIntent.Comments.LoadNext -> loadNextComments()
+            PlayerIntent.Comments.ToggleSheetVisibility -> toggleSheet()
             is PlayerIntent.Comments.PostComment -> postComment(intent.comment)
         }
     }
@@ -68,11 +71,20 @@ internal class CommentsDelegateImpl(
         commentsPaginator.loadNext()
     }
 
-    private fun postComment(comment: String) = state.currentTrackUrn?.let { trackUrn ->
+    private fun postComment(comment: String) = state.currentTrackUrn?.let { urn ->
+        reduceComments { copy(hasPostCommentException = false) }
         launchAction(dispatcherDefault) {
-            postCommentUseCase(trackUrn, comment, state.progress.currentPositionMs)
+            postCommentUseCase(
+                trackUrn = urn,
+                comment = comment,
+                timestamp = state.progress.currentPositionMs
+            ) onException {
+                reduceComments { copy(hasPostCommentException = true) }
+            }
         }
     }
+
+    private fun toggleSheet() = reduceComments { copy(isCommentsSheetVisible = !isCommentsSheetVisible) }
 
     private fun observeTrackChanges() = launchAction(dispatcherDefault) {
         stateFlowMappedByUrn().collectLatest { trackUrn ->

@@ -73,6 +73,8 @@ data class PlaybackProgress(
 data class CommentsState(
     val activeComment: UiComment? = null,
     val pagination: UiPaginationState<UiComment> = UiPaginationState(isLoading = false),
+    val isCommentsSheetVisible: Boolean = false,
+    val hasPostCommentException: Boolean = false,
 )
 
 @Immutable

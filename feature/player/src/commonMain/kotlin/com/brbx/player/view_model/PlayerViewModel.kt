@@ -15,27 +15,31 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     private val seekController by injectDelegate<SeekController>()
     private val controlsController by injectDelegate<ControlsController>()
     private val playerStateObserver by injectDelegate<PlayerStateObserver>()
-    private val commentsObserver by injectDelegate<CommentsDelegate>()
+    private val commentsDelegate by injectDelegate<CommentsDelegate>()
 
     init {
         playerStateObserver
-        commentsObserver
+        commentsDelegate
     }
 
     val currentTrack = selectFlow { it.currentTrack }
     val currentTrackUrn = selectFlow { it.currentTrackUrn }
     val isCurrentTrackPlaying = selectFlow { it.isPlaying }
+
     val controls = selectFlow { it.controls }
+
     val progress = selectFlow { it.progress }
     val durationFormatted = selectFlow { it.progress.durationFormatted }
+
     val comments = selectFlow { it.comments }
     val activeComment = selectFlow { it.comments.activeComment }
+    val isCommentsSheetVisible = selectFlow { it.comments.isCommentsSheetVisible }
 
     override fun dispatchIntent(intent: PlayerIntent) =
         when (intent) {
             is PlayerIntent.TogglePlayback -> playbackController(intent)
             is PlayerIntent.Seek -> seekController(intent)
             is PlayerIntent.Controls -> controlsController(intent)
-            is PlayerIntent.PostComment -> commentsObserver(intent)
+            is PlayerIntent.Comments -> commentsDelegate(intent)
         }
 }

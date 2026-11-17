@@ -8,6 +8,7 @@ sealed interface PlayerIntent {
     sealed interface Comments : PlayerIntent {
         @JvmInline value class PostComment(val comment: String) : Comments
         data object LoadNext : Comments
+        data object ToggleSheetVisibility : Comments
     }
 
     sealed interface Seek : PlayerIntent {
