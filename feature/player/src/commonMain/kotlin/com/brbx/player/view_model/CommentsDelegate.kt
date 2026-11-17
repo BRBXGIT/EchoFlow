@@ -113,13 +113,32 @@ internal class CommentsDelegateImpl(
                         minTimestampMs = 0L,
                         shownComments = emptySet(),
                     )
+                    if (comment != null) {
+                        lastShownTimestamp = comment.timestamp
+                        shownComments.add(comment)
+                    }
                     updateActiveComment(comment)
                 }
                 return@collectLatest
             }
 
-            wasSeeking = false
+            if (stateFlow.value.comments.activeComment == null || wasSeeking) {
+                wasSeeking = false
+                val comment = resolveCommentForCurrentPosition(
+                    paginator = paginator,
+                    minTimestampMs = 0L,
+                    shownComments = emptySet(),
+                )
+                if (comment != null) {
+                    lastShownTimestamp = comment.timestamp
+                    shownComments.add(comment)
+                }
+                updateActiveComment(comment)
+            }
+
             while (currentCoroutineContext().isActive) {
+                delay(randomDisplayDuration())
+
                 val positionMs = currentPositionMs
                 if (positionMs < lastPositionMs) {
                     shownComments.clear()
@@ -136,10 +155,10 @@ internal class CommentsDelegateImpl(
                 if (comment != null) {
                     lastShownTimestamp = comment.timestamp
                     shownComments.add(comment)
+                    updateActiveComment(comment)
+                } else if (lastShownTimestamp > 0L && positionMs - lastShownTimestamp > MaxCommentLagMs) {
+                    updateActiveComment(null)
                 }
-                updateActiveComment(comment)
-
-                delay(randomDisplayDuration())
             }
         }
     }
