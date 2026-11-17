@@ -725,9 +725,8 @@ private fun TrackArtwork(
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) {
-    val isPlaying by rememberDerivedStateOf(trackProvider) { trackProvider().status.isPlaying() }
     val poster by rememberDerivedStateOf(trackProvider) { trackProvider().poster }
-    TrackArtworkContainer(isPlaying, modifier) {
+    TrackArtworkContainer(trackProvider, modifier) {
         TrackArtworkContent(poster)
         ArtworkCommentOverlay(
             activeCommentProvider = activeCommentProvider,
@@ -741,10 +740,11 @@ private fun TrackArtwork(
 
 @Composable
 private fun TrackArtworkContainer(
-    isPlaying: Boolean,
+    trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val isPlaying by rememberDerivedStateOf(trackProvider) { trackProvider().status.isPlaying() }
     val scale = animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0.94f,
         animationSpec = mMotion.mediumSpatialSpec(),
