@@ -23,6 +23,9 @@ data class UiPlayerState(
 
     fun updateComments(block: CommentsState.() -> CommentsState): UiPlayerState =
         copy(comments = comments.block())
+
+    fun updateProgress(block: PlaybackProgress.() -> PlaybackProgress): UiPlayerState =
+        copy(progress = progress.block())
 }
 
 @Immutable
@@ -53,6 +56,7 @@ data class PlaybackProgress(
     val durationFormatted: String = 0L.formatDuration(),
     val progressFraction: Float = 0f,
     val isSeeking: Boolean = false,
+    val currentSeekingProgressMs: Long? = null,
 )
 
 @Immutable

@@ -6,6 +6,7 @@ import com.brbx.domain.use_case.SkipToPreviousTrackUseCase
 import com.brbx.mvi_core.helpers.reduce
 import com.brbx.mvi_core.helpers.state
 import com.brbx.player.model.PlayerIntent
+import com.brbx.player.model.formatDuration
 
 internal interface SeekController : PlayerIntentDelegate<PlayerIntent.Seek>
 
@@ -16,25 +17,51 @@ internal class SeekControllerImpl(
     private val skipToPreviousTrackUseCase: SkipToPreviousTrackUseCase,
 ) : SeekController {
 
+    private var lastTargetPositionMs: Long? = null
+
     override fun invoke(intent: PlayerIntent.Seek) = when (intent) {
-        is PlayerIntent.Seek.SeekToProgress -> seekToProgress(intent.progress)
+        is PlayerIntent.Seek.UpdateSeekingProgress -> updateSeekingProgress(intent.progress)
+        PlayerIntent.Seek.FinishSeeking -> turnOffSeeking()
         PlayerIntent.Seek.SkipToNext -> skipToNextTrackUseCase()
         PlayerIntent.Seek.SkipToPrevious -> skipToPreviousTrackUseCase()
-        PlayerIntent.Seek.TurnOnSeeking -> turnOnSeeking()
     }
 
-    private fun seekToProgress(progress: Float) {
+    private fun updateSeekingProgress(progress: Float) {
         val durationMs = state.progress.durationMs
         if (durationMs <= 0L) return
 
-        val targetPositionMs = (progress.coerceIn(0f, 1f) * durationMs).toLong()
-        seekToPositionUseCase(targetPositionMs)
-        reduce { copy(progress = this.progress.copy(isSeeking = false)) }
+        val coercedProgress = progress.coerceIn(0f, 1f)
+        val targetPositionMs = (coercedProgress * durationMs).toLong()
+        lastTargetPositionMs = targetPositionMs
+
+        reduce {
+            updateProgress {
+                copy(
+                    isSeeking = true,
+                    currentSeekingProgressMs = targetPositionMs,
+                    progressFraction = coercedProgress,
+                    currentTimeFormatted = targetPositionMs.formatDuration(),
+                )
+            }
+        }
     }
 
-    private fun turnOnSeeking() {
-        if (!state.progress.isSeeking) {
-            reduce { copy(progress = progress.copy(isSeeking = true)) }
+    private fun turnOffSeeking() {
+        val targetPositionMs = state.progress.currentSeekingProgressMs ?: lastTargetPositionMs
+        lastTargetPositionMs = null
+
+        if (targetPositionMs != null) {
+            seekToPositionUseCase(targetPositionMs)
+        }
+
+        reduce {
+            updateProgress {
+                copy(
+                    isSeeking = false,
+                    currentSeekingProgressMs = null,
+                    currentPositionMs = targetPositionMs ?: currentPositionMs,
+                )
+            }
         }
     }
 }

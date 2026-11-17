@@ -35,12 +35,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -262,10 +259,12 @@ private fun ColumnScope.CompactExpandedPlayerContent(
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
         durationFormattedProvider = durationFormattedProvider,
-        onSeek = { progress ->
-            dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
+        onSeeking = { progress ->
+            dispatchIntent(PlayerIntent.Seek.UpdateSeekingProgress(progress))
         },
-        onSeekStarted = { dispatchIntent(PlayerIntent.Seek.TurnOnSeeking) }
+        onSeekFinished = {
+            dispatchIntent(PlayerIntent.Seek.FinishSeeking)
+        },
     )
     Micro8Spacer()
     MainPlaybackControls(
@@ -552,11 +551,11 @@ private fun WideControlDeckCardContent(
         progressProvider = progressProvider,
         currentTimeProvider = currentTimeProvider,
         durationFormattedProvider = durationFormattedProvider,
-        onSeek = { progress ->
-            dispatchIntent(PlayerIntent.Seek.SeekToProgress(progress))
+        onSeeking = { progress ->
+            dispatchIntent(PlayerIntent.Seek.UpdateSeekingProgress(progress))
         },
-        onSeekStarted = {
-            dispatchIntent(PlayerIntent.Seek.TurnOnSeeking)
+        onSeekFinished = {
+            dispatchIntent(PlayerIntent.Seek.FinishSeeking)
         }
     )
     MainPlaybackControls(
@@ -1064,19 +1063,19 @@ private fun SeekBarSection(
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     durationFormattedProvider: () -> String,
-    onSeek: (Float) -> Unit,
-    onSeekStarted: () -> Unit,
+    onSeeking: (Float) -> Unit,
+    onSeekFinished: () -> Unit,
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
     SeekBarSectionContainer(modifier) {
         SeekBarSectionContent(
-            onSeekStarted = onSeekStarted,
             trackProvider = trackProvider,
             progressProvider = progressProvider,
             currentTimeProvider = currentTimeProvider,
             durationFormattedProvider = durationFormattedProvider,
-            onSeek = onSeek,
+            onSeeking = onSeeking,
+            onSeekFinished = onSeekFinished,
         )
     }
 
@@ -1096,16 +1095,16 @@ private fun SeekBarSectionContent(
     progressProvider: () -> Float,
     currentTimeProvider: () -> String,
     durationFormattedProvider: () -> String,
-    onSeekStarted: () -> Unit,
-    onSeek: (Float) -> Unit,
+    onSeeking: (Float) -> Unit,
+    onSeekFinished: () -> Unit,
     trackProvider: () -> PlayerTrack,
 ) {
     PlayerSeekbar(
-        onSeekStarted = onSeekStarted,
         trackProvider = trackProvider,
         progressProvider = progressProvider,
-        onSeek = onSeek,
         modifier = Modifier.fillMaxWidth(),
+        onSeeking = onSeeking,
+        onSeekFinished = onSeekFinished,
     )
     SeekBarLabelsRow(
         currentTimeProvider = currentTimeProvider,
@@ -1123,26 +1122,22 @@ private val InactiveSeekbarTrackColor
 @Composable
 private fun PlayerSeekbar(
     progressProvider: () -> Float,
-    onSeekStarted: () -> Unit,
-    onSeek: (Float) -> Unit,
+    onSeeking: (Float) -> Unit,
+    onSeekFinished: () -> Unit,
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) {
     val isPlaying by rememberDerivedStateOf(trackProvider) { trackProvider().status.isPlaying() }
-    var dragProgress by remember { mutableFloatStateOf(0f) }
 
     WavySlider(
         isWaveAnimated = isPlaying,
         inactiveTrackColor = InactiveSeekbarTrackColor,
         valueProvider = progressProvider,
-        onValueChange = { newProgress ->
-            dragProgress = newProgress
-            onSeekStarted()
-        },
-        onValueChangeFinished = {
-            onSeek(dragProgress)
-        },
+        onValueChangeFinished = onSeekFinished,
         modifier = modifier,
+        onValueChange = { newProgress ->
+            onSeeking(newProgress)
+        },
     )
 }
 
