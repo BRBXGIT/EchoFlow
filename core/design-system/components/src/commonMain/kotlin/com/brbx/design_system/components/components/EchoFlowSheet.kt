@@ -75,7 +75,6 @@ private fun EchoFlowSheetDragHandle(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @EchoFlowPreview
 private fun EchoFlowSheetDragHandlePreview() =
