@@ -4,11 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
@@ -87,9 +84,9 @@ private fun ActiveExpandablePlayer(
         playerSheetState.progress > 0.001f
     }
 
-    val lastProgress = remember { mutableFloatStateOf(0f) }
-    val lastTime = remember { mutableStateOf("") }
-    val lastComment = remember { mutableStateOf<UiComment?>(null) }
+    val lastProgress = remember { Ref(0f) }
+    val lastTime = remember { Ref("") }
+    val lastComment = remember { Ref<UiComment?>(null) }
     ExpandablePlayer(
         state = playerSheetState,
         trackProvider = trackProvider,
@@ -108,8 +105,12 @@ private fun ActiveExpandablePlayer(
             }
         },
         activeCommentProvider = {
-            cacheWhen(isExpandedVisible.value, lastComment) {
-                activeComment.value
+            if (isExpandedVisible.value) {
+                val current = activeComment.value
+                lastComment.value = current
+                current
+            } else {
+                lastComment.value
             }
         },
     )
@@ -117,14 +118,14 @@ private fun ActiveExpandablePlayer(
 
 private inline fun <T> cacheWhen(
     condition: Boolean,
-    state: MutableState<T>,
+    ref: Ref<T>,
     provider: () -> T?,
 ): T {
     if (condition) {
         val value = provider()
         if (value != null) {
-            state.value = value
+            ref.value = value
         }
     }
-    return state.value
+    return ref.value
 }
