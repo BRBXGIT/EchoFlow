@@ -704,7 +704,7 @@ private fun TopBarActionGroupContent(
 
 private const val CommentOverlayMaxWidthFraction = 0.55f
 private const val CommentCardContainerAlpha = 0.94f
-private const val CommentMaxLines = 2
+private const val CommentMaxLines = 1
 
 private val CommentCardColors: ColorPair
     @Composable @ReadOnlyComposable get() = ColorPair(
@@ -714,9 +714,9 @@ private val CommentCardColors: ColorPair
 
 private val CommentCardShape: Shape
     @Composable @ReadOnlyComposable get() = RoundedCornerShape(
-        topStart = mShapes.largeRadius,
-        topEnd = mShapes.largeRadius,
-        bottomEnd = mShapes.largeRadius,
+        topStart = mShapes.extraLargeRadius,
+        topEnd = mShapes.extraLargeRadius,
+        bottomEnd = mShapes.extraLargeRadius,
         bottomStart = mShapes.smallRadius,
     )
 
@@ -870,8 +870,8 @@ private fun CommentHeaderRow(
 ) =
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(mDimens.micro2),
-        modifier = modifier,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier.fillMaxWidth(),
     ) {
         CommentAuthorText(
             activeCommentProvider = activeCommentProvider,

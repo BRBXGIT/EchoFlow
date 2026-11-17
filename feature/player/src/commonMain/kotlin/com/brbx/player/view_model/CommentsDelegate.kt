@@ -35,6 +35,7 @@ private const val CommentJitterMs = 3_000L
 
 internal interface CommentsDelegate : PlayerMviDelegate
 
+// TODO Review
 internal class CommentsDelegateImpl(
     override val mviScope: PlayerMviScope,
     private val getCommentsUseCase: GetTrackCommentsUseCase,
