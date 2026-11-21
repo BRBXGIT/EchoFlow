@@ -37,6 +37,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -84,6 +85,38 @@ import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
+// =========================================================================
+// COLORS CONFIGURATION
+// =========================================================================
+
+private val CommentItemColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.surface,
+        content = mColors.onSurface,
+    )
+
+private val ErrorLabelColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.errorContainer,
+        content = mColors.error,
+    )
+
+private val CommentInputColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.surfaceContainerHighest,
+        content = mColors.onSurface,
+    )
+
+private val SendButtonColors: ColorPair
+    @Composable @ReadOnlyComposable get() = ColorPair(
+        container = mColors.primary,
+        content = mColors.onPrimary,
+    )
+
+// =========================================================================
+// ROOT SHEET CONTAINER
+// =========================================================================
+
 @Composable
 fun CommentsSheet(
     isVisibleProvider: () -> Boolean,
@@ -91,15 +124,12 @@ fun CommentsSheet(
     hasPostExceptionProvider: () -> Boolean,
     dispatchIntent: (PlayerIntent) -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-
-    EchoFlowSheet(
-        isVisible = isVisibleProvider,
-        scrollBehavior = scrollBehavior,
-        onDismissRequest = { dispatchIntent(PlayerIntent.Comments.ToggleSheetVisibility) },
+) =
+    CommentsSheetContainer(
+        isVisibleProvider = isVisibleProvider,
+        dispatchIntent = dispatchIntent,
         modifier = modifier,
-    ) {
+    ) { scrollBehavior ->
         CommentsSheetAdaptiveContainer(
             modifier = Modifier
                 .fillMaxWidth()
@@ -112,6 +142,24 @@ fun CommentsSheet(
                 onTimestampClick = { /* TODO */ },
             )
         }
+    }
+
+@Composable
+private fun CommentsSheetContainer(
+    isVisibleProvider: () -> Boolean,
+    dispatchIntent: (PlayerIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (TopAppBarScrollBehavior) -> Unit,
+) {
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    EchoFlowSheet(
+        isVisible = isVisibleProvider,
+        scrollBehavior = scrollBehavior,
+        onDismissRequest = { dispatchIntent(PlayerIntent.Comments.ToggleSheetVisibility) },
+        modifier = modifier,
+    ) {
+        content(scrollBehavior)
     }
 }
 
@@ -126,6 +174,10 @@ private fun CommentsSheetAdaptiveContainer(
             .imePadding(),
         content = content,
     )
+
+// =========================================================================
+// SHEET CONTENT & STATE DELEGATION
+// =========================================================================
 
 @Composable
 private fun BoxScope.CommentsSheetContent(
@@ -154,20 +206,20 @@ private fun BoxScope.CommentsSheetContent(
         paginationStateProvider().isInitialLoading
     }
 
-    Crossfade(
-        targetState = isInitialLoading,
-        animationSpec = mMotion.nonSpatialFastSpec(),
-    ) { isInitialLoading ->
-        if (isInitialLoading) {
+    CrossfadeStateContainer(
+        isInitialLoadingProvider = { isInitialLoading },
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollConnection),
+    ) { isInitial ->
+        if (isInitial) {
             CommentsLoadingIndicator(Modifier.fillMaxSize())
         } else {
             CommentsListSection(
                 paginationStateProvider = paginationStateProvider,
                 onLoadNext = { dispatchIntent(PlayerIntent.Comments.LoadNext) },
                 onTimestampClick = onTimestampClick,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(scrollConnection),
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }
@@ -178,6 +230,21 @@ private fun BoxScope.CommentsSheetContent(
         onSendComment = { dispatchIntent(PlayerIntent.Comments.PostComment(it)) },
         modifier = Modifier.align(Alignment.BottomCenter)
     )
+}
+
+@Composable
+private fun CrossfadeStateContainer(
+    isInitialLoadingProvider: () -> Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable (Boolean) -> Unit,
+) {
+    Crossfade(
+        targetState = isInitialLoadingProvider(),
+        animationSpec = mMotion.nonSpatialFastSpec(),
+        modifier = modifier,
+    ) { isInitialLoading ->
+        content(isInitialLoading)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -201,7 +268,7 @@ private fun CommentsListSection(
     onTimestampClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val paginationState = paginationStateProvider()
+    val paginationState by rememberDerivedStateOf(paginationStateProvider) { paginationStateProvider() }
 
     PaginatedLazyColumn(
         isLoading = paginationState.isLoadingOrRefreshing,
@@ -226,12 +293,6 @@ private fun CommentsListSection(
 // =========================================================================
 // EXPRESSIVE COMMENT ITEM
 // =========================================================================
-
-private val CommentItemColors: ColorPair
-    @Composable @ReadOnlyComposable get() = ColorPair(
-        container = mColors.surface,
-        content = mColors.onSurface,
-    )
 
 @Composable
 private fun ExpressiveCommentItem(
@@ -303,17 +364,14 @@ private fun RowScope.ExpressiveCommentItemContent(
 private fun CommentAvatar(
     avatarUrlProvider: () -> String?,
     modifier: Modifier = Modifier,
-) {
-    val avatarSize = mDimens.macro6
-
+) =
     EchoFlowRemoteImage(
         model = avatarUrlProvider(),
         modifier = modifier
-            .size(avatarSize)
+            .size(mDimens.macro6)
             .clip(CircleShape)
             .background(mColors.primaryContainer)
     )
-}
 
 @Composable
 private fun CommentHeaderRow(
@@ -361,22 +419,16 @@ private fun CommentAuthorText(
     nameProvider: () -> String,
     modifier: Modifier = Modifier,
 ) {
-    val name by rememberDerivedStateOf(nameProvider) { nameProvider() }
-    val color = mColors.primary
-    val colorProducer = rememberColorProducer(color)
-    val baseStyle = mTypography.labelLarge
+    val color = mColors.onPrimary
     val fontFamily = gFlexFontFamily()
-    val style = remember(baseStyle, fontFamily) {
-        baseStyle.copy(
-            fontWeight = FontWeight.Bold,
-            fontFamily = fontFamily,
-        )
-    }
 
     EllipsedText(
-        text = name,
-        color = colorProducer,
-        style = style,
+        text = nameProvider(),
+        color = ColorProducer { color },
+        style = mTypography.labelLarge.copy(
+            fontWeight = FontWeight.Bold,
+            fontFamily = fontFamily,
+        ),
         modifier = modifier,
     )
 }
@@ -386,9 +438,17 @@ private fun CommentTimestampText(
     timestampProvider: () -> String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val color = mColors.onSurfaceVariant
-    val fontFamily = gFlexFontFamily()
+) =
+    CommentTimestampTextContainer(onClick, modifier) {
+        CommentTimestampTextContent(timestampProvider)
+    }
+
+@Composable
+private fun CommentTimestampTextContainer(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) =
     Box(
         modifier = modifier
             .clip(CircleShape)
@@ -396,16 +456,24 @@ private fun CommentTimestampText(
             .padding(
                 horizontal = mDimens.micro3,
                 vertical = mDimens.micro1,
-            )
-    ) {
-        EllipsedText(
-            text = timestampProvider(),
-            color = ColorProducer { color },
-            style = mTypography.labelSmall.copy(
-                fontFamily = fontFamily,
             ),
-        )
-    }
+        content = content
+    )
+
+@Composable
+private fun CommentTimestampTextContent(
+    timestampProvider: () -> String,
+) {
+    val color = mColors.onSurfaceVariant
+    val fontFamily = gFlexFontFamily()
+
+    EllipsedText(
+        text = timestampProvider(),
+        color = ColorProducer { color },
+        style = mTypography.labelSmall.copy(
+            fontFamily = fontFamily,
+        ),
+    )
 }
 
 @Composable
@@ -415,7 +483,7 @@ private fun CommentBodyText(
 ) {
     val body by rememberDerivedStateOf(commentProvider) { commentProvider().body }
     val contentColor = LocalContentColor.current
-    val colorProducer = ColorProducer { contentColor }
+    val colorProducer = rememberColorProducer(contentColor)
     val fontFamily = gFlexFontFamily()
 
     Text(
@@ -452,7 +520,7 @@ private fun FloatingInputOverlayContainer(
     isVisibleProvider: () -> Boolean,
     modifier: Modifier = Modifier,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
-) =
+) {
     AnimatedVisibility(
         visible = isVisibleProvider(),
         enter = slideInVertically(
@@ -470,6 +538,7 @@ private fun FloatingInputOverlayContainer(
         modifier = modifier.fillMaxWidth(),
         content = content
     )
+}
 
 @Composable
 private fun FloatingInputOverlayContent(
@@ -509,6 +578,7 @@ private fun CommentInputErrorLabelContainer(
     content: @Composable RowScope.() -> Unit,
 ) {
     val isVisible = isVisibleProvider()
+    val colors = ErrorLabelColors
 
     AnimatedVisibility(
         visible = isVisible,
@@ -523,13 +593,16 @@ private fun CommentInputErrorLabelContainer(
             horizontalArrangement = Arrangement.spacedBy(mDimens.micro2),
             modifier = Modifier
                 .clip(CircleShape)
-                .background(mColors.errorContainer)
+                .background(colors.container)
                 .padding(
                     horizontal = mDimens.macro1,
                     vertical = mDimens.micro2,
-                ),
-            content = content,
-        )
+                )
+        ) {
+            CompositionLocalProvider(LocalContentColor provides colors.content) {
+                content()
+            }
+        }
     }
 }
 
@@ -537,13 +610,13 @@ private fun CommentInputErrorLabelContainer(
 private fun CommentInputErrorLabelContent() {
     EchoFlowIcon(
         imageVector = BrokenSolar.EssentionalUi.DangerCircle,
-        tint = mColors.error,
+        tint = LocalContentColor.current,
         modifier = Modifier.size(mDimens.macro1),
     )
 
     Text(
         text = stringResource(Res.string.post_comment_exception_label),
-        color = mColors.error,
+        color = LocalContentColor.current,
         style = mTypography.labelMedium.copy(
             fontWeight = FontWeight.Medium,
             fontFamily = gFlexFontFamily(),
@@ -595,11 +668,13 @@ private fun GeminiStyleCommentInput(
 private fun GeminiStyleCommentInputContainer(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
-) =
+) {
+    val colors = CommentInputColors
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = CircleShape,
-        color = mColors.surfaceContainerHighest,
+        color = colors.container,
     ) {
         Row(
             modifier = Modifier
@@ -612,9 +687,13 @@ private fun GeminiStyleCommentInputContainer(
                     bottom = mDimens.micro3,
                 ),
             verticalAlignment = Alignment.CenterVertically,
-            content = content
-        )
+        ) {
+            CompositionLocalProvider(LocalContentColor provides colors.content) {
+                content()
+            }
+        }
     }
+}
 
 @Composable
 private fun RowScope.GeminiStyleCommentInputContent(
@@ -634,13 +713,7 @@ private fun RowScope.GeminiStyleCommentInputContent(
             )
     )
 
-    AnimatedVisibility(
-        visible = isSendVisibleProvider(),
-        enter = fadeIn(animationSpec = mMotion.nonSpatialFastSpec()) +
-                scaleIn(initialScale = 0.7f, animationSpec = mMotion.fastSpatialSpec()),
-        exit = fadeOut(animationSpec = mMotion.nonSpatialExtraFastSpec()) +
-                scaleOut(targetScale = 0.7f, animationSpec = mMotion.fastSpatialSpec())
-    ) {
+    SendButtonAnimatedContainer(isVisibleProvider = isSendVisibleProvider) {
         SendButton(onClick = onSend)
     }
 }
@@ -652,13 +725,14 @@ private fun InputTextField(
     modifier: Modifier = Modifier,
 ) {
     val value = valueProvider()
+    val contentColor = LocalContentColor.current
 
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
         textStyle = mTypography.bodyLarge.copy(
-            color = mColors.onSurface,
+            color = contentColor,
             fontFamily = gFlexFontFamily()
         ),
         cursorBrush = SolidColor(mColors.primary),
@@ -675,14 +749,34 @@ private fun InputTextField(
 }
 
 @Composable
-private fun InputPlaceholderText() =
+private fun InputPlaceholderText() {
+    val contentColor = LocalContentColor.current
+
     Text(
         text = stringResource(Res.string.write_comment_label),
         style = mTypography.bodyLarge.copy(
-            color = mColors.onSurfaceVariant.copy(alpha = 0.75f),
+            color = contentColor.copy(alpha = 0.75f),
             fontFamily = gFlexFontFamily()
         )
     )
+}
+
+@Composable
+private fun SendButtonAnimatedContainer(
+    isVisibleProvider: () -> Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable AnimatedVisibilityScope.() -> Unit
+) {
+    AnimatedVisibility(
+        visible = isVisibleProvider(),
+        enter = fadeIn(animationSpec = mMotion.nonSpatialFastSpec()) +
+                scaleIn(initialScale = 0.7f, animationSpec = mMotion.fastSpatialSpec()),
+        exit = fadeOut(animationSpec = mMotion.nonSpatialExtraFastSpec()) +
+                scaleOut(targetScale = 0.7f, animationSpec = mMotion.fastSpatialSpec()),
+        modifier = modifier,
+        content = content
+    )
+}
 
 @Composable
 private fun SendButton(
@@ -698,20 +792,23 @@ private fun SendButtonContainer(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
-) =
+) {
+    val colors = SendButtonColors
+
     Box(
         modifier = modifier
             .padding(start = mDimens.micro4)
             .size(mDimens.macro6)
             .clip(CircleShape)
-            .background(mColors.primary)
+            .background(colors.container)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onPrimary) {
+        CompositionLocalProvider(LocalContentColor provides colors.content) {
             content()
         }
     }
+}
 
 @Composable
 private fun SendButtonContent() =
