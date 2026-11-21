@@ -1240,12 +1240,6 @@ private fun TimeText(
 // MAIN PLAYBACK CONTROLS (M3 Toggle & Circle Buttons)
 // =========================================================================
 
-@Immutable
-data class ColorPair(
-    val container: Color,
-    val content: Color,
-)
-
 private val PrimaryControlColors: ColorPair
     @Composable @ReadOnlyComposable get() = ColorPair(
         container = mColors.primary,

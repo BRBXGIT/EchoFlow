@@ -1,3 +1,6 @@
 <resources>
     <string name="player_expanded_now_playing_label">Сейчас играет</string>
+
+    <string name="write_comment_label">Написать комментарий...</string>
+    <string name="post_comment_exception_label">Не удалось отправить комментарий</string>
 </resources>

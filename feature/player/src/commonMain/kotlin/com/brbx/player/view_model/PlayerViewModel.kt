@@ -31,10 +31,10 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     val progress = selectFlow { it.progress }
     val durationFormatted = selectFlow { it.progress.durationFormatted }
 
-    val comments = selectFlow { it.comments }
     val activeComment = selectFlow { it.comments.activeComment }
     val isCommentsSheetVisible = selectFlow { it.comments.isCommentsSheetVisible }
     val hasPostCommentException = selectFlow { it.comments.hasPostCommentException }
+    val commentsPagination = selectFlow { it.comments.pagination }
 
     override fun dispatchIntent(intent: PlayerIntent) =
         when (intent) {

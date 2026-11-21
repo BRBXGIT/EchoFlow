@@ -1,3 +1,6 @@
 <resources>
     <string name="player_expanded_now_playing_label">Now playing</string>
+
+    <string name="write_comment_label">Write comment...</string>
+    <string name="post_comment_exception_label">Failed to send comment</string>
 </resources>

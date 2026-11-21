@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.theme.mMotion
+import com.brbx.feature_common.model.UiPaginationState
 import com.brbx.player.model.ControlsState
 import com.brbx.player.model.PlayerTrack
 import com.brbx.player.model.UiComment
@@ -67,19 +68,22 @@ private fun ActiveExpandablePlayer(
     playerSheetState: PlayerSheetState,
     collapsedBottomOffsetPx: () -> Int,
 ) {
-    val controlsState = playerViewModel.controls.collectAsStateWithLifecycle(
-        initialValue = ControlsState(),
-    )
-    val durationFormattedState = playerViewModel.durationFormatted.collectAsStateWithLifecycle(
-        initialValue = "",
-    )
-    val progressState = playerViewModel.progress.collectAsStateWithLifecycle(
-        initialValue = null,
-    )
-    val activeComment = playerViewModel.activeComment.collectAsStateWithLifecycle(
-        initialValue = null
+    val dispatchIntent = playerViewModel::dispatchIntent
+
+    val commentsPagination = playerViewModel.commentsPagination.collectAsStateWithLifecycle(initialValue = UiPaginationState())
+    val hasPostCommentException = playerViewModel.hasPostCommentException.collectAsStateWithLifecycle(initialValue = false)
+    val isCommentsVisible = playerViewModel.isCommentsSheetVisible.collectAsStateWithLifecycle(initialValue = false)
+    CommentsSheet(
+        hasPostExceptionProvider = { hasPostCommentException.value },
+        paginationStateProvider = { commentsPagination.value },
+        isVisibleProvider = { isCommentsVisible.value },
+        dispatchIntent = dispatchIntent,
     )
 
+    val controlsState = playerViewModel.controls.collectAsStateWithLifecycle(initialValue = ControlsState())
+    val durationFormattedState = playerViewModel.durationFormatted.collectAsStateWithLifecycle(initialValue = "")
+    val progressState = playerViewModel.progress.collectAsStateWithLifecycle(initialValue = null)
+    val activeComment = playerViewModel.activeComment.collectAsStateWithLifecycle(initialValue = null)
     val isExpandedVisible = rememberDerivedStateOf(playerSheetState) {
         playerSheetState.progress > 0.001f
     }
@@ -92,7 +96,7 @@ private fun ActiveExpandablePlayer(
         trackProvider = trackProvider,
         controlsProvider = { controlsState.value },
         durationFormattedProvider = { durationFormattedState.value },
-        dispatchIntent = playerViewModel::dispatchIntent,
+        dispatchIntent = dispatchIntent,
         collapsedBottomOffsetPx = collapsedBottomOffsetPx,
         progressProvider = {
             cacheWhen(isExpandedVisible.value, lastProgress) {

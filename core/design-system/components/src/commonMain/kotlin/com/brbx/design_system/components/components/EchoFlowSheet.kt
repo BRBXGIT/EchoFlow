@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -23,28 +24,37 @@ import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mMotion
+import com.brbx.design_system.theme.mShapes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EchoFlowSheet(
+    isVisible: () -> Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     scrollBehavior: TopAppBarScrollBehavior? = null,
     content: @Composable ColumnScope.() -> Unit,
-) =
-    ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
-        content = content,
-        contentWindowInsets = {
-            BottomSheetDefaults.modalWindowInsets.only(
-                sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+) {
+    if (isVisible()) {
+        ModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            content = content,
+            contentWindowInsets = {
+                BottomSheetDefaults.modalWindowInsets.only(
+                    sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+                )
+            },
+            dragHandle = {
+                EchoFlowSheetDragHandle(scrollBehavior = scrollBehavior)
+            },
+            shape = RoundedCornerShape(
+                topStart = mShapes.mediumRadius,
+                topEnd = mShapes.mediumRadius,
             )
-        },
-        dragHandle = {
-            EchoFlowSheetDragHandle(scrollBehavior = scrollBehavior)
-        },
-    )
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
