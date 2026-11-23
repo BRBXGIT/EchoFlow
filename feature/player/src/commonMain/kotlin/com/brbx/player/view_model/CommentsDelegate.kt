@@ -272,41 +272,76 @@ internal class CommentsDelegateImpl(
 
     private fun List<Comment>.toThreadedUiComments(): ImmutableList<UiComment> {
         val rawUiComments = this.map { it.toUiComment() }
-        val rootList = mutableListOf<UiComment>()
-        val replyMap = mutableMapOf<String, MutableList<UiComment>>()
+
+        val parentMap = mutableMapOf<String, String>()
 
         for (i in rawUiComments.indices) {
             val comment = rawUiComments[i]
             val mention = comment.body.extractMention()
-            var parentFound = false
 
             if (mention != null) {
                 var parent: UiComment? = null
 
-                // Ищем родителя сначала в более старых (API отдает новые первыми)
-                for (j in i + 1 until rawUiComments.size) {
+                // 1. Ищем настоящего родителя.
+                // API SoundCloud возвращает ответы СРАЗУ ПОСЛЕ родительского комментария.
+                // Значит, родитель всегда находится ДО текущего ответа в списке (j < i).
+                for (j in i - 1 downTo 0) {
                     if (rawUiComments[j].user.matchesMention(mention)) {
                         parent = rawUiComments[j]
                         break
                     }
                 }
-                // Если не нашли, ищем среди более новых
+
+                // 2. Если родитель не найден (он на другой странице или удален),
+                // мы ищем ДРУГОЙ ответ этому же пользователю ДО текущего комментария,
+                // чтобы сгруппировать всех "сирот" в одну ветку под первым загруженным ответом.
                 if (parent == null) {
                     for (j in i - 1 downTo 0) {
-                        if (rawUiComments[j].user.matchesMention(mention)) {
+                        val otherMention = rawUiComments[j].body.extractMention()
+                        if (otherMention != null && otherMention.equals(mention, ignoreCase = true)) {
                             parent = rawUiComments[j]
                             break
                         }
                     }
                 }
 
+                // 3. Защита от циклических зависимостей
+                // (При поиске только j < i циклы алгоритмически невозможны, но оставляем для надежности)
                 if (parent != null) {
-                    replyMap.getOrPut(parent.id) { mutableListOf() }.add(comment)
-                    parentFound = true
+                    var isCycle = false
+                    var currId: String? = parent.id
+
+                    while (currId != null) {
+                        if (currId == comment.id) {
+                            isCycle = true
+                            break
+                        }
+                        currId = parentMap[currId]
+                    }
+
+                    if (!isCycle) {
+                        parentMap[comment.id] = parent.id
+                    }
                 }
             }
+        }
 
-            if (!parentFound) {
+        val rootList = mutableListOf<UiComment>()
+        val replyMap = mutableMapOf<String, MutableList<UiComment>>()
+
+        for (comment in rawUiComments) {
+            val currentParentId = parentMap[comment.id]
+
+            if (currentParentId != null) {
+                var rootId: String = currentParentId
+                val visited = mutableSetOf<String>(comment.id)
+
+                while (parentMap[rootId] != null && visited.add(rootId)) {
+                    rootId = parentMap[rootId]!!
+                }
+
+                replyMap.getOrPut(rootId) { mutableListOf() }.add(comment)
+            } else {
                 rootList.add(comment)
             }
         }
@@ -314,8 +349,7 @@ internal class CommentsDelegateImpl(
         return rootList.map { root ->
             val replies = replyMap[root.id]
             if (replies != null) {
-                // Разворачиваем реплаи, чтобы они шли сверху вниз хронологически
-                root.copy(replies = replies.reversed().toPersistentList())
+                root.copy(replies = replies.toPersistentList())
             } else {
                 root
             }
@@ -339,18 +373,18 @@ internal class CommentsDelegateImpl(
         )
 
     private fun String.extractMention(): String? {
-        if (!startsWith("@")) return null
-        val spaceIndex = indexOf(' ')
-        val colonIndex = indexOf(':')
+        val trimmed = this.trimStart()
+        if (!trimmed.startsWith("@")) return null
 
-        val endIndex = when {
-            spaceIndex != -1 && colonIndex != -1 -> minOf(spaceIndex, colonIndex)
-            spaceIndex != -1 -> spaceIndex
-            colonIndex != -1 -> colonIndex
-            else -> length
+        var endIndex = 1
+        while (endIndex < trimmed.length) {
+            val c = trimmed[endIndex]
+            // Допускаем только буквы, цифры, дефисы и подчеркивания
+            if (!c.isLetterOrDigit() && c != '-' && c != '_') break
+            endIndex++
         }
 
         if (endIndex <= 1) return null
-        return substring(1, endIndex)
+        return trimmed.substring(1, endIndex)
     }
 }
