@@ -30,6 +30,7 @@ internal fun TrackDto.toDomain(): Track =
 
 internal fun UserDto.toDomain(): User =
     User(
+        permalink = permalink,
         urn = urn,
         name = username,
         avatarUrl = avatarUrl,

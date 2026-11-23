@@ -27,6 +27,7 @@ fun ItemsCollection<Track>.toUi(): LoadingCollection<TrackItem> =
 
 fun User.toUi(): UiUser =
     UiUser(
+        permalink = permalink,
         urn = urn,
         name = name,
         avatarUrl = avatarUrl

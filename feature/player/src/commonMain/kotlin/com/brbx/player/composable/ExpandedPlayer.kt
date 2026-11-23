@@ -1901,10 +1901,12 @@ private fun ExpandedPlayerPreview() =
                 body = "dicunt",
                 timestamp = "mazim",
                 user = UiUser(
+                    permalink = "",
                     urn = "graecis",
                     name = "Jacklyn Slater",
                     avatarUrl = "https://duckduckgo.com/?q=molestie",
                 ),
+                id = "",
             )
         },
         trackProvider = {

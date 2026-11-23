@@ -80,6 +80,7 @@ import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import echoflow.feature.player.generated.resources.Res
 import echoflow.feature.player.generated.resources.post_comment_exception_label
 import echoflow.feature.player.generated.resources.write_comment_label
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
@@ -280,7 +281,7 @@ private fun CommentsListSection(
     ) {
         items(
             items = paginationState.items,
-            key = { "${it.user.urn}_${it.timestamp}_${it.body.hashCode()}" }
+            key = { it.id }
         ) { comment ->
             ExpressiveCommentItem(
                 commentProvider = { comment },
@@ -291,7 +292,7 @@ private fun CommentsListSection(
 }
 
 // =========================================================================
-// EXPRESSIVE COMMENT ITEM
+// EXPRESSIVE COMMENT ITEM & REPLIES
 // =========================================================================
 
 @Composable
@@ -299,13 +300,53 @@ private fun ExpressiveCommentItem(
     commentProvider: () -> UiComment,
     onTimestampClick: () -> Unit,
     modifier: Modifier = Modifier,
-) =
-    ExpressiveCommentItemContainer(modifier) {
-        ExpressiveCommentItemContent(
-            commentProvider = commentProvider,
-            onTimestampClick = onTimestampClick,
-        )
+) {
+    val hasReplies by rememberDerivedStateOf(commentProvider) { commentProvider().replies.isNotEmpty() }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(mDimens.micro4)
+    ) {
+        ExpressiveCommentItemContainer {
+            ExpressiveCommentItemContent(
+                commentProvider = commentProvider,
+                onTimestampClick = onTimestampClick,
+            )
+        }
+
+        if (hasReplies) {
+            CommentRepliesSection(
+                repliesProvider = { commentProvider().replies },
+                onTimestampClick = onTimestampClick
+            )
+        }
     }
+}
+
+@Composable
+private fun CommentRepliesSection(
+    repliesProvider: () -> ImmutableList<UiComment>,
+    onTimestampClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val replies by rememberDerivedStateOf(repliesProvider) { repliesProvider() }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = mDimens.macro4),
+        verticalArrangement = Arrangement.spacedBy(mDimens.micro4)
+    ) {
+        replies.forEach { reply ->
+            ExpressiveCommentItemContainer {
+                ExpressiveCommentItemContent(
+                    commentProvider = { reply },
+                    onTimestampClick = onTimestampClick
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun ExpressiveCommentItemContainer(

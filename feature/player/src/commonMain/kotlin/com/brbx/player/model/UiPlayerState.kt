@@ -79,7 +79,9 @@ data class CommentsState(
 
 @Immutable
 data class UiComment(
+    val id: String,
     val body: String,
     val timestamp: String,
     val user: UiUser,
+    val replies: ImmutableList<UiComment> = persistentListOf(),
 )

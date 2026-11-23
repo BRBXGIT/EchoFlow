@@ -8,6 +8,7 @@ import com.brbx.domain.pagination.Paginator
 import com.brbx.domain.use_case.GetTrackCommentsUseCase
 import com.brbx.domain.use_case.PostCommentForTrackUseCase
 import com.brbx.feature_common.model.UiPaginationState
+import com.brbx.feature_common.model.UiUser
 import com.brbx.feature_common.model.toUi
 import com.brbx.mvi_core.helpers.launchAction
 import com.brbx.mvi_core.helpers.state
@@ -15,6 +16,9 @@ import com.brbx.player.model.CommentsState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.UiComment
 import com.brbx.player.model.formatDuration
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -92,21 +96,24 @@ internal class CommentsDelegateImpl(
             if (trackUrn == null) return@collectLatest
 
             commentsPaginator = getCommentsUseCase(trackUrn)
-            val sortedPaginationFlow = commentsPaginator.state
+
+            // Для Artwork: флоу с сортировкой по позиции в треке (не ломаем текущую логику)
+            val audioPositionSortedFlow = commentsPaginator.state
                 .map { it.copy(items = it.items.sortedBy(Comment::timestamp)) }
                 .distinctUntilChanged()
 
             coroutineScope {
-                launch { syncPaginationToUi(sortedPaginationFlow) }
+                // Для UI: отдаем сырой стейт из пагинатора (он уже отсортирован API по актуальности)
+                launch { syncPaginationToUi(commentsPaginator.state) }
                 commentsPaginator.loadNext()
-                observeCommentsRotation(commentsPaginator, sortedPaginationFlow)
+                observeCommentsRotation(commentsPaginator, audioPositionSortedFlow)
             }
         }
     }
 
     private suspend fun syncPaginationToUi(flow: Flow<PaginationState<Comment>>) =
         flow.collectLatest { paginationState ->
-            reduceComments { copy(pagination = paginationState.toUi()) }
+            reduceComments { copy(pagination = paginationState.toThreadedUi()) }
         }
 
     // =========================================================================
@@ -243,7 +250,7 @@ internal class CommentsDelegateImpl(
         ).milliseconds
 
     // =========================================================================
-    // State & Mappers
+    // State & Mappers & Replies Logic
     // =========================================================================
 
     private fun updateActiveComment(comment: Comment?) {
@@ -254,13 +261,96 @@ internal class CommentsDelegateImpl(
 
     private fun resetCommentsState() = reduceComments { CommentsState() }
 
-    private fun PaginationState<Comment>.toUi(): UiPaginationState<UiComment> =
-        toUi { it.toUiComment() }
+    private fun PaginationState<Comment>.toThreadedUi(): UiPaginationState<UiComment> =
+        UiPaginationState(
+            items = items.toThreadedUiComments(),
+            exception = exception,
+            isLoading = isLoading,
+            isRefreshing = isRefreshing,
+            endReached = endReached,
+        )
 
+    private fun List<Comment>.toThreadedUiComments(): ImmutableList<UiComment> {
+        val rawUiComments = this.map { it.toUiComment() }
+        val rootList = mutableListOf<UiComment>()
+        val replyMap = mutableMapOf<String, MutableList<UiComment>>()
+
+        for (i in rawUiComments.indices) {
+            val comment = rawUiComments[i]
+            val mention = comment.body.extractMention()
+            var parentFound = false
+
+            if (mention != null) {
+                var parent: UiComment? = null
+
+                // Ищем родителя сначала в более старых (API отдает новые первыми)
+                for (j in i + 1 until rawUiComments.size) {
+                    if (rawUiComments[j].user.matchesMention(mention)) {
+                        parent = rawUiComments[j]
+                        break
+                    }
+                }
+                // Если не нашли, ищем среди более новых
+                if (parent == null) {
+                    for (j in i - 1 downTo 0) {
+                        if (rawUiComments[j].user.matchesMention(mention)) {
+                            parent = rawUiComments[j]
+                            break
+                        }
+                    }
+                }
+
+                if (parent != null) {
+                    replyMap.getOrPut(parent.id) { mutableListOf() }.add(comment)
+                    parentFound = true
+                }
+            }
+
+            if (!parentFound) {
+                rootList.add(comment)
+            }
+        }
+
+        return rootList.map { root ->
+            val replies = replyMap[root.id]
+            if (replies != null) {
+                // Разворачиваем реплаи, чтобы они шли сверху вниз хронологически
+                root.copy(replies = replies.reversed().toPersistentList())
+            } else {
+                root
+            }
+        }.toPersistentList()
+    }
+
+    // Вспомогательная функция для надежной проверки (сравниваем и с тегом, и с именем)
+    private fun UiUser.matchesMention(mention: String): Boolean {
+        return permalink.equals(mention, ignoreCase = true) ||
+                name.equals(mention, ignoreCase = true)
+    }
+
+    // Твой старый маппер внутри делегата, куда нужно добавить permalink
     private fun Comment.toUiComment(): UiComment =
         UiComment(
+            id = "${user.urn}_${timestamp}_${body.hashCode()}",
             body = body,
             timestamp = timestamp.formatDuration(),
-            user = user.toUi(),
+            user = user.toUi(), // Убедись, что toUi() теперь прокидывает permalink
+            replies = persistentListOf()
         )
+
+    private fun String.extractMention(): String? {
+        if (!startsWith("@")) return null
+        val spaceIndex = indexOf(' ')
+        val colonIndex = indexOf(':')
+
+        val endIndex = when {
+            spaceIndex != -1 && colonIndex != -1 -> minOf(spaceIndex, colonIndex)
+            spaceIndex != -1 -> spaceIndex
+            colonIndex != -1 -> colonIndex
+            else -> length
+        }
+
+        if (endIndex <= 1) return null
+        return substring(1, endIndex)
+    }
 }

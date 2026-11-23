@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class UserDto(
+    val permalink: String,
     val urn: String,
     val username: String,
     @SerialName("avatar_url") val avatarUrl: String? = null,
