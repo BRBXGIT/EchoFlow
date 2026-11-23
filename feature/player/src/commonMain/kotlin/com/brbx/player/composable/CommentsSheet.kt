@@ -419,7 +419,7 @@ private fun CommentAuthorText(
     nameProvider: () -> String,
     modifier: Modifier = Modifier,
 ) {
-    val color = mColors.onPrimary
+    val color = mColors.primary
     val fontFamily = gFlexFontFamily()
 
     EllipsedText(
