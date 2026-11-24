@@ -315,7 +315,7 @@ private fun CommentsListSection(
             key = { it.id },
         ) { comment ->
             CommentItemWithReplies(
-                commentProvider = { comment },
+                comment = comment,
                 onTimestampClick = onTimestampClick,
                 onReplyClick = { /* TODO */ },
             )
@@ -329,24 +329,24 @@ private fun CommentsListSection(
 
 @Composable
 private fun CommentItemWithReplies(
-    commentProvider: () -> UiComment,
+    comment: UiComment,
     onTimestampClick: (String) -> Unit,
     onReplyClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val replies = commentProvider().replies
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(mDimens.micro4),
     ) {
         RootCommentItemContainer {
             CommentItemContent(
-                commentProvider = commentProvider,
+                comment = comment,
                 onTimestampClick = onTimestampClick,
                 onReplyClick = onReplyClick,
             )
         }
 
+        val replies = comment.replies
         if (replies.isNotEmpty()) {
             CommentRepliesSection(
                 repliesProvider = { replies },
@@ -423,7 +423,7 @@ private fun RepliesCommonContent(
         replies.forEach { reply ->
             ReplyItemContainer {
                 CommentItemContent(
-                    commentProvider = { reply },
+                    comment = reply,
                     onTimestampClick = onTimestampClick,
                     onReplyClick = onReplyClick,
                 )
@@ -575,18 +575,18 @@ private fun CommentSurfaceContainer(
 
 @Composable
 private fun RowScope.CommentItemContent(
-    commentProvider: () -> UiComment,
+    comment: UiComment,
     onTimestampClick: (String) -> Unit,
     onReplyClick: () -> Unit,
 ) {
-    CommentAvatar(commentProvider)
+    CommentAvatar(comment.user.avatarUrl)
 
     Column(
         modifier = Modifier.weight(1f),
         verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
     ) {
-        CommentHeaderRow(commentProvider, onTimestampClick)
-        CommentBodyText(commentProvider)
+        CommentHeaderRow(commentProvider = { comment }, onTimestampClick)
+        CommentBodyText(comment.body, onMentionClick = { /* TODO */ })
         CommentReplyButton(onReplyClick)
     }
 }
@@ -597,11 +597,11 @@ private fun RowScope.CommentItemContent(
 
 @Composable
 private fun CommentAvatar(
-    commentProvider: () -> UiComment,
+    avatar: String?,
     modifier: Modifier = Modifier,
 ) =
     EchoFlowRemoteImage(
-        model = commentProvider().user.avatarUrl,
+        model = avatar,
         modifier = modifier
             .size(mDimens.macro6)
             .clip(CircleShape)
@@ -702,17 +702,13 @@ private fun CommentTimestampTextContent(commentProvider: () -> UiComment) {
     )
 }
 
-// TODO Change shape of ripple by clicking on mention
 @Composable
 private fun CommentBodyText(
-    commentProvider: () -> UiComment,
+    text: String,
     modifier: Modifier = Modifier,
-    onMentionClick: (String) -> Unit = {}
+    onMentionClick: (String) -> Unit,
 ) {
-    val text = commentProvider().body
     val mentionColor = mColors.secondary
-    val pressedBackgroundColor = mentionColor.copy(alpha = 0.15f)
-
     val annotatedString = buildAnnotatedString {
         val mentionRegex = Regex("@[\\w-]+")
         var lastIndex = 0
@@ -724,9 +720,6 @@ private fun CommentBodyText(
                     style = SpanStyle(
                         color = mentionColor,
                         fontWeight = FontWeight.SemiBold
-                    ),
-                    pressedStyle = SpanStyle(
-                        background = pressedBackgroundColor
                     )
                 ),
                 linkInteractionListener = { link ->
@@ -734,13 +727,12 @@ private fun CommentBodyText(
                 }
             )
             withLink(linkAnnotation) {
-                append("\u2009${matchResult.value}\u2009")
+                append(matchResult.value)
             }
             lastIndex = matchResult.range.last + 1
         }
         append(text.substring(lastIndex))
     }
-
     Text(
         text = annotatedString,
         color = LocalContentColor.current,
