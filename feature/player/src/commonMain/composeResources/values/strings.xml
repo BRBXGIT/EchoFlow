@@ -3,4 +3,11 @@
 
     <string name="write_comment_label">Write comment...</string>
     <string name="post_comment_exception_label">Failed to send comment</string>
+
+    <string name="comment_reply_label">Reply</string>
+    <string name="comment_hide_replies_label">Hide replies</string>
+
+    <plurals name="comment_show_replies_format_label">
+        <item quantity="other">Show %1$d replies</item>
+    </plurals>
 </resources>

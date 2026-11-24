@@ -3,4 +3,14 @@
 
     <string name="write_comment_label">Написать комментарий...</string>
     <string name="post_comment_exception_label">Не удалось отправить комментарий</string>
+
+    <string name="comment_reply_label">Ответить</string>
+    <string name="comment_hide_replies_label">Скрыть ответы</string>
+
+    <plurals name="comment_show_replies_format_label">
+        <item quantity="one">Показать %1$d ответ</item>
+        <item quantity="few">Показать %1$d ответа</item>
+        <item quantity="many">Показать %1$d ответов</item>
+        <item quantity="other">Показать %1$d ответов</item>
+    </plurals>
 </resources>
