@@ -1,6 +1,7 @@
 package com.brbx.player.view_model
 
 import com.brbx.domain.model.comment.Comment
+import com.brbx.domain.model.common.User
 import com.brbx.domain.model.common.onException
 import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.pagination.PaginationState
@@ -8,7 +9,6 @@ import com.brbx.domain.pagination.Paginator
 import com.brbx.domain.use_case.GetTrackCommentsUseCase
 import com.brbx.domain.use_case.PostCommentForTrackUseCase
 import com.brbx.feature_common.model.UiPaginationState
-import com.brbx.feature_common.model.UiUser
 import com.brbx.feature_common.model.toUi
 import com.brbx.mvi_core.helpers.launchAction
 import com.brbx.mvi_core.helpers.state
@@ -17,7 +17,6 @@ import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.UiComment
 import com.brbx.player.model.formatDuration
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
@@ -71,9 +70,16 @@ internal class CommentsDelegateImpl(
         }
     }
 
+    // =========================================================================
+    // Intent Handlers
+    // =========================================================================
+
     private fun loadNextComments() = launchAction(dispatcherDefault) {
         commentsPaginator.loadNext()
     }
+
+    private fun toggleSheet() =
+        reduceComments { copy(isCommentsSheetVisible = !isCommentsSheetVisible) }
 
     private fun postComment(comment: String) = state.currentTrackUrn?.let { urn ->
         reduceComments { copy(hasPostCommentException = false) }
@@ -81,14 +87,18 @@ internal class CommentsDelegateImpl(
             postCommentUseCase(
                 trackUrn = urn,
                 comment = comment,
-                timestamp = state.progress.currentPositionMs
+                timestamp = state.progress.currentPositionMs,
             ) onException {
                 reduceComments { copy(hasPostCommentException = true) }
+            } onSuccess {
+                commentsPaginator.refresh()
             }
         }
     }
 
-    private fun toggleSheet() = reduceComments { copy(isCommentsSheetVisible = !isCommentsSheetVisible) }
+    // =========================================================================
+    // Track Change Observer
+    // =========================================================================
 
     private fun observeTrackChanges() = launchAction(dispatcherDefault) {
         stateFlowMappedByUrn().collectLatest { trackUrn ->
@@ -97,16 +107,14 @@ internal class CommentsDelegateImpl(
 
             commentsPaginator = getCommentsUseCase(trackUrn)
 
-            // Для Artwork: флоу с сортировкой по позиции в треке (не ломаем текущую логику)
-            val audioPositionSortedFlow = commentsPaginator.state
+            val positionSortedFlow = commentsPaginator.state
                 .map { it.copy(items = it.items.sortedBy(Comment::timestamp)) }
                 .distinctUntilChanged()
 
             coroutineScope {
-                // Для UI: отдаем сырой стейт из пагинатора (он уже отсортирован API по актуальности)
                 launch { syncPaginationToUi(commentsPaginator.state) }
                 commentsPaginator.loadNext()
-                observeCommentsRotation(commentsPaginator, audioPositionSortedFlow)
+                observeCommentsRotation(commentsPaginator, positionSortedFlow)
             }
         }
     }
@@ -117,7 +125,7 @@ internal class CommentsDelegateImpl(
         }
 
     // =========================================================================
-    // Comment rotation
+    // Comment Rotation (Artwork overlay during playback)
     // =========================================================================
 
     private suspend fun observeCommentsRotation(
@@ -177,12 +185,14 @@ internal class CommentsDelegateImpl(
                     shownComments = shownComments,
                 )
 
-                if (comment != null) {
-                    lastShownTimestamp = comment.timestamp
-                    shownComments.add(comment)
-                    updateActiveComment(comment)
-                } else if (lastShownTimestamp > 0L && positionMs - lastShownTimestamp > MaxCommentLagMs) {
-                    updateActiveComment(null)
+                when {
+                    comment != null -> {
+                        lastShownTimestamp = comment.timestamp
+                        shownComments.add(comment)
+                        updateActiveComment(comment)
+                    }
+                    lastShownTimestamp > 0L && positionMs - lastShownTimestamp > MaxCommentLagMs ->
+                        updateActiveComment(null)
                 }
             }
         }
@@ -238,9 +248,7 @@ internal class CommentsDelegateImpl(
         val closest = lastOrNull { comment ->
             comment.timestamp in minTimestampMs..positionMs && comment !in exclude
         } ?: return null
-
-        val isTooFarBehind = positionMs - closest.timestamp > MaxCommentLagMs
-        return if (isTooFarBehind) null else closest
+        return if (positionMs - closest.timestamp > MaxCommentLagMs) null else closest
     }
 
     private fun randomDisplayDuration(): Duration =
@@ -250,16 +258,20 @@ internal class CommentsDelegateImpl(
         ).milliseconds
 
     // =========================================================================
-    // State & Mappers & Replies Logic
+    // State Helpers
     // =========================================================================
 
     private fun updateActiveComment(comment: Comment?) {
-        val uiComment = comment?.toUiComment()
+        val uiComment = comment?.toUi()
         if (state.comments.activeComment == uiComment) return
         reduceComments { copy(activeComment = uiComment) }
     }
 
     private fun resetCommentsState() = reduceComments { CommentsState() }
+
+    // =========================================================================
+    // Threaded Comment Mapping
+    // =========================================================================
 
     private fun PaginationState<Comment>.toThreadedUi(): UiPaginationState<UiComment> =
         UiPaginationState(
@@ -270,76 +282,114 @@ internal class CommentsDelegateImpl(
             endReached = endReached,
         )
 
+    /**
+     * Groups a flat API comment list into a clean 2-level threaded structure.
+     *
+     * In SoundCloud API:
+     * - Replies always start with an "@mention".
+     * - Replies inherit the exact track [Comment.timestamp] of the comment they reply to.
+     * - SoundCloud returns replies immediately following the parent comment or previous replies in that thread.
+     *
+     * When linking each reply to its parent:
+     * 1. Direct author match: searches backward for a preceding comment whose author matches the mention.
+     *    Prioritizes comments sharing the exact same track audio timestamp.
+     * 2. Sibling fallback: searches backward for an earlier reply to the same mention (e.g. multiple users
+     *    replying to an author whose original comment was deleted).
+     * 3. Track timestamp & Contiguity fallback: if the immediately preceding comment has the exact same
+     *    track timestamp, they belong to the same conversation thread (fixes cases where a user renamed their
+     *    handle or participants replied to each other inside the thread).
+     */
     private fun List<Comment>.toThreadedUiComments(): ImmutableList<UiComment> {
-        val rawUiComments = this.map { it.toUiComment() }
+        val rawUi = map { it.toUi() }
+        val parentMap = buildParentMap(comments = this)
+        return buildThreadedList(comments = rawUi, parentMap = parentMap)
+    }
 
+    private fun buildParentMap(comments: List<Comment>): Map<String, String> {
         val parentMap = mutableMapOf<String, String>()
 
-        for (i in rawUiComments.indices) {
-            val comment = rawUiComments[i]
-            val mention = comment.body.extractMention()
+        for (i in comments.indices) {
+            val comment = comments[i]
+            val mention = comment.body.extractMention() ?: continue
 
-            if (mention != null) {
-                var parent: UiComment? = null
+            val parentUrn = findParentUrn(
+                comments = comments,
+                currentIndex = i,
+                mention = mention,
+            ) ?: continue
 
-                // 1. Ищем настоящего родителя.
-                // API SoundCloud возвращает ответы СРАЗУ ПОСЛЕ родительского комментария.
-                // Значит, родитель всегда находится ДО текущего ответа в списке (j < i).
-                for (j in i - 1 downTo 0) {
-                    if (rawUiComments[j].user.matchesMention(mention)) {
-                        parent = rawUiComments[j]
-                        break
-                    }
-                }
-
-                // 2. Если родитель не найден (он на другой странице или удален),
-                // мы ищем ДРУГОЙ ответ этому же пользователю ДО текущего комментария,
-                // чтобы сгруппировать всех "сирот" в одну ветку под первым загруженным ответом.
-                if (parent == null) {
-                    for (j in i - 1 downTo 0) {
-                        val otherMention = rawUiComments[j].body.extractMention()
-                        if (otherMention != null && otherMention.equals(mention, ignoreCase = true)) {
-                            parent = rawUiComments[j]
-                            break
-                        }
-                    }
-                }
-
-                // 3. Защита от циклических зависимостей
-                // (При поиске только j < i циклы алгоритмически невозможны, но оставляем для надежности)
-                if (parent != null) {
-                    var isCycle = false
-                    var currId: String? = parent.id
-
-                    while (currId != null) {
-                        if (currId == comment.id) {
-                            isCycle = true
-                            break
-                        }
-                        currId = parentMap[currId]
-                    }
-
-                    if (!isCycle) {
-                        parentMap[comment.id] = parent.id
-                    }
-                }
+            if (!isCycle(childUrn = comment.urn, candidateParentUrn = parentUrn, parentMap = parentMap)) {
+                parentMap[comment.urn] = parentUrn
             }
         }
 
-        val rootList = mutableListOf<UiComment>()
+        return parentMap
+    }
+
+    private fun findParentUrn(
+        comments: List<Comment>,
+        currentIndex: Int,
+        mention: String,
+    ): String? {
+        val currentTs = comments[currentIndex].timestamp
+
+        for (j in currentIndex - 1 downTo 0) {
+            if (comments[j].timestamp == currentTs && comments[j].user.matchesMention(mention)) {
+                return comments[j].urn
+            }
+        }
+
+        for (j in currentIndex - 1 downTo 0) {
+            if (comments[j].user.matchesMention(mention)) {
+                return comments[j].urn
+            }
+        }
+
+        for (j in currentIndex - 1 downTo 0) {
+            val siblingMention = comments[j].body.extractMention()
+            if (siblingMention != null && siblingMention.equals(mention, ignoreCase = true) && comments[j].timestamp == currentTs) {
+                return comments[j].urn
+            }
+        }
+
+        for (j in currentIndex - 1 downTo 0) {
+            val siblingMention = comments[j].body.extractMention()
+            if (siblingMention != null && siblingMention.equals(mention, ignoreCase = true)) {
+                return comments[j].urn
+            }
+        }
+
+        if (currentIndex > 0 && comments[currentIndex - 1].timestamp == currentTs) {
+            return comments[currentIndex - 1].urn
+        }
+
+        return null
+    }
+
+    private fun isCycle(
+        childUrn: String,
+        candidateParentUrn: String,
+        parentMap: Map<String, String>,
+    ): Boolean {
+        var current: String? = candidateParentUrn
+        while (current != null) {
+            if (current == childUrn) return true
+            current = parentMap[current]
+        }
+        return false
+    }
+
+    private fun buildThreadedList(
+        comments: List<UiComment>,
+        parentMap: Map<String, String>,
+    ): ImmutableList<UiComment> {
         val replyMap = mutableMapOf<String, MutableList<UiComment>>()
+        val rootList = mutableListOf<UiComment>()
 
-        for (comment in rawUiComments) {
-            val currentParentId = parentMap[comment.id]
-
-            if (currentParentId != null) {
-                var rootId: String = currentParentId
-                val visited = mutableSetOf<String>(comment.id)
-
-                while (parentMap[rootId] != null && visited.add(rootId)) {
-                    rootId = parentMap[rootId]!!
-                }
-
+        for (comment in comments) {
+            val parentId = parentMap[comment.id]
+            if (parentId != null) {
+                val rootId = resolveRoot(parentId, parentMap)
                 replyMap.getOrPut(rootId) { mutableListOf() }.add(comment)
             } else {
                 rootList.add(comment)
@@ -348,43 +398,42 @@ internal class CommentsDelegateImpl(
 
         return rootList.map { root ->
             val replies = replyMap[root.id]
-            if (replies != null) {
-                root.copy(replies = replies.toPersistentList())
-            } else {
-                root
-            }
+            if (replies != null) root.copy(replies = replies.toPersistentList()) else root
         }.toPersistentList()
     }
 
-    // Вспомогательная функция для надежной проверки (сравниваем и с тегом, и с именем)
-    private fun UiUser.matchesMention(mention: String): Boolean {
-        return permalink.equals(mention, ignoreCase = true) ||
-                name.equals(mention, ignoreCase = true)
+    private fun resolveRoot(startId: String, parentMap: Map<String, String>): String {
+        var current = startId
+        val visited = mutableSetOf<String>()
+        while (true) {
+            val next = parentMap[current] ?: return current
+            if (!visited.add(current)) return current
+            current = next
+        }
     }
 
-    // Твой старый маппер внутри делегата, куда нужно добавить permalink
-    private fun Comment.toUiComment(): UiComment =
+    // =========================================================================
+    // Mappers & Helpers
+    // =========================================================================
+
+    private fun Comment.toUi() =
         UiComment(
-            id = "${user.urn}_${timestamp}_${body.hashCode()}",
+            id = urn,
             body = body,
             timestamp = timestamp.formatDuration(),
-            user = user.toUi(), // Убедись, что toUi() теперь прокидывает permalink
-            replies = persistentListOf()
+            user = user.toUi(),
         )
 
+    private fun User.matchesMention(mention: String) =
+        permalink.equals(mention, ignoreCase = true) || name.equals(mention, ignoreCase = true)
+
     private fun String.extractMention(): String? {
-        val trimmed = this.trimStart()
+        val trimmed = trimStart()
         if (!trimmed.startsWith("@")) return null
-
-        var endIndex = 1
-        while (endIndex < trimmed.length) {
-            val c = trimmed[endIndex]
-            // Допускаем только буквы, цифры, дефисы и подчеркивания
-            if (!c.isLetterOrDigit() && c != '-' && c != '_') break
-            endIndex++
+        var end = 1
+        while (end < trimmed.length && (trimmed[end].isLetterOrDigit() || trimmed[end] == '-' || trimmed[end] == '_')) {
+            end++
         }
-
-        if (endIndex <= 1) return null
-        return trimmed.substring(1, endIndex)
+        return if (end > 1) trimmed.substring(1, end) else null
     }
 }

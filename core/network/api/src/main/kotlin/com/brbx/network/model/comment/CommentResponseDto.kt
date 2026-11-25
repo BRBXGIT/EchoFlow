@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class CommentResponseDto(
+    val urn: String,
     val body: String,
     val timestamp: Long,
     val user: UserDto,

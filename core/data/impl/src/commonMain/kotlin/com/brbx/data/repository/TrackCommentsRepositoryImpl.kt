@@ -31,6 +31,7 @@ internal class TrackCommentsRepositoryImpl(
 
     private fun CommentResponseDto.toDomain() =
         Comment(
+            urn = urn,
             body = body,
             timestamp = timestamp,
             user = user.toDomain(),
