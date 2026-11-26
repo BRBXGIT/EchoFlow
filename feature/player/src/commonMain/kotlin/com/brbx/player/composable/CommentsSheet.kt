@@ -107,12 +107,9 @@ import echoflow.feature.player.generated.resources.comment_show_replies_format_l
 import echoflow.feature.player.generated.resources.post_comment_exception_label
 import echoflow.feature.player.generated.resources.write_comment_label
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
@@ -236,9 +233,8 @@ private fun BoxScope.CommentsSheetContent(
     val isInputVisible = remember { mutableStateOf(true) }
     val inputState = rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
-    } // TODO
-    val focusRequests = remember { Channel<Unit>(Channel.CONFLATED) }
-    val focusRequestsFlow = remember(focusRequests) { focusRequests.receiveAsFlow() }
+    }
+    val shouldRequestFocus = remember { mutableStateOf(false) }
 
     ClearFocusOnImeHideEffect()
 
@@ -280,7 +276,7 @@ private fun BoxScope.CommentsSheetContent(
                             text = replyPrefix,
                             selection = TextRange(replyPrefix.length),
                         )
-                        focusRequests.trySend(Unit)
+                        shouldRequestFocus.value = true
                     }
                 },
                 modifier = Modifier.fillMaxSize(),
@@ -292,7 +288,8 @@ private fun BoxScope.CommentsSheetContent(
         isVisibleProvider = { isInputVisible.value },
         hasErrorProvider = hasPostExceptionProvider,
         inputValueProvider = { inputState.value },
-        focusRequests = focusRequestsFlow,
+        shouldRequestFocusProvider = { shouldRequestFocus.value },
+        onFocusRequested = { shouldRequestFocus.value = false },
         onInputValueChange = { inputState.value = it },
         onSendComment = { dispatchIntent(PlayerIntent.Comments.PostComment(it)) },
         modifier = Modifier.align(Alignment.BottomCenter)
@@ -844,7 +841,8 @@ private fun FloatingInputOverlay(
     isVisibleProvider: () -> Boolean,
     hasErrorProvider: () -> Boolean,
     inputValueProvider: () -> TextFieldValue,
-    focusRequests: Flow<Unit>,
+    shouldRequestFocusProvider: () -> Boolean,
+    onFocusRequested: () -> Unit,
     onInputValueChange: (TextFieldValue) -> Unit,
     onSendComment: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -853,7 +851,8 @@ private fun FloatingInputOverlay(
         FloatingInputOverlayContent(
             hasErrorProvider = hasErrorProvider,
             inputValueProvider = inputValueProvider,
-            focusRequests = focusRequests,
+            shouldRequestFocusProvider = shouldRequestFocusProvider,
+            onFocusRequested = onFocusRequested,
             onInputValueChange = onInputValueChange,
             onSendComment = onSendComment,
         )
@@ -883,7 +882,8 @@ private fun FloatingInputOverlayContainer(
 private fun FloatingInputOverlayContent(
     hasErrorProvider: () -> Boolean,
     inputValueProvider: () -> TextFieldValue,
-    focusRequests: Flow<Unit>,
+    shouldRequestFocusProvider: () -> Boolean,
+    onFocusRequested: () -> Unit,
     onInputValueChange: (TextFieldValue) -> Unit,
     onSendComment: (String) -> Unit,
 ) =
@@ -900,7 +900,8 @@ private fun FloatingInputOverlayContent(
         CommentInputErrorLabel(isVisibleProvider = hasErrorProvider)
         GeminiStyleCommentInput(
             valueProvider = inputValueProvider,
-            focusRequests = focusRequests,
+            shouldRequestFocusProvider = shouldRequestFocusProvider,
+            onFocusRequested = onFocusRequested,
             onValueChange = onInputValueChange,
             onSend = onSendComment,
         )
@@ -976,7 +977,8 @@ private fun CommentInputErrorLabelContent() {
 @Composable
 private fun GeminiStyleCommentInput(
     valueProvider: () -> TextFieldValue,
-    focusRequests: Flow<Unit>,
+    shouldRequestFocusProvider: () -> Boolean,
+    onFocusRequested: () -> Unit,
     onValueChange: (TextFieldValue) -> Unit,
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -1000,7 +1002,8 @@ private fun GeminiStyleCommentInput(
     GeminiStyleCommentInputContainer(modifier = modifier) {
         GeminiStyleCommentInputContent(
             valueProvider = valueProvider,
-            focusRequests = focusRequests,
+            shouldRequestFocusProvider = shouldRequestFocusProvider,
+            onFocusRequested = onFocusRequested,
             isSendVisibleProvider = { isSendVisible.value },
             onValueChange = onValueChange,
             onSend = {
@@ -1047,14 +1050,16 @@ private fun GeminiStyleCommentInputContainer(
 @Composable
 private fun RowScope.GeminiStyleCommentInputContent(
     valueProvider: () -> TextFieldValue,
-    focusRequests: Flow<Unit>,
+    shouldRequestFocusProvider: () -> Boolean,
+    onFocusRequested: () -> Unit,
     isSendVisibleProvider: () -> Boolean,
     onValueChange: (TextFieldValue) -> Unit,
     onSend: () -> Unit,
 ) {
     InputTextField(
         valueProvider = valueProvider,
-        focusRequests = focusRequests,
+        shouldRequestFocusProvider = shouldRequestFocusProvider,
+        onFocusRequested = onFocusRequested,
         onValueChange = onValueChange,
         modifier = Modifier
             .weight(1f)
@@ -1071,19 +1076,22 @@ private fun RowScope.GeminiStyleCommentInputContent(
 @Composable
 private fun InputTextField(
     valueProvider: () -> TextFieldValue,
-    focusRequests: Flow<Unit>,
+    shouldRequestFocusProvider: () -> Boolean,
+    onFocusRequested: () -> Unit,
     onValueChange: (TextFieldValue) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val value = valueProvider()
+    val shouldRequestFocus = shouldRequestFocusProvider()
     val contentColor = LocalContentColor.current
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    LaunchedEffect(focusRequests) {
-        focusRequests.collect {
+    LaunchedEffect(shouldRequestFocus) {
+        if (shouldRequestFocus) {
             focusRequester.requestFocus()
             keyboardController?.show()
+            onFocusRequested()
         }
     }
 
