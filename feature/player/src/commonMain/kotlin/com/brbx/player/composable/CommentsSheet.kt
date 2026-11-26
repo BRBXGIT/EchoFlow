@@ -781,7 +781,7 @@ private fun CommentBodyText(
     Text(
         text = annotatedString,
         color = LocalContentColor.current,
-        style = mTypography.bodyMedium.copy(fontFamily = gFlexFontFamily()),
+        style = mTypography.bodyMedium,
         modifier = modifier,
     )
 }
