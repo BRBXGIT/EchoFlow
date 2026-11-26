@@ -22,10 +22,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -65,15 +67,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSheet
@@ -107,8 +109,10 @@ import echoflow.feature.player.generated.resources.write_comment_label
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
@@ -118,6 +122,7 @@ import kotlin.time.Duration.Companion.milliseconds
 // =========================================================================
 
 private const val RepliesCollapseThreshold = 4
+private val MentionRegex = Regex("@[\\w-]+")
 
 // =========================================================================
 // COLORS CONFIGURATION
@@ -232,6 +237,10 @@ private fun BoxScope.CommentsSheetContent(
     val inputState = rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
     } // TODO
+    val focusRequests = remember { Channel<Unit>(Channel.CONFLATED) }
+    val focusRequestsFlow = remember(focusRequests) { focusRequests.receiveAsFlow() }
+
+    ClearFocusOnImeHideEffect()
 
     val scrollConnection = remember {
         object : NestedScrollConnection {
@@ -271,6 +280,7 @@ private fun BoxScope.CommentsSheetContent(
                             text = replyPrefix,
                             selection = TextRange(replyPrefix.length),
                         )
+                        focusRequests.trySend(Unit)
                     }
                 },
                 modifier = Modifier.fillMaxSize(),
@@ -282,10 +292,30 @@ private fun BoxScope.CommentsSheetContent(
         isVisibleProvider = { isInputVisible.value },
         hasErrorProvider = hasPostExceptionProvider,
         inputValueProvider = { inputState.value },
+        focusRequests = focusRequestsFlow,
         onInputValueChange = { inputState.value = it },
         onSendComment = { dispatchIntent(PlayerIntent.Comments.PostComment(it)) },
         modifier = Modifier.align(Alignment.BottomCenter)
     )
+}
+
+@Composable
+private fun ClearFocusOnImeHideEffect() {
+    val density = LocalDensity.current
+    val focusManager = LocalFocusManager.current
+    val imeInsets = WindowInsets.ime
+
+    LaunchedEffect(imeInsets, density) {
+        var wasImeVisible = false
+        snapshotFlow { imeInsets.getBottom(density) > 0 }
+            .distinctUntilChanged()
+            .collect { isImeVisible ->
+                if (wasImeVisible && !isImeVisible) {
+                    focusManager.clearFocus()
+                }
+                wasImeVisible = isImeVisible
+            }
+    }
 }
 
 @Composable
@@ -609,7 +639,7 @@ private fun RowScope.CommentItemContent(
         verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
     ) {
         CommentHeaderRow(commentProvider = { comment }, onTimestampClick)
-        CommentBodyText(comment.body, onMentionClick = { /* TODO */ })
+        CommentBodyText(comment.body)
         CommentReplyButton(
             onReplyClick = { onReplyClick(comment.user.permalink) }
         )
@@ -731,38 +761,31 @@ private fun CommentTimestampTextContent(commentProvider: () -> UiComment) {
 private fun CommentBodyText(
     text: String,
     modifier: Modifier = Modifier,
-    onMentionClick: (String) -> Unit,
 ) {
     val mentionColor = mColors.secondary
-    val annotatedString = buildAnnotatedString {
-        val mentionRegex = Regex("@[\\w-]+")
-        var lastIndex = 0
-        mentionRegex.findAll(text).forEach { matchResult ->
-            append(text.substring(lastIndex, matchResult.range.first))
-            val linkAnnotation = LinkAnnotation.Clickable(
-                tag = matchResult.value,
-                styles = TextLinkStyles(
-                    style = SpanStyle(
+    val annotatedString = remember(text, mentionColor) {
+        buildAnnotatedString {
+            var lastIndex = 0
+            MentionRegex.findAll(text).forEach { matchResult ->
+                append(text.substring(lastIndex, matchResult.range.first))
+                withStyle(
+                    SpanStyle(
                         color = mentionColor,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                ),
-                linkInteractionListener = { link ->
-                    onMentionClick((link as LinkAnnotation.Clickable).tag)
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                ) {
+                    append(matchResult.value)
                 }
-            )
-            withLink(linkAnnotation) {
-                append(matchResult.value)
+                lastIndex = matchResult.range.last + 1
             }
-            lastIndex = matchResult.range.last + 1
+            append(text.substring(lastIndex))
         }
-        append(text.substring(lastIndex))
     }
     Text(
         text = annotatedString,
         color = LocalContentColor.current,
         style = mTypography.bodyMedium.copy(fontFamily = gFlexFontFamily()),
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -821,6 +844,7 @@ private fun FloatingInputOverlay(
     isVisibleProvider: () -> Boolean,
     hasErrorProvider: () -> Boolean,
     inputValueProvider: () -> TextFieldValue,
+    focusRequests: Flow<Unit>,
     onInputValueChange: (TextFieldValue) -> Unit,
     onSendComment: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -829,6 +853,7 @@ private fun FloatingInputOverlay(
         FloatingInputOverlayContent(
             hasErrorProvider = hasErrorProvider,
             inputValueProvider = inputValueProvider,
+            focusRequests = focusRequests,
             onInputValueChange = onInputValueChange,
             onSendComment = onSendComment,
         )
@@ -858,6 +883,7 @@ private fun FloatingInputOverlayContainer(
 private fun FloatingInputOverlayContent(
     hasErrorProvider: () -> Boolean,
     inputValueProvider: () -> TextFieldValue,
+    focusRequests: Flow<Unit>,
     onInputValueChange: (TextFieldValue) -> Unit,
     onSendComment: (String) -> Unit,
 ) =
@@ -874,6 +900,7 @@ private fun FloatingInputOverlayContent(
         CommentInputErrorLabel(isVisibleProvider = hasErrorProvider)
         GeminiStyleCommentInput(
             valueProvider = inputValueProvider,
+            focusRequests = focusRequests,
             onValueChange = onInputValueChange,
             onSend = onSendComment,
         )
@@ -949,6 +976,7 @@ private fun CommentInputErrorLabelContent() {
 @Composable
 private fun GeminiStyleCommentInput(
     valueProvider: () -> TextFieldValue,
+    focusRequests: Flow<Unit>,
     onValueChange: (TextFieldValue) -> Unit,
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -972,6 +1000,7 @@ private fun GeminiStyleCommentInput(
     GeminiStyleCommentInputContainer(modifier = modifier) {
         GeminiStyleCommentInputContent(
             valueProvider = valueProvider,
+            focusRequests = focusRequests,
             isSendVisibleProvider = { isSendVisible.value },
             onValueChange = onValueChange,
             onSend = {
@@ -1018,12 +1047,14 @@ private fun GeminiStyleCommentInputContainer(
 @Composable
 private fun RowScope.GeminiStyleCommentInputContent(
     valueProvider: () -> TextFieldValue,
+    focusRequests: Flow<Unit>,
     isSendVisibleProvider: () -> Boolean,
     onValueChange: (TextFieldValue) -> Unit,
     onSend: () -> Unit,
 ) {
     InputTextField(
         valueProvider = valueProvider,
+        focusRequests = focusRequests,
         onValueChange = onValueChange,
         modifier = Modifier
             .weight(1f)
@@ -1040,11 +1071,21 @@ private fun RowScope.GeminiStyleCommentInputContent(
 @Composable
 private fun InputTextField(
     valueProvider: () -> TextFieldValue,
+    focusRequests: Flow<Unit>,
     onValueChange: (TextFieldValue) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val value = valueProvider()
     val contentColor = LocalContentColor.current
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(focusRequests) {
+        focusRequests.collect {
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    }
 
     val fontFamily = gFlexFontFamily()
     val baseStyle = mTypography.bodyLarge
@@ -1059,7 +1100,7 @@ private fun InputTextField(
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier.focusRequester(focusRequester),
         textStyle = textStyle,
         cursorBrush = SolidColor(mColors.primary),
         maxLines = 4,
