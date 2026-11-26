@@ -369,7 +369,7 @@ internal class CommentsDelegateImpl(
     private fun List<Comment>.toThreadedUiComments(
         baseUi: List<UiComment>,
     ): ImmutableList<UiComment> {
-        if (size == 0) return persistentListOf()
+        if (isEmpty()) return persistentListOf()
         if (size == 1) return baseUi.toPersistentList()
 
         val roots = ArrayList<UiComment>(size)
@@ -441,57 +441,22 @@ internal class CommentsDelegateImpl(
         )
 
     private fun String.extractMentionKey(): String? {
-        var start = 0
-        while (start < length && this[start].isWhitespace()) start++
-        if (start >= length || this[start] != '@') return null
-        val mentionStart = start + 1
-        var end = mentionStart
-        var firstUpperOffset = -1
-        while (end < length) {
-            val c = this[end]
-            val normalized = c.normalizeMentionCharOrNull() ?: break
-            if (firstUpperOffset == -1 && normalized != c) {
-                firstUpperOffset = end
-            }
+        val atIndex = indexOfFirst { !it.isWhitespace() }
+        if (atIndex == -1 || this[atIndex] != '@') return null
+
+        val start = atIndex + 1
+        var end = start
+        while (end < length && this[end].isMentionChar()) {
             end++
         }
-        if (end == mentionStart) return null
-        if (firstUpperOffset == -1) return substring(mentionStart, end)
-        return buildString(end - mentionStart) {
-            append(this@extractMentionKey, mentionStart, firstUpperOffset)
-            for (i in firstUpperOffset until end) {
-                val c = this@extractMentionKey[i]
-                append(c.normalizeMentionCharOrNull() ?: c)
-            }
-        }
+        return if (end > start) substring(start, end).lowercase() else null
     }
 
-    private fun String.toMentionKeyOrNull(): String? {
-        if (isEmpty()) return null
-        var firstUpper = -1
-        for (i in indices) {
-            val c = this[i]
-            val normalized = c.normalizeMentionCharOrNull() ?: return null
-            if (firstUpper == -1 && normalized != c) {
-                firstUpper = i
-            }
-        }
-        if (firstUpper == -1) return this
-        return buildString(length) {
-            append(this@toMentionKeyOrNull, 0, firstUpper)
-            for (i in firstUpper until this@toMentionKeyOrNull.length) {
-                val c = this@toMentionKeyOrNull[i]
-                append(c.normalizeMentionCharOrNull() ?: c)
-            }
-        }
-    }
+    private fun String.toMentionKeyOrNull(): String? =
+        if (isNotEmpty() && all { it.isMentionChar() }) lowercase() else null
 
-    private fun Char.normalizeMentionCharOrNull(): Char? =
-        when (this) {
-            in 'a'..'z', in '0'..'9', '-', '_' -> this
-            in 'A'..'Z' -> (code + 32).toChar()
-            else -> if (code >= 128 && isLetterOrDigit()) uppercaseChar().lowercaseChar() else null
-        }
+    private fun Char.isMentionChar(): Boolean =
+        this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9' || this == '-' || this == '_' || isLetterOrDigit()
 
     private enum class RotationMode { Paused, Playing, Seeking }
 
