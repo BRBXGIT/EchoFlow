@@ -54,6 +54,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
@@ -63,11 +65,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withLink
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
@@ -100,8 +105,10 @@ import echoflow.feature.player.generated.resources.comment_show_replies_format_l
 import echoflow.feature.player.generated.resources.post_comment_exception_label
 import echoflow.feature.player.generated.resources.write_comment_label
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
@@ -222,6 +229,9 @@ private fun BoxScope.CommentsSheetContent(
     onTimestampClick: (String) -> Unit,
 ) {
     val isInputVisible = remember { mutableStateOf(true) }
+    val inputState = rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue())
+    } // TODO
 
     val scrollConnection = remember {
         object : NestedScrollConnection {
@@ -253,6 +263,16 @@ private fun BoxScope.CommentsSheetContent(
                 paginationStateProvider = paginationStateProvider,
                 onLoadNext = { dispatchIntent(PlayerIntent.Comments.LoadNext) },
                 onTimestampClick = onTimestampClick,
+                onReplyClick = { permalink ->
+                    if (permalink.isNotBlank()) {
+                        val replyPrefix = "@$permalink "
+                        isInputVisible.value = true
+                        inputState.value = TextFieldValue(
+                            text = replyPrefix,
+                            selection = TextRange(replyPrefix.length),
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -261,6 +281,8 @@ private fun BoxScope.CommentsSheetContent(
     FloatingInputOverlay(
         isVisibleProvider = { isInputVisible.value },
         hasErrorProvider = hasPostExceptionProvider,
+        inputValueProvider = { inputState.value },
+        onInputValueChange = { inputState.value = it },
         onSendComment = { dispatchIntent(PlayerIntent.Comments.PostComment(it)) },
         modifier = Modifier.align(Alignment.BottomCenter)
     )
@@ -299,6 +321,7 @@ private fun CommentsListSection(
     paginationStateProvider: () -> UiPaginationState<UiComment>,
     onLoadNext: () -> Unit,
     onTimestampClick: (String) -> Unit,
+    onReplyClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val paginationState = paginationStateProvider()
@@ -317,7 +340,7 @@ private fun CommentsListSection(
             CommentItemWithReplies(
                 comment = comment,
                 onTimestampClick = onTimestampClick,
-                onReplyClick = { /* TODO */ },
+                onReplyClick = onReplyClick,
             )
         }
     }
@@ -331,7 +354,7 @@ private fun CommentsListSection(
 private fun CommentItemWithReplies(
     comment: UiComment,
     onTimestampClick: (String) -> Unit,
-    onReplyClick: () -> Unit,
+    onReplyClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -365,7 +388,7 @@ private fun CommentItemWithReplies(
 private fun CommentRepliesSection(
     repliesProvider: () -> ImmutableList<UiComment>,
     onTimestampClick: (String) -> Unit,
-    onReplyClick: () -> Unit,
+    onReplyClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) =
     RepliesCommonContainer(modifier) {
@@ -402,7 +425,7 @@ private fun RepliesCommonContainer(
 private fun RepliesCommonContent(
     repliesProvider: () -> ImmutableList<UiComment>,
     onTimestampClick: (String) -> Unit,
-    onReplyClick: () -> Unit,
+    onReplyClick: (String) -> Unit,
 ) {
     val replies = repliesProvider()
     val totalReplies = replies.size
@@ -577,7 +600,7 @@ private fun CommentSurfaceContainer(
 private fun RowScope.CommentItemContent(
     comment: UiComment,
     onTimestampClick: (String) -> Unit,
-    onReplyClick: () -> Unit,
+    onReplyClick: (String) -> Unit,
 ) {
     CommentAvatar(comment.user.avatarUrl)
 
@@ -587,7 +610,9 @@ private fun RowScope.CommentItemContent(
     ) {
         CommentHeaderRow(commentProvider = { comment }, onTimestampClick)
         CommentBodyText(comment.body, onMentionClick = { /* TODO */ })
-        CommentReplyButton(onReplyClick)
+        CommentReplyButton(
+            onReplyClick = { onReplyClick(comment.user.permalink) }
+        )
     }
 }
 
@@ -795,11 +820,18 @@ private fun CommentReplyButtonContent() {
 private fun FloatingInputOverlay(
     isVisibleProvider: () -> Boolean,
     hasErrorProvider: () -> Boolean,
+    inputValueProvider: () -> TextFieldValue,
+    onInputValueChange: (TextFieldValue) -> Unit,
     onSendComment: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) =
     FloatingInputOverlayContainer(isVisibleProvider, modifier) {
-        FloatingInputOverlayContent(hasErrorProvider, onSendComment)
+        FloatingInputOverlayContent(
+            hasErrorProvider = hasErrorProvider,
+            inputValueProvider = inputValueProvider,
+            onInputValueChange = onInputValueChange,
+            onSendComment = onSendComment,
+        )
     }
 
 @Composable
@@ -825,6 +857,8 @@ private fun FloatingInputOverlayContainer(
 @Composable
 private fun FloatingInputOverlayContent(
     hasErrorProvider: () -> Boolean,
+    inputValueProvider: () -> TextFieldValue,
+    onInputValueChange: (TextFieldValue) -> Unit,
     onSendComment: (String) -> Unit,
 ) =
     Column(
@@ -838,7 +872,11 @@ private fun FloatingInputOverlayContent(
             ),
     ) {
         CommentInputErrorLabel(isVisibleProvider = hasErrorProvider)
-        GeminiStyleCommentInput(onSend = onSendComment)
+        GeminiStyleCommentInput(
+            valueProvider = inputValueProvider,
+            onValueChange = onInputValueChange,
+            onSend = onSendComment,
+        )
     }
 
 @Composable
@@ -910,34 +948,37 @@ private fun CommentInputErrorLabelContent() {
 
 @Composable
 private fun GeminiStyleCommentInput(
+    valueProvider: () -> TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val inputText = rememberSaveable { mutableStateOf("") }
     val isSendVisible = remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        snapshotFlow { inputText.value }.collectLatest { text ->
-            if (text.isBlank()) {
-                isSendVisible.value = false
-            } else {
-                isSendVisible.value = false
-                delay(1000L.milliseconds)
-                isSendVisible.value = true
+        snapshotFlow { valueProvider().text }
+            .distinctUntilChanged()
+            .collectLatest { text ->
+                if (text.isBlank()) {
+                    isSendVisible.value = false
+                } else {
+                    isSendVisible.value = false
+                    delay(1000L.milliseconds)
+                    isSendVisible.value = true
+                }
             }
-        }
     }
 
     GeminiStyleCommentInputContainer(modifier = modifier) {
         GeminiStyleCommentInputContent(
-            valueProvider = { inputText.value },
+            valueProvider = valueProvider,
             isSendVisibleProvider = { isSendVisible.value },
-            onValueChange = { inputText.value = it },
+            onValueChange = onValueChange,
             onSend = {
-                val trimmed = inputText.value.trim()
+                val trimmed = valueProvider().text.trim()
                 if (trimmed.isNotEmpty()) {
                     onSend(trimmed)
-                    inputText.value = ""
+                    onValueChange(TextFieldValue())
                 }
             },
         )
@@ -976,9 +1017,9 @@ private fun GeminiStyleCommentInputContainer(
 
 @Composable
 private fun RowScope.GeminiStyleCommentInputContent(
-    valueProvider: () -> String,
+    valueProvider: () -> TextFieldValue,
     isSendVisibleProvider: () -> Boolean,
-    onValueChange: (String) -> Unit,
+    onValueChange: (TextFieldValue) -> Unit,
     onSend: () -> Unit,
 ) {
     InputTextField(
@@ -998,8 +1039,8 @@ private fun RowScope.GeminiStyleCommentInputContent(
 
 @Composable
 private fun InputTextField(
-    valueProvider: () -> String,
-    onValueChange: (String) -> Unit,
+    valueProvider: () -> TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val value = valueProvider()
@@ -1024,7 +1065,7 @@ private fun InputTextField(
         maxLines = 4,
         decorationBox = { innerTextField ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) {
+                if (value.text.isEmpty()) {
                     Text(
                         text = stringResource(Res.string.write_comment_label),
                         style = textStyle.copy(color = placeholderColor),
