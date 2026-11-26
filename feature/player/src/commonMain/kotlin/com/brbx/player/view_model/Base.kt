@@ -26,9 +26,6 @@ internal interface PlayerMviDelegate : EchoFlowMviDelegate<UiPlayerState, Player
 internal fun <T> AnyPlayerDelegate.selectFlow(selector: (UiPlayerState) -> T): Flow<T> =
     stateFlow.map(selector).distinctUntilChanged()
 
-internal fun <T> AnyPlayerDelegate.stateFlowDistinctMapped(transform: suspend (UiPlayerState) -> T): Flow<T> =
-    stateFlow.map(transform).distinctUntilChanged()
-
 internal fun AnyPlayerDelegate.stateFlowMappedByUrn(): Flow<String?> =
     selectFlow { it.currentTrackUrn }
 
