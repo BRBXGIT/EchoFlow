@@ -75,7 +75,9 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSheet
@@ -105,6 +107,8 @@ import echoflow.feature.player.generated.resources.Res
 import echoflow.feature.player.generated.resources.comment_hide_replies_label
 import echoflow.feature.player.generated.resources.comment_reply_label
 import echoflow.feature.player.generated.resources.comment_show_replies_format_label
+import echoflow.feature.player.generated.resources.comments_empty_description
+import echoflow.feature.player.generated.resources.comments_empty_title
 import echoflow.feature.player.generated.resources.post_comment_exception_label
 import echoflow.feature.player.generated.resources.write_comment_label
 import kotlinx.collections.immutable.ImmutableList
@@ -255,19 +259,24 @@ private fun BoxScope.CommentsSheetContent(
         }
     }
 
-    val isInitialLoading = rememberDerivedStateOf(paginationStateProvider) {
-        paginationStateProvider().isInitialLoading
+    val contentState by rememberDerivedStateOf(paginationStateProvider) {
+        paginationStateProvider().toContentState()
+    }
+    LaunchedEffect(contentState) {
+        if (contentState == CommentsContentState.Empty) {
+            isInputVisible.value = true
+        }
     }
     CrossfadeStateContainer(
-        isInitialLoadingProvider = { isInitialLoading.value },
+        contentState = contentState,
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scrollConnection),
-    ) { isInitial ->
-        if (isInitial) {
-            CommentsLoadingIndicator(Modifier.fillMaxSize())
-        } else {
-            CommentsListSection(
+    ) { state ->
+        when (state) {
+            CommentsContentState.Loading -> CommentsLoadingIndicator(Modifier.fillMaxSize())
+            CommentsContentState.Empty -> CommentsEmptyState(Modifier.fillMaxSize())
+            CommentsContentState.List -> CommentsListSection(
                 paginationStateProvider = paginationStateProvider,
                 onLoadNext = { dispatchIntent(PlayerIntent.Comments.LoadNext) },
                 onTimestampClick = onTimestampClick,
@@ -318,18 +327,31 @@ private fun ClearFocusOnImeHideEffect() {
     }
 }
 
+private enum class CommentsContentState {
+    Loading,
+    Empty,
+    List,
+}
+
+private fun UiPaginationState<UiComment>.toContentState() =
+    when {
+        isInitialLoading -> CommentsContentState.Loading
+        items.isEmpty() -> CommentsContentState.Empty
+        else -> CommentsContentState.List
+    }
+
 @Composable
 private fun CrossfadeStateContainer(
-    isInitialLoadingProvider: () -> Boolean,
+    contentState: CommentsContentState,
     modifier: Modifier = Modifier,
-    content: @Composable (Boolean) -> Unit,
+    content: @Composable (CommentsContentState) -> Unit,
 ) =
     Crossfade(
-        targetState = isInitialLoadingProvider(),
+        targetState = contentState,
         animationSpec = mMotion.nonSpatialFastSpec(),
         modifier = modifier,
-    ) { isInitialLoading ->
-        content(isInitialLoading)
+    ) { state ->
+        content(state)
     }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -340,6 +362,54 @@ private fun CommentsLoadingIndicator(modifier: Modifier = Modifier) =
         contentAlignment = Alignment.Center,
     ) {
         ContainedLoadingIndicator()
+    }
+
+@Composable
+private fun CommentsEmptyState(modifier: Modifier = Modifier) =
+    Box(
+        modifier = modifier.padding(
+            start = mDimens.macro4,
+            end = mDimens.macro4,
+            bottom = mDimens.macro8,
+        ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(space = mDimens.micro4),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(size = 56.dp)
+                    .background(
+                        color = mColors.primaryContainer,
+                        shape = CircleShape,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                EchoFlowIcon(
+                    imageVector = BrokenSolar.MessagesConversation.ChatRoundLine,
+                    tint = mColors.onPrimaryContainer,
+                    modifier = Modifier.size(size = mDimens.macro3),
+                )
+            }
+
+            Text(
+                text = stringResource(Res.string.comments_empty_title),
+                style = mTypography.titleMedium.rememberWith {
+                    copy(fontWeight = FontWeight.SemiBold)
+                },
+                color = mColors.onSurface,
+                textAlign = TextAlign.Center,
+            )
+
+            Text(
+                text = stringResource(Res.string.comments_empty_description),
+                style = mTypography.bodyMedium,
+                color = mColors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 
 // =========================================================================

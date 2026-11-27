@@ -3,6 +3,8 @@
 
     <string name="write_comment_label">Написать комментарий...</string>
     <string name="post_comment_exception_label">Не удалось отправить комментарий</string>
+    <string name="comments_empty_title">Комментариев пока нет</string>
+    <string name="comments_empty_description">Станьте первым, кто оставит комментарий</string>
 
     <string name="comment_reply_label">Ответить</string>
     <string name="comment_hide_replies_label">Скрыть ответы</string>
