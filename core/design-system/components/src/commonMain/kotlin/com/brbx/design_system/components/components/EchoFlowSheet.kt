@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -16,6 +17,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -36,22 +38,27 @@ fun EchoFlowSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (isVisible()) {
+        val radius = mShapes.mediumRadius
+        val sheetShape = remember(radius) {
+            RoundedCornerShape(
+                topStart = radius,
+                topEnd = radius,
+            )
+        }
+
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             modifier = modifier,
             content = content,
             contentWindowInsets = {
-                BottomSheetDefaults.modalWindowInsets.only(
+                WindowInsets.navigationBars.only(
                     sides = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
                 )
             },
             dragHandle = {
                 EchoFlowSheetDragHandle(scrollBehavior = scrollBehavior)
             },
-            shape = RoundedCornerShape(
-                topStart = mShapes.mediumRadius,
-                topEnd = mShapes.mediumRadius,
-            )
+            shape = sheetShape,
         )
     }
 }
