@@ -90,6 +90,7 @@ import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
 import com.brbx.feature_common.model.UiPaginationState
 import com.brbx.player.model.PlayerIntent
+import com.brbx.player.model.SeekWith
 import com.brbx.player.model.UiComment
 import dev.chiksmedina.solar.BrokenSolar
 import dev.chiksmedina.solar.broken.Arrows
@@ -184,7 +185,9 @@ fun CommentsSheet(
                 paginationStateProvider = paginationStateProvider,
                 hasPostExceptionProvider = hasPostExceptionProvider,
                 dispatchIntent = dispatchIntent,
-                onTimestampClick = { /* TODO: Seek to comment timestamp */ },
+                onTimestampClick = { timestamp ->
+                    dispatchIntent(PlayerIntent.Seek.UpdateSeekingProgress(SeekWith.Timestamp(timestamp)))
+                },
             )
         }
     }

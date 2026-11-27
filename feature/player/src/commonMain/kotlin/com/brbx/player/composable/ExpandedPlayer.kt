@@ -76,6 +76,7 @@ import com.brbx.player.model.ControlsState
 import com.brbx.player.model.LikeState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
+import com.brbx.player.model.SeekWith
 import com.brbx.player.model.UiComment
 import dev.chiksmedina.solar.BoldSolar
 import dev.chiksmedina.solar.BrokenSolar
@@ -263,7 +264,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
         currentTimeProvider = currentTimeProvider,
         durationFormattedProvider = durationFormattedProvider,
         onSeeking = { progress ->
-            dispatchIntent(PlayerIntent.Seek.UpdateSeekingProgress(progress))
+            dispatchIntent(PlayerIntent.Seek.UpdateSeekingProgress(SeekWith.Progress(progress)))
         },
         onSeekFinished = {
             dispatchIntent(PlayerIntent.Seek.FinishSeeking)
@@ -556,7 +557,7 @@ private fun WideControlDeckCardContent(
         currentTimeProvider = currentTimeProvider,
         durationFormattedProvider = durationFormattedProvider,
         onSeeking = { progress ->
-            dispatchIntent(PlayerIntent.Seek.UpdateSeekingProgress(progress))
+            dispatchIntent(PlayerIntent.Seek.UpdateSeekingProgress(SeekWith.Progress(progress)))
         },
         onSeekFinished = {
             dispatchIntent(PlayerIntent.Seek.FinishSeeking)
