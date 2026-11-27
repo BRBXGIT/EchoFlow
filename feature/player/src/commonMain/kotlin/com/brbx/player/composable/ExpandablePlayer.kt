@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
 import com.brbx.player.model.ControlsState
@@ -49,12 +50,11 @@ import kotlin.math.roundToInt
 fun rememberPlayerSheetState(
     initialValue: PlayerSheetValue = PlayerSheetValue.Collapsed,
 ): PlayerSheetState {
-    val scope = rememberCoroutineScope()
     val animationSpec = mMotion.slowSpatialSpec<Float>()
-    return remember(scope) {
+    return rememberCoroutineScope().rememberWith {
         PlayerSheetStateImpl(
             initialValue = initialValue,
-            coroutineScope = scope,
+            coroutineScope = this,
             animationSpec = animationSpec,
         )
     }

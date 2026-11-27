@@ -46,6 +46,7 @@ import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.ScrollableLazyHorizontalStaggeredGrid
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
 import com.brbx.design_system.components.utils.asColorProducer
+import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.components.utils.rememberWithAlpha
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -359,10 +360,9 @@ private fun RecentTrackItemContent(
     artist: String,
     modifier: Modifier = Modifier,
 ) {
-    val contentColorState = colorState(
+    val colorProducer = colorState(
         targetValue = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface,
-    )
-    val colorProducer = remember(contentColorState) { contentColorState.asColorProducer() }
+    ).rememberWith { asColorProducer() }
 
     Row(
         modifier = modifier.padding(all = ItemPadding),

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.utils.rememberIsLargeScreen
+import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mShapes
@@ -169,11 +170,10 @@ private fun OnboardingButtons(
         modifier = modifier,
         horizontalAlignment = horizontalAlignment,
     ) {
-        val macro8Height = mDimens.macro8
-        val buttonModifier = remember(key1 = macro8Height) {
+        val buttonModifier = mDimens.macro8.rememberWith {
             Modifier
                 .fillMaxWidth()
-                .height(macro8Height)
+                .height(this)
         }
         if (action.canSkip) {
             SkipButton(

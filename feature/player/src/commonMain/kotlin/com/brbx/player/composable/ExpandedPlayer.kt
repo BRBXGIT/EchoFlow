@@ -57,6 +57,7 @@ import com.brbx.design_system.components.utils.asColorProducer
 import com.brbx.design_system.components.utils.rememberColorProducer
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberIsLargeScreen
+import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.components.utils.rememberWithAlpha
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -887,11 +888,8 @@ private fun CommentAuthorText(
 ) {
     val color = mColors.primary
     val colorProducer = rememberColorProducer(color)
-    val baseStyle = mTypography.labelSmall
-    val style = remember(baseStyle) {
-        baseStyle.copy(
-            fontWeight = FontWeight.Bold,
-        )
+    val style = mTypography.labelSmall.rememberWith {
+        copy(fontWeight = FontWeight.Bold)
     }
 
     EllipsedText(
@@ -909,11 +907,8 @@ private fun CommentTimestampText(
 ) {
     val color = mColors.onSurfaceVariant
     val colorProducer = rememberColorProducer(color)
-    val baseStyle = mTypography.labelSmall
-    val style = remember(baseStyle) {
-        baseStyle.copy(
-            fontWeight = FontWeight.Medium,
-        )
+    val style = mTypography.labelSmall.rememberWith {
+        copy(fontWeight = FontWeight.Medium)
     }
 
     EllipsedText(
@@ -1043,9 +1038,8 @@ private fun ExpandedTrackLabelsContent(
     val titleColorProducer = rememberColorProducer(contentColor)
     val authorColorProducer = titleColorProducer.rememberWithAlpha(0.7f)
 
-    val baseTitleStyle = mTypography.headlineSmall
-    val titleStyle = remember(baseTitleStyle) {
-        baseTitleStyle.copy(
+    val titleStyle = mTypography.headlineSmall.rememberWith {
+        copy(
             fontWeight = FontWeight.Bold,
         )
     }
@@ -1196,9 +1190,8 @@ private fun TimeText(
 ) {
     val contentColor = LocalContentColor.current
     val colorProducer = rememberColorProducer(contentColor) { contentColor.copy(alpha = 0.8f) }
-    val baseStyle = mTypography.labelMedium
-    val style = remember(baseStyle) {
-        baseStyle.copy(
+    val style = mTypography.labelMedium.rememberWith {
+        copy(
             fontWeight = FontWeight.Medium,
         )
     }

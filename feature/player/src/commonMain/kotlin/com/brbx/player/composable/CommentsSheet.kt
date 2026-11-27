@@ -82,6 +82,7 @@ import com.brbx.design_system.components.components.EchoFlowSheet
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
+import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -535,11 +536,8 @@ private fun RepliesToggleButtonContent(
     )
 
     val color = mColors.primary
-    val baseStyle = mTypography.labelMedium
-    val style = remember(baseStyle) {
-        baseStyle.copy(
-            fontWeight = FontWeight.SemiBold,
-        )
+    val style = mTypography.labelMedium.rememberWith {
+        copy(fontWeight = FontWeight.SemiBold)
     }
 
     EchoFlowIcon(
@@ -1090,13 +1088,10 @@ private fun InputTextField(
         }
     }
 
-    val baseStyle = mTypography.bodyLarge
-    val textStyle = remember(baseStyle, contentColor) {
-        baseStyle.copy(
-            color = contentColor,
-        )
+    val textStyle = mTypography.bodyLarge.rememberWith(contentColor) {
+        copy(color = contentColor)
     }
-    val placeholderColor = remember(contentColor) { contentColor.copy(alpha = 0.75f) }
+    val placeholderColor = contentColor.rememberWith { copy(alpha = 0.75f) }
 
     BasicTextField(
         value = value,

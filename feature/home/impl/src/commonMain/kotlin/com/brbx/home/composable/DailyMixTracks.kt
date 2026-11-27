@@ -44,6 +44,7 @@ import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.components.TrackItemShimmer
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
+import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mTypography
@@ -329,10 +330,9 @@ private fun DailyMixHeaderContent(
 
 @Composable
 private fun rememberDailyMixTitleStyle(): TextStyle {
-    val baseStyle = mTypography.titleLarge
     val color = mColors.onPrimaryContainer
-    return remember(key1 = baseStyle, key2 = color) {
-        baseStyle.copy(
+    return mTypography.titleLarge.rememberWith(color) {
+        copy(
             color = color,
             fontWeight = FontWeight.Bold,
             fontSize = 22.sp,

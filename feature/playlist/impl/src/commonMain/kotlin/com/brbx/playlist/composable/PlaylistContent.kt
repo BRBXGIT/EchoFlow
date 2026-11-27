@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +41,7 @@ import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
+import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mShapes
@@ -52,7 +52,6 @@ import dev.chiksmedina.solar.bold.EssentionalUi
 import dev.chiksmedina.solar.bold.VideoAudioSound
 import dev.chiksmedina.solar.bold.essentionalui.MagicStick3
 import dev.chiksmedina.solar.bold.videoaudiosound.Play
-import dev.chiksmedina.solar.bold.videoaudiosound.Shuffle
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
 import echoflow.core.design_system.components.generated.resources.playlist_sheet_mix_button_label
 import echoflow.core.design_system.components.generated.resources.playlist_sheet_play_button_label
@@ -119,10 +118,10 @@ private fun LazyListScope.playlistContent(
     onMixClick: () -> Unit,
 ) {
     item(key = HeaderKey) {
-        val posters = remember(tracks) {
-            val first = tracks.getOrNull(0)?.poster
-            val second = tracks.getOrNull(1)?.poster ?: first
-            val third = tracks.getOrNull(2)?.poster ?: second
+        val posters = tracks.rememberWith {
+            val first = getOrNull(0)?.poster
+            val second = getOrNull(1)?.poster ?: first
+            val third = getOrNull(2)?.poster ?: second
             Triple(first, second, third)
         }
 

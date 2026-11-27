@@ -15,7 +15,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +27,7 @@ import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.MarqueeText
 import com.brbx.design_system.components.utils.rememberColorProducer
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
+import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.components.utils.rememberWithAlpha
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -123,9 +123,8 @@ private fun TrackLabelsContent(
     val titleColorProducer = rememberColorProducer(contentColor)
     val authorColorProducer = titleColorProducer.rememberWithAlpha(0.7f)
 
-    val baseTitleStyle = mTypography.bodyLarge
-    val titleStyle = remember(baseTitleStyle) {
-        baseTitleStyle.copy(fontWeight = FontWeight.Bold)
+    val titleStyle = mTypography.bodyLarge.rememberWith {
+        copy(fontWeight = FontWeight.Bold)
     }
 
     MarqueeText(
