@@ -405,9 +405,7 @@ private fun RecentTrackLabels(
         val descriptionColor = colorProducer.rememberWithAlpha(0.7f)
         EllipsedText(
             text = artist,
-            style = mTypography.labelMedium.copy(
-                fontWeight = FontWeight.Normal,
-            ),
+            style = mTypography.labelMedium,
             color = descriptionColor,
         )
     }

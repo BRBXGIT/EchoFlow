@@ -48,7 +48,9 @@ import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
 import com.brbx.playlist.model.PlaylistIntent
 import dev.chiksmedina.solar.BoldSolar
+import dev.chiksmedina.solar.bold.EssentionalUi
 import dev.chiksmedina.solar.bold.VideoAudioSound
+import dev.chiksmedina.solar.bold.essentionalui.MagicStick3
 import dev.chiksmedina.solar.bold.videoaudiosound.Play
 import dev.chiksmedina.solar.bold.videoaudiosound.Shuffle
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
@@ -306,6 +308,7 @@ private fun HeaderTitle(
             ),
             style = mTypography.bodyMedium.copy(
                 color = mColors.onSurfaceVariant,
+                fontWeight = FontWeight.SemiBold
             ),
         )
     }
@@ -326,7 +329,7 @@ private fun HeaderButtons(
         PlaylistButton(
             onClick = onMixClick,
             text = stringResource(DesignComponentsRes.string.playlist_sheet_mix_button_label),
-            icon = BoldSolar.VideoAudioSound.Shuffle,
+            icon = BoldSolar.EssentionalUi.MagicStick3,
             colors = ButtonDefaults.buttonColors(
                 contentColor = mColors.onSecondary,
                 containerColor = mColors.secondary,

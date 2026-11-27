@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -1018,10 +1017,7 @@ private fun ExpandedTrackLabels(
     trackProvider: () -> PlayerTrack,
     modifier: Modifier = Modifier,
 ) =
-    Column(
-        verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
-        modifier = modifier,
-    ) {
+    Column(modifier) {
         ExpandedTrackLabelsContent(trackProvider)
     }
 

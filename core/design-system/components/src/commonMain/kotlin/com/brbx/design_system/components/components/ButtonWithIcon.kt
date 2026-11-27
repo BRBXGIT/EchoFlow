@@ -44,7 +44,7 @@ fun ButtonWithIcon(
 
         Text(
             text = text,
-            style = mTypography.bodyMedium,
+            style = mTypography.labelLarge,
         )
     }
 

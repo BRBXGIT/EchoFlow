@@ -249,7 +249,7 @@ private fun TrackItemLabels(
     val artistColorProducer = colorProducer.rememberWithAlpha(0.7f)
 
     val titleStyle = mTypography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
-    val artistStyle = mTypography.labelMedium.copy(fontWeight = FontWeight.Normal)
+    val artistStyle = mTypography.labelMedium
 
     Column(
         modifier = modifier,
