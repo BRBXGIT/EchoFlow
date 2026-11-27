@@ -41,7 +41,6 @@ import com.brbx.common_app.EchoFlowApp
 import com.brbx.common_app.setupKoin
 import com.brbx.design_system.components.components.EchoFlowIconButton
 import com.brbx.design_system.theme.EchoFlowTheme
-import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mShapes
@@ -140,7 +139,6 @@ private fun JvmHeaderContent(
     Text(
         text = title,
         style = mTypography.titleMedium.copy(
-            fontFamily = gFlexFontFamily(),
             color = mColors.onSurface,
             fontWeight = FontWeight.Bold,
         )

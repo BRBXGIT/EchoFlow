@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,7 +44,6 @@ import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.components.TrackItemShimmer
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
-import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mTypography
@@ -331,18 +329,10 @@ private fun DailyMixHeaderContent(
 
 @Composable
 private fun rememberDailyMixTitleStyle(): TextStyle {
-    val gFlex = gFlexFontFamily(
-        FontVariation.width(value = 136f),
-        FontVariation.grade(value = 40),
-        FontVariation.Setting(name = "XTRA", value = 520f),
-        FontVariation.Setting(name = "YOPQ", value = 90f),
-        FontVariation.Setting(name = "YTLC", value = 505f),
-    )
     val baseStyle = mTypography.titleLarge
     val color = mColors.onPrimaryContainer
-    return remember(key1 = baseStyle, key2 = color, key3 = gFlex) {
+    return remember(key1 = baseStyle, key2 = color) {
         baseStyle.copy(
-            fontFamily = gFlex,
             color = color,
             fontWeight = FontWeight.Bold,
             fontSize = 22.sp,

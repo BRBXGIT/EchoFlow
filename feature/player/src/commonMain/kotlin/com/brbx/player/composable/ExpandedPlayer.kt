@@ -59,7 +59,6 @@ import com.brbx.design_system.components.utils.rememberColorProducer
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberIsLargeScreen
 import com.brbx.design_system.components.utils.rememberWithAlpha
-import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -637,9 +636,7 @@ private fun TopBarTitle(
     EllipsedText(
         text = text,
         color = contentColor.asColorProducer(),
-        style = mTypography.titleMedium.copy(
-            fontFamily = gFlexFontFamily(),
-        ),
+        style = mTypography.titleMedium,
         modifier = modifier,
     )
 }
@@ -892,11 +889,9 @@ private fun CommentAuthorText(
     val color = mColors.primary
     val colorProducer = rememberColorProducer(color)
     val baseStyle = mTypography.labelSmall
-    val fontFamily = gFlexFontFamily()
-    val style = remember(baseStyle, fontFamily) {
+    val style = remember(baseStyle) {
         baseStyle.copy(
             fontWeight = FontWeight.Bold,
-            fontFamily = fontFamily,
         )
     }
 
@@ -916,11 +911,9 @@ private fun CommentTimestampText(
     val color = mColors.onSurfaceVariant
     val colorProducer = rememberColorProducer(color)
     val baseStyle = mTypography.labelSmall
-    val fontFamily = gFlexFontFamily()
-    val style = remember(baseStyle, fontFamily) {
+    val style = remember(baseStyle) {
         baseStyle.copy(
             fontWeight = FontWeight.Medium,
-            fontFamily = fontFamily,
         )
     }
 
@@ -939,18 +932,11 @@ private fun CommentBodyText(
 ) {
     val contentColor = LocalContentColor.current
     val colorProducer = rememberColorProducer(contentColor)
-    val baseStyle = mTypography.bodySmall
-    val fontFamily = gFlexFontFamily()
-    val style = remember(baseStyle, fontFamily) {
-        baseStyle.copy(
-            fontFamily = fontFamily,
-        )
-    }
 
     EllipsedText(
         text = activeCommentProvider().body,
         color = colorProducer,
-        style = style,
+        style = mTypography.bodySmall,
         maxLines = CommentMaxLines,
         modifier = modifier,
     )
@@ -1061,17 +1047,11 @@ private fun ExpandedTrackLabelsContent(
     val titleColorProducer = rememberColorProducer(contentColor)
     val authorColorProducer = titleColorProducer.rememberWithAlpha(0.7f)
 
-    val fontFamily = gFlexFontFamily()
     val baseTitleStyle = mTypography.headlineSmall
-    val titleStyle = remember(baseTitleStyle, fontFamily) {
+    val titleStyle = remember(baseTitleStyle) {
         baseTitleStyle.copy(
             fontWeight = FontWeight.Bold,
-            fontFamily = fontFamily,
         )
-    }
-    val baseAuthorStyle = mTypography.bodyLarge
-    val authorStyle = remember(baseAuthorStyle, fontFamily) {
-        baseAuthorStyle.copy(fontFamily = fontFamily)
     }
 
     MarqueeText(
@@ -1082,7 +1062,7 @@ private fun ExpandedTrackLabelsContent(
     EllipsedText(
         text = labels.author.asString(),
         color = authorColorProducer,
-        style = authorStyle,
+        style = mTypography.bodyLarge,
     )
 }
 
@@ -1221,11 +1201,9 @@ private fun TimeText(
     val contentColor = LocalContentColor.current
     val colorProducer = rememberColorProducer(contentColor) { contentColor.copy(alpha = 0.8f) }
     val baseStyle = mTypography.labelMedium
-    val fontFamily = gFlexFontFamily()
-    val style = remember(baseStyle, fontFamily) {
+    val style = remember(baseStyle) {
         baseStyle.copy(
             fontWeight = FontWeight.Medium,
-            fontFamily = fontFamily,
         )
     }
 

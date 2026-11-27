@@ -82,7 +82,6 @@ import com.brbx.design_system.components.components.EchoFlowSheet
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
-import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -536,12 +535,10 @@ private fun RepliesToggleButtonContent(
     )
 
     val color = mColors.primary
-    val fontFamily = gFlexFontFamily()
     val baseStyle = mTypography.labelMedium
-    val style = remember(baseStyle, fontFamily) {
+    val style = remember(baseStyle) {
         baseStyle.copy(
             fontWeight = FontWeight.SemiBold,
-            fontFamily = fontFamily,
         )
     }
 
@@ -707,13 +704,11 @@ private fun CommentAuthorText(
     modifier: Modifier = Modifier,
 ) {
     val color = mColors.primary
-    val fontFamily = gFlexFontFamily()
     EllipsedText(
         text = commentProvider().user.name,
         color = ColorProducer { color },
         style = mTypography.labelLarge.copy(
             fontWeight = FontWeight.Bold,
-            fontFamily = fontFamily,
         ),
         modifier = modifier,
     )
@@ -749,11 +744,10 @@ private fun CommentTimestampTextContainer(
 @Composable
 private fun CommentTimestampTextContent(commentProvider: () -> UiComment) {
     val color = mColors.onSurfaceVariant
-    val fontFamily = gFlexFontFamily()
     EllipsedText(
         text = commentProvider().timestamp,
         color = ColorProducer { color },
-        style = mTypography.labelSmall.copy(fontFamily = fontFamily),
+        style = mTypography.labelSmall,
     )
 }
 
@@ -830,7 +824,6 @@ private fun CommentReplyButtonContent() {
         style = mTypography.labelSmall.copy(
             color = contentColor,
             fontWeight = FontWeight.Medium,
-            fontFamily = gFlexFontFamily(),
         ),
     )
 }
@@ -968,7 +961,6 @@ private fun CommentInputErrorLabelContent() {
         text = stringResource(Res.string.post_comment_exception_label),
         style = mTypography.labelMedium.copy(
             fontWeight = FontWeight.Medium,
-            fontFamily = gFlexFontFamily(),
         ),
     )
 }
@@ -1098,12 +1090,10 @@ private fun InputTextField(
         }
     }
 
-    val fontFamily = gFlexFontFamily()
     val baseStyle = mTypography.bodyLarge
-    val textStyle = remember(baseStyle, contentColor, fontFamily) {
+    val textStyle = remember(baseStyle, contentColor) {
         baseStyle.copy(
             color = contentColor,
-            fontFamily = fontFamily,
         )
     }
     val placeholderColor = remember(contentColor) { contentColor.copy(alpha = 0.75f) }

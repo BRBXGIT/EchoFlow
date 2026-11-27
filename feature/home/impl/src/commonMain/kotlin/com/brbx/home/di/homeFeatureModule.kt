@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mTypography
 import com.brbx.home.HomeRoute
@@ -44,7 +43,6 @@ private fun ListPlaceholder() =
         Text(
             text = stringResource(Res.string.no_playlist_selected_label),
             style = mTypography.titleLarge.copy(
-                fontFamily = gFlexFontFamily(),
                 color = mColors.onSurface,
                 fontWeight = FontWeight.Bold,
             )

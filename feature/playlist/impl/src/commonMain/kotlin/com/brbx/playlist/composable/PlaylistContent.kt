@@ -42,7 +42,6 @@ import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
-import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mShapes
@@ -295,7 +294,6 @@ private fun HeaderTitle(
             text = title,
             style = mTypography.displaySmall.copy(
                 fontWeight = FontWeight.Bold,
-                fontFamily = gFlexFontFamily(),
                 color = mColors.onSurface,
             ),
         )

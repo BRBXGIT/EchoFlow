@@ -29,7 +29,6 @@ import com.brbx.design_system.components.components.MarqueeText
 import com.brbx.design_system.components.utils.rememberColorProducer
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberWithAlpha
-import com.brbx.design_system.theme.gFlexFontFamily
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mTypography
@@ -124,14 +123,9 @@ private fun TrackLabelsContent(
     val titleColorProducer = rememberColorProducer(contentColor)
     val authorColorProducer = titleColorProducer.rememberWithAlpha(0.7f)
 
-    val fontFamily = gFlexFontFamily()
     val baseTitleStyle = mTypography.bodyLarge
-    val titleStyle = remember(baseTitleStyle, fontFamily) {
-        baseTitleStyle.copy(fontWeight = FontWeight.Bold, fontFamily = fontFamily)
-    }
-    val baseAuthorStyle = mTypography.labelLarge
-    val authorStyle = remember(baseAuthorStyle, fontFamily) {
-        baseAuthorStyle.copy(fontFamily = fontFamily)
+    val titleStyle = remember(baseTitleStyle) {
+        baseTitleStyle.copy(fontWeight = FontWeight.Bold)
     }
 
     MarqueeText(
@@ -142,7 +136,7 @@ private fun TrackLabelsContent(
     EllipsedText(
         text = author.asString(),
         color = authorColorProducer,
-        style = authorStyle,
+        style = mTypography.labelLarge,
     )
 }
 
