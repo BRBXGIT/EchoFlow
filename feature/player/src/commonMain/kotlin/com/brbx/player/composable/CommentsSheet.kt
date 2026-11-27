@@ -354,18 +354,39 @@ private fun CrossfadeStateContainer(
         content(state)
     }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CommentsLoadingIndicator(modifier: Modifier = Modifier) =
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
-    ) {
-        ContainedLoadingIndicator()
+    CommentsLoadingIndicatorContainer(modifier) {
+        CommentsLoadingIndicatorContent()
     }
 
 @Composable
+private fun CommentsLoadingIndicatorContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) =
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun CommentsLoadingIndicatorContent() =
+    ContainedLoadingIndicator()
+
+@Composable
 private fun CommentsEmptyState(modifier: Modifier = Modifier) =
+    CommentsEmptyStateContainer(modifier) {
+        CommentsEmptyStateContent()
+    }
+
+@Composable
+private fun CommentsEmptyStateContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) =
     Box(
         modifier = modifier.padding(
             start = mDimens.macro4,
@@ -377,40 +398,44 @@ private fun CommentsEmptyState(modifier: Modifier = Modifier) =
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(space = mDimens.micro4),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(size = 56.dp)
-                    .background(
-                        color = mColors.primaryContainer,
-                        shape = CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                EchoFlowIcon(
-                    imageVector = BrokenSolar.MessagesConversation.ChatRoundLine,
-                    tint = mColors.onPrimaryContainer,
-                    modifier = Modifier.size(size = mDimens.macro3),
-                )
-            }
-
-            Text(
-                text = stringResource(Res.string.comments_empty_title),
-                style = mTypography.titleMedium.rememberWith {
-                    copy(fontWeight = FontWeight.SemiBold)
-                },
-                color = mColors.onSurface,
-                textAlign = TextAlign.Center,
-            )
-
-            Text(
-                text = stringResource(Res.string.comments_empty_description),
-                style = mTypography.bodyMedium,
-                color = mColors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
+            content = content,
+        )
     }
+
+@Composable
+private fun CommentsEmptyStateContent() {
+    Box(
+        modifier = Modifier
+            .size(size = 56.dp)
+            .background(
+                color = mColors.primaryContainer,
+                shape = CircleShape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        EchoFlowIcon(
+            imageVector = BrokenSolar.MessagesConversation.ChatRoundLine,
+            tint = mColors.onPrimaryContainer,
+            modifier = Modifier.size(size = mDimens.macro3),
+        )
+    }
+
+    Text(
+        text = stringResource(Res.string.comments_empty_title),
+        style = mTypography.titleMedium.rememberWith {
+            copy(fontWeight = FontWeight.SemiBold)
+        },
+        color = mColors.onSurface,
+        textAlign = TextAlign.Center,
+    )
+
+    Text(
+        text = stringResource(Res.string.comments_empty_description),
+        style = mTypography.bodyMedium,
+        color = mColors.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
 
 // =========================================================================
 // COMMENTS LIST SECTION
@@ -423,6 +448,25 @@ private fun CommentsListSection(
     onTimestampClick: (String) -> Unit,
     onReplyClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+) =
+    CommentsListSectionContainer(
+        paginationStateProvider = paginationStateProvider,
+        onLoadNext = onLoadNext,
+        modifier = modifier,
+    ) { comment ->
+        CommentItemWithReplies(
+            comment = comment,
+            onTimestampClick = onTimestampClick,
+            onReplyClick = onReplyClick,
+        )
+    }
+
+@Composable
+private fun CommentsListSectionContainer(
+    paginationStateProvider: () -> UiPaginationState<UiComment>,
+    onLoadNext: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (UiComment) -> Unit,
 ) {
     val paginationState = paginationStateProvider()
     PaginatedLazyColumn(
@@ -437,11 +481,7 @@ private fun CommentsListSection(
             items = paginationState.items,
             key = { it.id },
         ) { comment ->
-            CommentItemWithReplies(
-                comment = comment,
-                onTimestampClick = onTimestampClick,
-                onReplyClick = onReplyClick,
-            )
+            content(comment)
         }
     }
 }
@@ -456,27 +496,47 @@ private fun CommentItemWithReplies(
     onTimestampClick: (String) -> Unit,
     onReplyClick: (String) -> Unit,
     modifier: Modifier = Modifier,
-) {
+) =
+    CommentItemWithRepliesContainer(modifier) {
+        CommentItemWithRepliesContent(
+            comment = comment,
+            onTimestampClick = onTimestampClick,
+            onReplyClick = onReplyClick,
+        )
+    }
+
+@Composable
+private fun CommentItemWithRepliesContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) =
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(mDimens.micro4),
-    ) {
-        RootCommentItemContainer {
-            CommentItemContent(
-                comment = comment,
-                onTimestampClick = onTimestampClick,
-                onReplyClick = onReplyClick,
-            )
-        }
+        content = content,
+    )
 
-        val replies = comment.replies
-        if (replies.isNotEmpty()) {
-            CommentRepliesSection(
-                repliesProvider = { replies },
-                onTimestampClick = onTimestampClick,
-                onReplyClick = onReplyClick,
-            )
-        }
+@Composable
+private fun CommentItemWithRepliesContent(
+    comment: UiComment,
+    onTimestampClick: (String) -> Unit,
+    onReplyClick: (String) -> Unit,
+) {
+    RootCommentItemContainer {
+        CommentItemContent(
+            comment = comment,
+            onTimestampClick = onTimestampClick,
+            onReplyClick = onReplyClick,
+        )
+    }
+
+    val replies = comment.replies
+    if (replies.isNotEmpty()) {
+        CommentRepliesSection(
+            repliesProvider = { replies },
+            onTimestampClick = onTimestampClick,
+            onReplyClick = onReplyClick,
+        )
     }
 }
 
@@ -580,16 +640,13 @@ private fun RepliesToggleButtonContainer(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) =
-    Row(
-        modifier = modifier
-            .clip(CircleShape)
-            .clickable(onClick = onClick)
-            .padding(
-                horizontal = mDimens.micro4,
-                vertical = mDimens.micro2,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(mDimens.micro2),
+    ActionPillContainer(
+        onClick = onClick,
+        contentPadding = PaddingValues(
+            horizontal = mDimens.micro4,
+            vertical = mDimens.micro2,
+        ),
+        modifier = modifier,
         content = content,
     )
 
@@ -686,6 +743,23 @@ private fun CommentSurfaceContainer(
             )
         }
     }
+
+@Composable
+private fun ActionPillContainer(
+    onClick: () -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) =
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .padding(contentPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(mDimens.micro2),
+        content = content,
+    )
 
 // =========================================================================
 // COMMENT ITEM CONTENT
@@ -796,16 +870,15 @@ private fun CommentTimestampText(
 private fun CommentTimestampTextContainer(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
+    content: @Composable RowScope.() -> Unit,
 ) =
-    Box(
-        modifier = modifier
-            .clip(CircleShape)
-            .clickable(onClick = onClick)
-            .padding(
-                horizontal = mDimens.micro3,
-                vertical = mDimens.micro1,
-            ),
+    ActionPillContainer(
+        onClick = onClick,
+        contentPadding = PaddingValues(
+            horizontal = mDimens.micro3,
+            vertical = mDimens.micro1,
+        ),
+        modifier = modifier,
         content = content,
     )
 
@@ -866,16 +939,13 @@ private fun CommentReplyButtonContainer(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) =
-    Row(
-        modifier = modifier
-            .clip(CircleShape)
-            .clickable(onClick = onClick)
-            .padding(
-                vertical = mDimens.micro2,
-                horizontal = mDimens.micro3,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(mDimens.micro2),
+    ActionPillContainer(
+        onClick = onClick,
+        contentPadding = PaddingValues(
+            horizontal = mDimens.micro3,
+            vertical = mDimens.micro2,
+        ),
+        modifier = modifier,
         content = content,
     )
 
