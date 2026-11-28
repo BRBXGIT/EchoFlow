@@ -6,6 +6,6 @@ fun interface PostCommentForTrackUseCase {
     suspend operator fun invoke(
         trackUrn: String,
         comment: String,
-        timestamp: Long,
+        timestamp: String,
     ): RequestResult<Unit>
 }

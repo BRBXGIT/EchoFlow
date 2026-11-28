@@ -92,7 +92,7 @@ internal class CommentsDelegateImpl(
             postCommentUseCase(
                 trackUrn = urn,
                 comment = comment,
-                timestamp = state.progress.currentPositionMs,
+                timestamp = state.progress.currentTimeFormatted,
             ) onException {
                 reduceComments { copy(hasPostCommentException = true) }
             } onSuccess {

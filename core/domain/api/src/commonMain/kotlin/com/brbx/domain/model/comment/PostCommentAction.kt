@@ -2,5 +2,5 @@ package com.brbx.domain.model.comment
 
 data class PostCommentAction(
     val comment: String,
-    val timestamp: Long,
+    val timestamp: String,
 )
