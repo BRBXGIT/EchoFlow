@@ -27,7 +27,7 @@ fun ButtonWithIcon(
     icon: ImageVector,
     text: String,
     modifier: Modifier = Modifier,
-    iconSize: Dp = 24.dp,
+    iconSize: Dp = mDimens.macro2,
     shape: Shape = CircleShape,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     spacing: Dp = mDimens.micro4,

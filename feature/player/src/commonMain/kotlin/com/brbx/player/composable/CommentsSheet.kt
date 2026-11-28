@@ -608,14 +608,28 @@ private fun CommentsListSectionContainer(
     }
 }
 
-// TODO Rewrite to slot api
+// =========================================================================
+// PAGINATION ERROR ITEM (SLOT API)
+// =========================================================================
+
 @Composable
 private fun CommentsPaginationErrorItem(
     exception: RequestException?,
     onReloadClick: () -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val colors = ErrorLabelColors
+) =
+    CommentsPaginationErrorItemContainer(modifier = modifier) {
+        CommentsPaginationErrorItemContent(
+            exception = exception,
+            onReloadClick = onReloadClick,
+        )
+    }
+
+@Composable
+private fun CommentsPaginationErrorItemContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) =
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = mShapes.extraLarge,
@@ -630,30 +644,37 @@ private fun CommentsPaginationErrorItem(
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(mDimens.micro4),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(mDimens.micro3),
-            ) {
-                EchoFlowIcon(
-                    imageVector = BrokenSolar.EssentionalUi.DangerCircle,
-                    tint = colors.content,
-                    modifier = Modifier.size(mDimens.macro2),
-                )
-                Text(
-                    text = stringResource(
-                        exception?.asRes() ?: Res.string.comments_load_error_title,
-                    ),
-                    style = mTypography.bodyMedium.rememberWith {
-                        copy(fontWeight = FontWeight.Medium)
-                    },
-                    color = mColors.onSurface,
-                )
-            }
-
-            CommentsReloadButton(onClick = onReloadClick)
-        }
+            content = content,
+        )
     }
+
+@Composable
+private fun CommentsPaginationErrorItemContent(
+    exception: RequestException?,
+    onReloadClick: () -> Unit,
+) {
+    val colors = ErrorLabelColors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(mDimens.micro3),
+    ) {
+        EchoFlowIcon(
+            imageVector = BrokenSolar.EssentionalUi.DangerCircle,
+            tint = colors.content,
+            modifier = Modifier.size(mDimens.macro2),
+        )
+        Text(
+            text = stringResource(
+                exception?.asRes() ?: Res.string.comments_load_error_title,
+            ),
+            style = mTypography.bodyMedium.rememberWith {
+                copy(fontWeight = FontWeight.Medium)
+            },
+            color = mColors.onSurface,
+        )
+    }
+
+    CommentsReloadButton(onClick = onReloadClick)
 }
 
 // =========================================================================
@@ -774,13 +795,11 @@ private fun RepliesCommonContent(
         )
     } else {
         replies.forEach { reply ->
-            ReplyItemContainer { // TODO rewrite to solo reply item container + content
-                CommentItemContent(
-                    comment = reply,
-                    onTimestampClick = onTimestampClick,
-                    onReplyClick = onReplyClick,
-                )
-            }
+            ReplyItem(
+                reply = reply,
+                onTimestampClick = onTimestampClick,
+                onReplyClick = onReplyClick,
+            )
         }
 
         if (hasManyReplies) {
@@ -791,6 +810,34 @@ private fun RepliesCommonContent(
             )
         }
     }
+}
+
+@Composable
+private fun ReplyItem(
+    reply: UiComment,
+    onTimestampClick: (String) -> Unit,
+    onReplyClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) =
+    ReplyItemContainer(modifier = modifier) {
+        ReplyItemContent(
+            reply = reply,
+            onTimestampClick = onTimestampClick,
+            onReplyClick = onReplyClick,
+        )
+    }
+
+@Composable
+private fun RowScope.ReplyItemContent(
+    reply: UiComment,
+    onTimestampClick: (String) -> Unit,
+    onReplyClick: (String) -> Unit,
+) {
+    CommentItemContent(
+        comment = reply,
+        onTimestampClick = onTimestampClick,
+        onReplyClick = onReplyClick,
+    )
 }
 
 @Composable
@@ -829,7 +876,6 @@ private fun RepliesToggleButtonContent(
     val arrowRotation = animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
         animationSpec = mMotion.fastSpatialSpec(),
-        label = "ArrowRotation",
     )
 
     val color = mColors.primary
