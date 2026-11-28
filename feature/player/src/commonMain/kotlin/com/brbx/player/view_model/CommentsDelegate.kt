@@ -75,8 +75,12 @@ internal class CommentsDelegateImpl(
     // Intent Handlers
     // =========================================================================
 
-    private fun loadNextComments() = launchAction(dispatcherDefault) {
-        commentsPaginator.loadNext()
+    private fun loadNextComments() {
+        if (::commentsPaginator.isInitialized) {
+            launchAction(dispatcherDefault) {
+                commentsPaginator.loadNext()
+            }
+        }
     }
 
     private fun toggleSheet() =
@@ -265,7 +269,7 @@ internal class CommentsDelegateImpl(
             minTimestampMs = minTimestampMs,
             excludeUrns = shownCommentUrns,
         )
-        if (candidate != null || currentPage.endReached) return candidate
+        if (candidate != null || currentPage.endReached || currentPage.hasException) return candidate
 
         paginator.loadNext()
 
@@ -285,6 +289,7 @@ internal class CommentsDelegateImpl(
         return SortedPage(
             items = sortedCache.getSorted(page.items),
             endReached = page.endReached,
+            hasException = page.exception != null,
         )
     }
 
@@ -468,6 +473,7 @@ internal class CommentsDelegateImpl(
     private data class SortedPage(
         val items: List<Comment>,
         val endReached: Boolean,
+        val hasException: Boolean,
     )
 
     private class SortedCommentsCache {

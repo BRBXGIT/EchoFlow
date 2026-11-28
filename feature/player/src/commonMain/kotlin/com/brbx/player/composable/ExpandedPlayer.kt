@@ -108,6 +108,7 @@ import echoflow.feature.player.generated.resources.player_expanded_now_playing_l
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
+// TODO Add adaptivity for smallest screens
 internal val ExpandedContainerColor
     @Composable get() = if (rememberIsLargeScreen()) {
         mColors.surfaceContainer

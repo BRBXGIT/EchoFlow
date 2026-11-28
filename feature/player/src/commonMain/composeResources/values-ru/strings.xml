@@ -5,6 +5,9 @@
     <string name="post_comment_exception_label">Не удалось отправить комментарий</string>
     <string name="comments_empty_title">Комментариев пока нет</string>
     <string name="comments_empty_description">Станьте первым, кто оставит комментарий</string>
+    <string name="comments_load_error_title">Не удалось загрузить комментарии</string>
+    <string name="comments_load_error_description">Что-то пошло не так. Пожалуйста, попробуйте снова.</string>
+    <string name="comments_reload_label">Перезагрузить</string>
 
     <string name="comment_reply_label">Ответить</string>
     <string name="comment_hide_replies_label">Скрыть ответы</string>
