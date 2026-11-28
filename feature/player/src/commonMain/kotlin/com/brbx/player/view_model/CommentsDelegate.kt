@@ -92,11 +92,13 @@ internal class CommentsDelegateImpl(
             postCommentUseCase(
                 trackUrn = urn,
                 comment = comment,
-                timestamp = state.progress.currentTimeFormatted,
+                timestamp = currentPositionMs.coerceAtLeast(0L),
             ) onException {
                 reduceComments { copy(hasPostCommentException = true) }
             } onSuccess {
-                commentsPaginator.refresh()
+                if (::commentsPaginator.isInitialized) {
+                    commentsPaginator.refresh()
+                }
             }
         }
     }

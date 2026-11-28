@@ -10,7 +10,7 @@ internal class PostCommentForTrackUseCaseImpl(
     override suspend fun invoke(
         trackUrn: String,
         comment: String,
-        timestamp: String,
+        timestamp: Long,
     ): RequestResult<Unit> =
         commentsRepository.postComment(trackUrn, PostCommentAction(comment, timestamp))
 }

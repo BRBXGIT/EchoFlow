@@ -6,7 +6,6 @@ import com.brbx.domain.model.enums.RequestException
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ServerResponseException
-import io.ktor.http.HttpStatusCode
 import kotlinx.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
