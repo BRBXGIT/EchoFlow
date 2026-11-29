@@ -40,6 +40,18 @@ private class FlowPaginator<Dto, Domain>(
 
     override suspend fun refresh() = load(isRefresh = true)
 
+    override fun prepend(item: Domain) {
+        val itemKey = keySelector?.invoke(item)
+        mutate {
+            val filtered = if (itemKey != null) {
+                items.filterNot { keySelector.invoke(it) == itemKey }
+            } else {
+                items
+            }
+            copy(items = listOf(item) + filtered)
+        }
+    }
+
     private suspend fun load(isRefresh: Boolean) {
         if (currentState.isLoading || currentState.isRefreshing) return
 

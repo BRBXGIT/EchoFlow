@@ -15,12 +15,14 @@ import io.ktor.http.contentType
 internal class TrackCommentsApiImpl(
     private val provider: ApiClientProvider,
 ) : TrackCommentsApi {
-    override suspend fun postComment(trackUrn: String, request: CommentRequestDto) {
+    override suspend fun postComment(
+        trackUrn: String,
+        request: CommentRequestDto,
+    ): CommentResponseDto =
         provider.client.post(urlString = commentsEndPoint(trackUrn)) {
             contentType(ContentType.Application.Json)
             setBody(request)
-        }
-    }
+        }.body()
 
     override suspend fun getComments(
         trackUrn: String,

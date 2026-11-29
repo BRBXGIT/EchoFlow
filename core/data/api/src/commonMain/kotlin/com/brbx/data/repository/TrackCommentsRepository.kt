@@ -11,5 +11,5 @@ interface TrackCommentsRepository {
     suspend fun postComment(
         trackUrn: String,
         action: PostCommentAction,
-    ): RequestResult<Unit>
+    ): RequestResult<Comment>
 }

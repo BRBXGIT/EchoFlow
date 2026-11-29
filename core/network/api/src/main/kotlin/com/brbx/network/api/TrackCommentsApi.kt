@@ -7,8 +7,8 @@ import com.brbx.network.model.comment.CommentRequestDto
 interface TrackCommentsApi {
     suspend fun postComment(
         trackUrn: String,
-        request: CommentRequestDto
-    )
+        request: CommentRequestDto,
+    ): CommentResponseDto
 
     suspend fun getComments(
         trackUrn: String,

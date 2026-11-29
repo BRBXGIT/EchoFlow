@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.filter
 
 private const val LoadingPlaceholderKey = "PaginatedLazyColumn_DefaultLoadingPlaceholderKey"
 
+// TODO Add initial loading
 @Composable
 fun PaginatedLazyColumn(
     isLoading: Boolean,

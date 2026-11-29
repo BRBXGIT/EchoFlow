@@ -1,5 +1,6 @@
 package com.brbx.domain.use_case
 
+import com.brbx.domain.model.comment.Comment
 import com.brbx.domain.model.common.RequestResult
 
 fun interface PostCommentForTrackUseCase {
@@ -7,5 +8,5 @@ fun interface PostCommentForTrackUseCase {
         trackUrn: String,
         comment: String,
         timestamp: Long,
-    ): RequestResult<Unit>
+    ): RequestResult<Comment>
 }

@@ -95,9 +95,9 @@ internal class CommentsDelegateImpl(
                 timestamp = currentPositionMs.coerceAtLeast(0L),
             ) onException {
                 reduceComments { copy(hasPostCommentException = true) }
-            } onSuccess {
+            } onSuccess { createdComment ->
                 if (::commentsPaginator.isInitialized) {
-                    commentsPaginator.refresh()
+                    commentsPaginator.prepend(createdComment)
                 }
             }
         }
@@ -341,7 +341,7 @@ internal class CommentsDelegateImpl(
         reduceComments { copy(activeComment = uiComment) }
     }
 
-    private fun resetCommentsState() = reduceComments { CommentsState() }
+    private fun resetCommentsState() = reduceComments { CommentsState(isCommentsSheetVisible = isCommentsSheetVisible) }
 
     // =========================================================================
     // Threaded Comment Mapping

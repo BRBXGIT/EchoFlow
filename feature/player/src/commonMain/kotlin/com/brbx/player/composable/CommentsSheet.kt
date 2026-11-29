@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -272,14 +273,11 @@ private fun BoxScope.CommentsSheetContent(
         }
     }
 
-    val contentState by rememberDerivedStateOf(paginationStateProvider) {
+    val contentState = rememberDerivedStateOf(paginationStateProvider) {
         paginationStateProvider().toContentState()
     }
-    LaunchedEffect(contentState) {
-        isInputVisible.value = contentState.defaultInputVisible
-    }
     CrossfadeStateContainer(
-        contentState = contentState,
+        contentStateProvider = { contentState.value },
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scrollConnection),
@@ -346,14 +344,8 @@ private fun ClearFocusOnImeHideEffect() {
 private enum class CommentsContentState {
     Empty,
     Error,
-    List {
-        override val defaultInputVisible: Boolean get() = false
-    },
-    Loading {
-        override val defaultInputVisible: Boolean get() = false
-    };
-
-    open val defaultInputVisible: Boolean get() = true
+    List,
+    Loading, // TODO Remove after adding initial loading to PaginatedLC
 }
 
 private fun UiPaginationState<UiComment>.toContentState() =
@@ -366,12 +358,12 @@ private fun UiPaginationState<UiComment>.toContentState() =
 
 @Composable
 private fun CrossfadeStateContainer(
-    contentState: CommentsContentState,
+    contentStateProvider: () -> CommentsContentState,
     modifier: Modifier = Modifier,
     content: @Composable (CommentsContentState) -> Unit,
 ) =
     Crossfade(
-        targetState = contentState,
+        targetState = contentStateProvider(),
         animationSpec = mMotion.nonSpatialFastSpec(),
         modifier = modifier,
     ) { state ->
@@ -559,6 +551,7 @@ private fun CommentsListSection(
             comment = comment,
             onTimestampClick = onTimestampClick,
             onReplyClick = onReplyClick,
+            modifier = Modifier.animateItem(),
         )
     }
 
@@ -567,7 +560,7 @@ private fun CommentsListSectionContainer(
     paginationStateProvider: () -> UiPaginationState<UiComment>,
     onLoadNext: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable (UiComment) -> Unit,
+    content: @Composable  LazyItemScope.(UiComment) -> Unit,
 ) {
     val paginationState = paginationStateProvider()
     val hasPaginationError = paginationState.exception != null && !paginationState.isLoadingOrRefreshing

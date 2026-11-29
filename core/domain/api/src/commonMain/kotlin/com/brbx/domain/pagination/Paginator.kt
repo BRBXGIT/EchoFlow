@@ -9,4 +9,6 @@ interface Paginator<T> {
     suspend fun loadNext()
 
     suspend fun refresh()
+
+    fun prepend(item: T)
 }
