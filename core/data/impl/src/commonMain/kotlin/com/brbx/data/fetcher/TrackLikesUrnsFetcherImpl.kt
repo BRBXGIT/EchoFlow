@@ -25,7 +25,7 @@ internal class TrackLikesUrnsFetcherImpl(
                 trackLikesUrnsSource.setAll(urns)
                 successUrns
             },
-            onException = { failure(it) },
+            onError = { failure(it) },
         )
     }
 

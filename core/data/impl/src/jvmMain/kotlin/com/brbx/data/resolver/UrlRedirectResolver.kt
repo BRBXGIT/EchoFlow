@@ -4,7 +4,7 @@ import com.brbx.data.common.NetworkConstants
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.success
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -28,7 +28,7 @@ internal class UrlRedirectResolverImpl(
 
         while (redirects < MAX_REDIRECTS) {
             when (val stepResult = executeStep(currentUrl, token)) {
-                is RequestResult.Exception -> return@withContext stepResult
+                is RequestResult.Error -> return@withContext stepResult
                 is RequestResult.Success -> {
                     val nextUrl = stepResult.value
                     if (nextUrl == currentUrl || ! nextUrl.isSoundCloudApiDomain()) {
@@ -56,7 +56,7 @@ internal class UrlRedirectResolverImpl(
 
         try {
             when (connection.responseCode) {
-                HttpURLConnection.HTTP_UNAUTHORIZED -> failure(RequestException.Unauthorized)
+                HttpURLConnection.HTTP_UNAUTHORIZED -> failure(RequestError.Unauthorized)
                 in 300..399 -> {
                     val location = connection.getHeaderField("Location")
                     success(if (!location.isNullOrBlank()) location else url)
@@ -66,7 +66,7 @@ internal class UrlRedirectResolverImpl(
         } finally {
             connection.disconnect()
         }
-    }.getOrElse { failure(RequestException.Internet) }
+    }.getOrElse { failure(RequestError.Internet) }
 
     private fun String.isSoundCloudApiDomain(): Boolean =
         contains(NetworkConstants.SoundcloudV1ApiEndDomain)

@@ -5,7 +5,7 @@ import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.common.success
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import com.brbx.network.api.TrackApi
 
 internal interface TrackStreamsLoader {
@@ -24,9 +24,9 @@ internal class TrackStreamsLoaderImpl(
                 ?: streams.hlsMp3128
                 ?: streams.hlsPreviewMp3128
         }.fold(
-            onException = ::failure,
+            onError = ::failure,
             onSuccess = { url ->
-                if (!url.isNullOrBlank()) success(url) else failure(RequestException.Unknown)
+                if (!url.isNullOrBlank()) success(url) else failure(RequestError.Unknown)
             },
         )
 }

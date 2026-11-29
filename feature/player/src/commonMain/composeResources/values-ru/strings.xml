@@ -2,7 +2,7 @@
     <string name="player_expanded_now_playing_label">Сейчас играет</string>
 
     <string name="write_comment_label">Написать комментарий...</string>
-    <string name="post_comment_exception_label">Не удалось отправить комментарий</string>
+    <string name="post_comment_error_label">Не удалось отправить комментарий</string>
     <string name="comments_empty_title">Комментариев пока нет</string>
     <string name="comments_empty_description">Станьте первым, кто оставит комментарий</string>
     <string name="comments_load_error_title">Не удалось загрузить комментарии</string>

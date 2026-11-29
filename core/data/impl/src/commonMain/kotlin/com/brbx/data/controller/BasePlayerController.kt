@@ -6,7 +6,7 @@ import com.brbx.domain.model.PlayerState
 import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.enums.PlaybackStatus
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -129,8 +129,8 @@ internal abstract class BasePlayerController(
         updateControls { copy(isShuffleEnabled = isEnabled) }
     }
 
-    protected fun updateException(exception: RequestException?) = reduce {
-        copy(exception = exception)
+    protected fun updateError(error: RequestError?) = reduce {
+        copy(error = error)
     }
 
     protected fun handlePlayStateChange(isPlaying: Boolean, status: PlaybackStatus) {

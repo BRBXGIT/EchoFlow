@@ -23,7 +23,7 @@ internal class UserHistoryRepositoryImpl(
     override suspend fun loadRecentTracks(): RequestResult<ItemsCollection<Track>> =
         handler.handle { userHistoryApi.getRecentlyPlayedTracks() }
             .fold(
-                onException = { e -> failure(exception = e) },
+                onError = { e -> failure(error = e) },
                 onSuccess = { dto ->
                     val mapped = dto.toDomain { trackDto -> trackDto.toDomain() }
                     _recentTracks.value = mapped

@@ -1664,7 +1664,7 @@ private fun LikeToggleSegmentContent(
             LikeState.Loading -> LikeLoadingIndicator()
             LikeState.Liked -> IconContent { BoldSolar.Like.Heart }
             LikeState.NotLiked -> IconContent { BrokenSolar.Like.Heart }
-            LikeState.Exception -> IconContent { BrokenSolar.EssentionalUi.DangerCircle }
+            LikeState.Error -> IconContent { BrokenSolar.EssentionalUi.DangerCircle }
         }
     }
 
@@ -1676,14 +1676,14 @@ private fun LikeLoadingIndicator() =
     )
 
 private val LikeState.isExpandedShape: Boolean
-    get() = this == LikeState.Liked || this == LikeState.Exception
+    get() = this == LikeState.Liked || this == LikeState.Error
 
 @Composable
 @ReadOnlyComposable
 private fun LikeState.toColorPair(): ColorPair =
     when (this) {
         LikeState.Liked -> TertiarySegmentColors
-        LikeState.Exception -> ErrorSegmentColors
+        LikeState.Error -> ErrorSegmentColors
         LikeState.Loading -> DisabledSegmentsColors
         LikeState.NotLiked -> InactiveSegmentColors
     }

@@ -3,7 +3,7 @@ package com.brbx.data.common
 import com.brbx.domain.model.base.ItemsCollection
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.User
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import com.brbx.network.model.base.CollectionDto
 import com.brbx.network.model.base.PaginatedDto
 import com.brbx.network.model.common.TrackDto
@@ -36,10 +36,10 @@ internal fun UserDto.toDomain(): User =
         avatarUrl = avatarUrl,
     )
 
-internal fun Int.toRequestException(): RequestException = when (this) {
-    401, 403 -> RequestException.Unauthorized
-    409 -> RequestException.Conflict
-    413 -> RequestException.PayloadTooLarge
-    429 -> RequestException.TooManyRequests
-    else -> RequestException.Unknown
+internal fun Int.toRequestError(): RequestError = when (this) {
+    401, 403 -> RequestError.Unauthorized
+    409 -> RequestError.Conflict
+    413 -> RequestError.PayloadTooLarge
+    429 -> RequestError.TooManyRequests
+    else -> RequestError.Unknown
 }

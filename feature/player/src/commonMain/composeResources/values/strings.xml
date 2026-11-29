@@ -2,7 +2,7 @@
     <string name="player_expanded_now_playing_label">Now playing</string>
 
     <string name="write_comment_label">Write comment...</string>
-    <string name="post_comment_exception_label">Failed to send comment</string>
+    <string name="post_comment_error_label">Failed to send comment</string>
     <string name="comments_empty_title">No comments yet</string>
     <string name="comments_empty_description">Be the first to leave a comment</string>
     <string name="comments_load_error_title">Failed to load comments</string>

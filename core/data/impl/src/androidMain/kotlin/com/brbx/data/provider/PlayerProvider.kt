@@ -14,9 +14,9 @@ import com.brbx.data.common.NetworkConstants
 import com.brbx.data.controller.echoFlowTrackScheme
 import com.brbx.data.datasource.AuthTokenSource
 import com.brbx.data.loader.TrackStreamsLoader
-import com.brbx.domain.model.common.onException
+import com.brbx.domain.model.common.onError
 import com.brbx.domain.model.common.onSuccess
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -24,7 +24,7 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 
 internal interface PlayerProvider {
-    var onFailedUrlException: ((RequestException) -> Unit)?
+    var onFailedUrlError: ((RequestError) -> Unit)?
 
     fun getPlayer(): ExoPlayer
 }
@@ -36,7 +36,7 @@ internal class PlayerProviderImpl(
     private val dispatcherIo: CoroutineDispatcher,
 ) : PlayerProvider {
 
-    override var onFailedUrlException: ((RequestException) -> Unit)? = null
+    override var onFailedUrlError: ((RequestError) -> Unit)? = null
 
     private var exoPlayer: ExoPlayer? = null
 
@@ -78,12 +78,12 @@ internal class PlayerProviderImpl(
                 runBlocking {
                     streamsLoader.load(urn)
                         .onSuccess { url -> hlsUrl = url }
-                        .onException { e -> onFailedUrlException?.invoke(e) }
+                        .onError { e -> onFailedUrlError?.invoke(e) }
                 }
                 return@Resolver if (hlsUrl != null) {
                     dataSpec.withUri(hlsUrl.toUri())
                 } else {
-                    onFailedUrlException?.invoke(RequestException.Unknown)
+                    onFailedUrlError?.invoke(RequestError.Unknown)
                     dataSpec
                 }
             }

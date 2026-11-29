@@ -6,7 +6,7 @@ import com.brbx.domain.pagination.Paginator
 import com.brbx.domain.use_case.GetDailyMixUseCase
 import com.brbx.domain.use_case.GetUserRecentlyTracksUseCase
 import com.brbx.feature_common.model.toUi
-import com.brbx.feature_common.view_model.onExceptionWithSnackbar
+import com.brbx.feature_common.view_model.onErrorWithSnackbar
 import com.brbx.feature_common.view_model.sendRetrySnackbar
 import com.brbx.home.model.HomeIntent
 import com.brbx.mvi_core.helpers.bindLatest
@@ -47,7 +47,7 @@ internal class FeedLoaderImpl(
             tracksStore.recent = tracks.collection
             reduce { copy(recentlyListened = tracks.toUi()) }
             reduce { copy(recentlyListened = recentlyListened.copy(isLoading = false)) }
-        } onExceptionWithSnackbar {
+        } onErrorWithSnackbar {
             loadRecently()
         }
     }
@@ -55,8 +55,8 @@ internal class FeedLoaderImpl(
     private suspend fun loadMix() {
         mixPaginator = dailyMixUseCase().apply { loadNext() }
         mixPaginator?.state?.bindLatest(context = dispatcherDefault) { paged ->
-            if (paged.exception != null) {
-                sendRetrySnackbar(paged.exception!!) { loadMix() }
+            if (paged.error != null) {
+                sendRetrySnackbar(paged.error!!) { loadMix() }
                 this
             } else {
                 tracksStore.dailyMix = mixPaginator

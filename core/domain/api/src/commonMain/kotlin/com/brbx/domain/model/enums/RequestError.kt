@@ -1,6 +1,6 @@
 package com.brbx.domain.model.enums
 
-enum class RequestException {
+enum class RequestError {
     // --- Http Errors (4xx, 5xx) ---
     Conflict,
     TooManyRequests,

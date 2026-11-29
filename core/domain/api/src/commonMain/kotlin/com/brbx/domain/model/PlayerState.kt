@@ -2,14 +2,14 @@ package com.brbx.domain.model
 
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.enums.PlaybackStatus
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 
 data class PlayerState(
     val currentTrack: PlaybackTrack? = null,
     val queue: List<Track> = emptyList(),
     val progress: PlayerProgress = PlayerProgress(),
     val controls: PlayerControls = PlayerControls(),
-    val exception: RequestException? = null,
+    val error: RequestError? = null,
 ) {
     fun updateTrack(block: PlaybackTrack.() -> PlaybackTrack): PlayerState =
         copy(currentTrack = currentTrack?.block())

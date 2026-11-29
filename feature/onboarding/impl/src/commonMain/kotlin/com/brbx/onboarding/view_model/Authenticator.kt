@@ -1,6 +1,6 @@
 package com.brbx.onboarding.view_model
 
-import com.brbx.domain.model.common.onException
+import com.brbx.domain.model.common.onError
 import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.use_case.AuthenticateUserUseCase
 import com.brbx.feature_common.view_model.EchoFlowEffect
@@ -30,7 +30,7 @@ internal class AuthenticatorImpl(
                 .onSuccess {
                     postEffect(EchoFlowEffect.Navigate(key = HomeRoute))
                     postEffect(EchoFlowEffect.DropPreviousNavKey)
-                } onException { e ->
+                } onError { e ->
                     sendRetrySnackbar(e, dismissable = true) { invoke(intent) }
                 }
             reduce { copy(loading = false) }

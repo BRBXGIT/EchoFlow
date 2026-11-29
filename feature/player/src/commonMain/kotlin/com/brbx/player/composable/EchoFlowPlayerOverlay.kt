@@ -71,10 +71,10 @@ private fun ActiveExpandablePlayer(
     val dispatchIntent = playerViewModel::dispatchIntent
 
     val commentsPagination = playerViewModel.commentsPagination.collectAsStateWithLifecycle(initialValue = UiPaginationState())
-    val hasPostCommentException = playerViewModel.hasPostCommentException.collectAsStateWithLifecycle(initialValue = false)
+    val hasPostCommentError = playerViewModel.hasPostCommentError.collectAsStateWithLifecycle(initialValue = false)
     val isCommentsVisible = playerViewModel.isCommentsSheetVisible.collectAsStateWithLifecycle(initialValue = false)
     CommentsSheet(
-        hasPostExceptionProvider = { hasPostCommentException.value },
+        hasPostErrorProvider = { hasPostCommentError.value },
         paginationStateProvider = { commentsPagination.value },
         isVisibleProvider = { isCommentsVisible.value },
         dispatchIntent = dispatchIntent,

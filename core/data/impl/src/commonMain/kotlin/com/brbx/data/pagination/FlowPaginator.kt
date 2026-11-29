@@ -1,7 +1,7 @@
 package com.brbx.data.pagination
 
 import com.brbx.domain.model.common.RequestResult
-import com.brbx.domain.model.common.onException
+import com.brbx.domain.model.common.onError
 import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.pagination.PaginationState
 import com.brbx.domain.pagination.Paginator
@@ -62,7 +62,7 @@ private class FlowPaginator<Dto, Domain>(
                 isRefreshing = isRefresh,
                 isLoading = !isRefresh,
                 endReached = !isRefresh && endReached,
-                exception = null,
+                error = null,
             )
         }
 
@@ -90,12 +90,12 @@ private class FlowPaginator<Dto, Domain>(
                     endReached = isEndOfList,
                 )
             }
-        } onException { e ->
+        } onError { e ->
             mutate {
                 copy(
                     isRefreshing = false,
                     isLoading = false,
-                    exception = e,
+                    error = e,
                 )
             }
         }

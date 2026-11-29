@@ -79,7 +79,7 @@ internal class PlayerStateObserverImpl(
             } else {
                 isTrackLikedUseCase(trackUrn).map { result ->
                     result.fold(
-                        onException = { LikeState.Exception },
+                        onError = { LikeState.Error },
                         onSuccess = { isLiked -> if (isLiked) LikeState.Liked else LikeState.NotLiked },
                     )
                 }

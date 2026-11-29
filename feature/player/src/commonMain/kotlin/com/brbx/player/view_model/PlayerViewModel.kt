@@ -33,7 +33,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
 
     val activeComment = selectFlow { it.comments.activeComment }
     val isCommentsSheetVisible = selectFlow { it.comments.isCommentsSheetVisible }
-    val hasPostCommentException = selectFlow { it.comments.hasPostCommentException }
+    val hasPostCommentError = selectFlow { it.comments.hasPostCommentError }
     val commentsPagination = selectFlow { it.comments.pagination }
 
     override fun dispatchIntent(intent: PlayerIntent) =

@@ -43,7 +43,7 @@ data class ControlsState(
 )
 
 enum class LikeState {
-    Loading, NotLiked, Liked, Exception,
+    Loading, NotLiked, Liked, Error,
 }
 
 @Immutable
@@ -74,7 +74,7 @@ data class CommentsState(
     val activeComment: UiComment? = null,
     val pagination: UiPaginationState<UiComment> = UiPaginationState(isLoading = false),
     val isCommentsSheetVisible: Boolean = false,
-    val hasPostCommentException: Boolean = false,
+    val hasPostCommentError: Boolean = false,
 )
 
 @Immutable

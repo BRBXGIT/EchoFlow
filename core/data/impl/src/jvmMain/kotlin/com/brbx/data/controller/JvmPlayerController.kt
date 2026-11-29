@@ -5,7 +5,7 @@ import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.enums.PlaybackStatus
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import com.brbx.domain.model.enums.isPlaying
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -163,18 +163,18 @@ internal class JvmPlayerController(
                 currentTrack = track.toPlaybackTrack(status = PlaybackStatus.Idle),
                 queue = currentQueue,
                 progress = track.toProgress(positionMs = startMs),
-                exception = null,
+                error = null,
             )
         }
 
         playbackJob?.cancel()
         playbackJob = scope.launch(dispatcherIo) {
             mediaResolver.resolveMedia(urn = track.urn, startTimeMs = startMs).fold(
-                onException = { exception ->
+                onError = { error ->
                     withContext(dispatcherMainImmediate) {
                         reduce {
                             updateTrack { copy(status = PlaybackStatus.Idle) }
-                                .copy(exception = exception)
+                                .copy(error = error)
                         }
                     }
                 },
@@ -199,7 +199,7 @@ internal class JvmPlayerController(
             hasRetriedPlaybackError = false
             reduce {
                 updateTrack { copy(status = PlaybackStatus.Idle) }
-                    .copy(exception = RequestException.Unknown)
+                    .copy(error = RequestError.Unknown)
             }
         }
 

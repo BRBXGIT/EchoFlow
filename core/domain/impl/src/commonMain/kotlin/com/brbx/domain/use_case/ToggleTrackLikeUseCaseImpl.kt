@@ -27,6 +27,6 @@ internal class ToggleTrackLikeUseCaseImpl(
                 if (isLiked) source.remove(urn) else source.add(urn)
                 success(Unit)
             },
-            onException = { failure(it) }
+            onError = { failure(it) }
         )
 }

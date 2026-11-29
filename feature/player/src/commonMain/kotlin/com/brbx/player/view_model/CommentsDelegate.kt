@@ -1,7 +1,7 @@
 package com.brbx.player.view_model
 
 import com.brbx.domain.model.comment.Comment
-import com.brbx.domain.model.common.onException
+import com.brbx.domain.model.common.onError
 import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.pagination.PaginationState
 import com.brbx.domain.pagination.Paginator
@@ -87,14 +87,14 @@ internal class CommentsDelegateImpl(
         reduceComments { copy(isCommentsSheetVisible = !isCommentsSheetVisible) }
 
     private fun postComment(comment: String) = state.currentTrackUrn?.let { urn ->
-        reduceComments { copy(hasPostCommentException = false) }
+        reduceComments { copy(hasPostCommentError = false) }
         launchAction(dispatcherDefault) {
             postCommentUseCase(
                 trackUrn = urn,
                 comment = comment,
                 timestamp = currentPositionMs.coerceAtLeast(0L),
-            ) onException {
-                reduceComments { copy(hasPostCommentException = true) }
+            ) onError {
+                reduceComments { copy(hasPostCommentError = true) }
             } onSuccess { createdComment ->
                 if (::commentsPaginator.isInitialized) {
                     commentsPaginator.prepend(createdComment)
@@ -153,7 +153,7 @@ internal class CommentsDelegateImpl(
                 copy(
                     pagination = UiPaginationState(
                         items = threadedItems,
-                        exception = paginationState.exception,
+                        error = paginationState.error,
                         isLoading = paginationState.isLoading,
                         isRefreshing = paginationState.isRefreshing,
                         endReached = paginationState.endReached,
@@ -271,7 +271,7 @@ internal class CommentsDelegateImpl(
             minTimestampMs = minTimestampMs,
             excludeUrns = shownCommentUrns,
         )
-        if (candidate != null || currentPage.endReached || currentPage.hasException) return candidate
+        if (candidate != null || currentPage.endReached || currentPage.hasError) return candidate
 
         paginator.loadNext()
 
@@ -291,7 +291,7 @@ internal class CommentsDelegateImpl(
         return SortedPage(
             items = sortedCache.getSorted(page.items),
             endReached = page.endReached,
-            hasException = page.exception != null,
+            hasError = page.error != null,
         )
     }
 
@@ -475,7 +475,7 @@ internal class CommentsDelegateImpl(
     private data class SortedPage(
         val items: List<Comment>,
         val endReached: Boolean,
-        val hasException: Boolean,
+        val hasError: Boolean,
     )
 
     private class SortedCommentsCache {

@@ -1,6 +1,6 @@
 package com.brbx.player.view_model
 
-import com.brbx.domain.model.common.onException
+import com.brbx.domain.model.common.onError
 import com.brbx.domain.use_case.ToggleRepeatModeUseCase
 import com.brbx.domain.use_case.ToggleShuffleModeUseCase
 import com.brbx.domain.use_case.ToggleTrackLikeUseCase
@@ -35,8 +35,8 @@ internal class ControlsControllerImpl(
         reduceControls { copy(likeState = LikeState.Loading) }
         launchAction(dispatcherDefault) {
             delay(LikeFeedbackDelay)
-            toggleTrackLikeUseCase(trackUrn) onException {
-                reduceControls { copy(likeState = LikeState.Exception) }
+            toggleTrackLikeUseCase(trackUrn) onError {
+                reduceControls { copy(likeState = LikeState.Error) }
             }
         }
     }

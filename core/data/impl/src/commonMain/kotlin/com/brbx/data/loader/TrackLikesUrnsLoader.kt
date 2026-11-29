@@ -19,7 +19,7 @@ internal class TrackLikesUrnsLoaderImpl(
         while (!paginator.state.value.endReached) {
             paginator.loadNext()
             val state = paginator.state.value
-            state.exception?.let {
+            state.error?.let {
                 return failure(it)
             }
             if (state.items.size == lastCount) {

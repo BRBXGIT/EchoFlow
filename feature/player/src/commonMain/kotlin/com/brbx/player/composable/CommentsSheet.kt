@@ -110,7 +110,7 @@ import echoflow.feature.player.generated.resources.comment_reply_label
 import echoflow.feature.player.generated.resources.comment_show_replies_format_label
 import echoflow.feature.player.generated.resources.comments_empty_description
 import echoflow.feature.player.generated.resources.comments_empty_title
-import echoflow.feature.player.generated.resources.post_comment_exception_label
+import echoflow.feature.player.generated.resources.post_comment_error_label
 import echoflow.feature.player.generated.resources.write_comment_label
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.delay
@@ -174,7 +174,7 @@ private val SendButtonColors: ColorPair
 fun CommentsSheet(
     isVisibleProvider: () -> Boolean,
     paginationStateProvider: () -> UiPaginationState<UiComment>,
-    hasPostExceptionProvider: () -> Boolean,
+    hasPostErrorProvider: () -> Boolean,
     dispatchIntent: (PlayerIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) =
@@ -190,7 +190,7 @@ fun CommentsSheet(
         ) {
             CommentsSheetContent(
                 paginationStateProvider = paginationStateProvider,
-                hasPostExceptionProvider = hasPostExceptionProvider,
+                hasPostErrorProvider = hasPostErrorProvider,
                 dispatchIntent = dispatchIntent,
                 onTimestampClick = { timestamp ->
                     dispatchIntent(PlayerIntent.Seek.UpdateSeekingProgress(SeekWith.Timestamp(timestamp)))
@@ -236,7 +236,7 @@ private fun CommentsSheetAdaptiveContainer(
 @Composable
 private fun BoxScope.CommentsSheetContent(
     paginationStateProvider: () -> UiPaginationState<UiComment>,
-    hasPostExceptionProvider: () -> Boolean,
+    hasPostErrorProvider: () -> Boolean,
     dispatchIntent: (PlayerIntent) -> Unit,
     onTimestampClick: (String) -> Unit,
 ) {
@@ -302,7 +302,7 @@ private fun BoxScope.CommentsSheetContent(
 
     FloatingInputOverlay(
         isVisibleProvider = { isInputVisible.value },
-        hasErrorProvider = hasPostExceptionProvider,
+        hasErrorProvider = hasPostErrorProvider,
         inputValueProvider = { inputState.value },
         shouldRequestFocusProvider = { shouldRequestFocus.value },
         onFocusRequested = { shouldRequestFocus.value = false },
@@ -347,7 +347,7 @@ private enum class CommentsContentState {
 private fun UiPaginationState<UiComment>.toContentState() =
     when {
         isInitialLoading -> CommentsContentState.InitialLoading
-        items.isEmpty() && exception != null -> CommentsContentState.Error
+        items.isEmpty() && error != null -> CommentsContentState.Error
         items.isEmpty() -> CommentsContentState.Empty
         else -> CommentsContentState.List
     }
@@ -1132,7 +1132,7 @@ private fun CommentInputErrorLabelContent() {
     )
     Text(
         color = color,
-        text = stringResource(Res.string.post_comment_exception_label),
+        text = stringResource(Res.string.post_comment_error_label),
         style = mTypography.labelMedium.copy(
             fontWeight = FontWeight.Medium,
         ),

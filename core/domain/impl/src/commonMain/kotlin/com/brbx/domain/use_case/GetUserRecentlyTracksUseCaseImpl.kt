@@ -14,7 +14,7 @@ internal class GetUserRecentlyTracksUseCaseImpl(
     override suspend fun invoke(): RequestResult<ItemsCollection<Track>> =
         historyRepository.loadRecentTracks()
             .fold(
-                onException = { e -> failure(exception = e) },
+                onError = { e -> failure(error = e) },
                 onSuccess = { tracks -> success(value = tracks) },
             )
 }

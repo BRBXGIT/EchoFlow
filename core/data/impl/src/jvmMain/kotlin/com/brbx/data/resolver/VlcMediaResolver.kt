@@ -8,7 +8,7 @@ import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.common. success
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
@@ -37,11 +37,11 @@ internal class VlcMediaResolverImpl(
     ): RequestResult<VlcPlayableMedia> =
         attemptResolve(urn, startTimeMs).fold(
             onSuccess = ::success,
-            onException = { exception ->
-                if (exception == RequestException.Unauthorized) {
+            onError = { error ->
+                if (error == RequestError.Unauthorized) {
                     refreshTokensAndRetry(urn, startTimeMs)
                 } else {
-                    RequestResult.Exception(exception)
+                    RequestResult.Error(error)
                 }
             },
         )
@@ -51,14 +51,14 @@ internal class VlcMediaResolverImpl(
         startTimeMs: Long,
     ): RequestResult<VlcPlayableMedia> {
         val rawStreamUrl = streamsLoader.load(urn).fold(
-            onException = { return failure(it) },
+            onError = { return failure(it) },
             onSuccess = { it },
         )
 
         val token = getAuthToken()
 
         val playableUrl = redirectResolver.resolve(rawStreamUrl, token).fold(
-            onException = { return failure(it) },
+            onError = { return failure(it) },
             onSuccess = { it },
         )
 
@@ -79,7 +79,7 @@ internal class VlcMediaResolverImpl(
         startTimeMs: Long,
     ): RequestResult<VlcPlayableMedia> =
         authRepository.refreshTokens().fold(
-            onException = { failure(it) },
+            onError = { failure(it) },
             onSuccess = { attemptResolve(urn, startTimeMs) },
         )
 

@@ -7,7 +7,7 @@ import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.common.success
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import com.brbx.domain.model.enums.UserAuthState
 import com.brbx.network.api.AuthApi
 import com.brbx.network.model.auth.AuthRequestDto
@@ -36,7 +36,7 @@ internal class AuthRepositoryImpl(
         )
         return handler.handle { authApi.exchangeCode(authRequest = dto).toDomain() }
             .fold(
-                onException = ::failure,
+                onError = ::failure,
                 onSuccess = { tokens ->
                     authTokenSource.saveTokens(AuthTokens(tokens.access, tokens.refresh))
                     success(Unit)
@@ -47,14 +47,14 @@ internal class AuthRepositoryImpl(
     override suspend fun refreshTokens(): RequestResult<Unit> {
         val tokens = authTokenSource.tokens.first()
         return if (tokens == null) {
-            failure(exception = RequestException.Unknown)
+            failure(error = RequestError.Unknown)
         } else {
             handler.handle { authApi.refreshTokens(tokens.refresh).toDomain() }.fold(
                 onSuccess = { newTokens ->
                     authTokenSource.saveTokens(newTokens)
                     success(Unit)
                 },
-                onException = ::failure,
+                onError = ::failure,
             )
         }
     }

@@ -1,8 +1,8 @@
 package com.brbx.data.handler
 
-import com.brbx.data.common.toRequestException
+import com.brbx.data.common.toRequestError
 import com.brbx.domain.model.common.RequestResult
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ServerResponseException
@@ -19,16 +19,16 @@ internal class NetworkResponseHandlerImpl : NetworkResponseHandler {
             val result = call()
             RequestResult.Success(value = result)
         } catch (e: ClientRequestException) {
-            val requestException = e.response.status.value.toRequestException()
-            RequestResult.Exception(requestException)
+            val requestError = e.response.status.value.toRequestError()
+            RequestResult.Error(requestError)
         } catch (_: ServerResponseException) {
-            RequestResult.Exception(RequestException.ServerError)
+            RequestResult.Error(RequestError.ServerError)
         } catch (_: HttpRequestTimeoutException) {
-            RequestResult.Exception(RequestException.RequestTimeout)
+            RequestResult.Error(RequestError.RequestTimeout)
         } catch (_: IOException) {
-            RequestResult.Exception(RequestException.Internet)
+            RequestResult.Error(RequestError.Internet)
         } catch (_: Exception) {
-            RequestResult.Exception(RequestException.Unknown)
+            RequestResult.Error(RequestError.Unknown)
         } catch (e: CancellationException) {
             throw e
         }

@@ -13,15 +13,15 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
-import com.brbx.data.common.toRequestException
+import com.brbx.data.common.toRequestError
 import com.brbx.data.provider.PlayerProvider
 import com.brbx.data.repository.AuthRepository
 import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
-import com.brbx.domain.model.common.onException
+import com.brbx.domain.model.common.onError
 import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.model.enums.PlaybackStatus
-import com.brbx.domain.model.enums.RequestException
+import com.brbx.domain.model.enums.RequestError
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -59,7 +59,7 @@ internal class AndroidPlayerController(
         ) = updatePosition(positionMs = newPosition.positionMs)
 
         override fun onPlayerError(error: PlaybackException) =
-            handlePlayerExceptions(exception = error)
+            handlePlayerErrors(error = error)
 
         override fun onRepeatModeChanged(repeatMode: Int) =
             updateRepeatMode(repeatMode = repeatMode.toDomainRepeatMode())
@@ -144,7 +144,7 @@ internal class AndroidPlayerController(
                 currentTrack = activeTrack.toPlaybackTrack(status = PlaybackStatus.Playing),
                 queue = tracks,
                 progress = activeTrack.toProgress(positionMs = 0L),
-                exception = null,
+                error = null,
             )
         }
     }
@@ -188,31 +188,31 @@ internal class AndroidPlayerController(
     // --- Setup & Error Handling ---
 
     private fun initializePlayer() {
-        playerProvider.onFailedUrlException = { e -> updateException(exception = e) }
+        playerProvider.onFailedUrlError = { e -> updateError(error = e) }
         player.addListener(playerListener)
         updatePlaybackStatus()
     }
 
-    private fun handlePlayerExceptions(exception: PlaybackException) {
-        val requestException = when (val cause = exception.cause) {
-            is HttpDataSource.InvalidResponseCodeException -> cause.responseCode.toRequestException()
-            else -> RequestException.Unknown
+    private fun handlePlayerErrors(error: PlaybackException) {
+        val requestError = when (val cause = error.cause) {
+            is HttpDataSource.InvalidResponseCodeException -> cause.responseCode.toRequestError()
+            else -> RequestError.Unknown
         }
-        if (requestException == RequestException.Unauthorized) {
+        if (requestError == RequestError.Unauthorized) {
             tokenUpdaterJob?.cancel()
             tokenUpdaterJob = scope.launch(dispatcherIo) {
                 authRepository.refreshTokens() onSuccess {
                     withContext(dispatcherMainImmediate) {
-                        updateException(exception = null)
+                        updateError(error = null)
                         player.prepare()
                         player.play()
                     }
-                } onException { e ->
-                    updateException(exception = e)
+                } onError { e ->
+                    updateError(error = e)
                 }
             }
         } else {
-            updateException(exception = requestException)
+            updateError(error = requestError)
         }
     }
 
