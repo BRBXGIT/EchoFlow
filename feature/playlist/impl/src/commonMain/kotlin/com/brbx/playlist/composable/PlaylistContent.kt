@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -70,11 +71,12 @@ private const val ParallaxScrollMultiplier = 0.8f
 internal fun PlaylistContent(
     scaffoldPadding: PaddingValues,
     playlistName: String,
+    isInitialLoading: Boolean,
     isLoading: Boolean,
     tracks: ImmutableList<TrackItem>,
+    dispatchIntent: (PlaylistIntent) -> Unit,
     modifier: Modifier = Modifier,
     canLoadNext: Boolean = true,
-    dispatchIntent: (PlaylistIntent) -> Unit,
 ) {
     val listState = rememberLazyListState()
 
@@ -84,6 +86,7 @@ internal fun PlaylistContent(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
         onLoadNext = { dispatchIntent(PlaylistIntent.Load.LoadNext) },
+        isInitialLoading = isInitialLoading,
         isLoading = isLoading,
         canLoadNext = canLoadNext,
         contentPadding = PaddingValues(
@@ -420,26 +423,42 @@ private fun HeaderCollagePreview() =
 
 @Composable
 @EchoFlowScreenPreview
-private fun PlaylistPlaylistContentPreview() {
+private fun PlaylistPlaylistContentPreview() =
     PlaylistContent(
         playlistName = "Daily Mix",
         tracks = PreviewTracks,
         dispatchIntent = {},
+        isInitialLoading = false,
         isLoading = false,
         canLoadNext = true,
         scaffoldPadding = PaddingValues(),
+        modifier = Modifier.fillMaxSize(),
     )
-}
 
 @Composable
 @EchoFlowScreenPreview
-private fun PlaylistPlaylistContentEmptyPreview() {
+private fun PlaylistPlaylistContentEmptyPreview() =
     PlaylistContent(
         playlistName = "Empty Playlist",
         tracks = persistentListOf(),
         dispatchIntent = {},
+        isInitialLoading = false,
         isLoading = false,
         canLoadNext = false,
         scaffoldPadding = PaddingValues(),
+        modifier = Modifier.fillMaxSize(),
     )
-}
+
+@Composable
+@EchoFlowScreenPreview
+private fun PlaylistPlaylistContentInitialLoadingPreview() =
+    PlaylistContent(
+        playlistName = "Daily Mix",
+        tracks = persistentListOf(),
+        dispatchIntent = {},
+        isInitialLoading = true,
+        isLoading = true,
+        canLoadNext = true,
+        scaffoldPadding = PaddingValues(),
+        modifier = Modifier.fillMaxSize(),
+    )

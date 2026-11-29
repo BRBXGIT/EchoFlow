@@ -37,8 +37,6 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.ContainedLoadingIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -276,6 +274,12 @@ private fun BoxScope.CommentsSheetContent(
     val contentState = rememberDerivedStateOf(paginationStateProvider) {
         paginationStateProvider().toContentState()
     }
+    LaunchedEffect(Unit) {
+        snapshotFlow { contentState.value.showTextField }
+            .collect { showTextField ->
+                isInputVisible.value = showTextField
+            }
+    }
     CrossfadeStateContainer(
         contentStateProvider = { contentState.value },
         modifier = Modifier
@@ -283,14 +287,13 @@ private fun BoxScope.CommentsSheetContent(
             .nestedScroll(scrollConnection),
     ) { state ->
         when (state) {
-            CommentsContentState.Loading -> CommentsLoadingIndicator(Modifier.fillMaxSize())
             CommentsContentState.Empty -> CommentsEmptyState(Modifier.fillMaxSize())
             CommentsContentState.Error -> CommentsErrorState(
                 exceptionProvider = { paginationStateProvider().exception },
                 onReloadClick = { dispatchIntent(PlayerIntent.Comments.LoadNext) },
                 modifier = Modifier.fillMaxSize(),
             )
-            CommentsContentState.List -> CommentsListSection(
+            else -> CommentsListSection(
                 paginationStateProvider = paginationStateProvider,
                 onLoadNext = { dispatchIntent(PlayerIntent.Comments.LoadNext) },
                 onTimestampClick = onTimestampClick,
@@ -343,14 +346,20 @@ private fun ClearFocusOnImeHideEffect() {
 
 private enum class CommentsContentState {
     Empty,
-    Error,
     List,
-    Loading, // TODO Remove after adding initial loading to PaginatedLC
+    InitialLoading {
+        override val showTextField = false
+    },
+    Error {
+        override val showTextField = false
+    };
+
+    open val showTextField: Boolean = true
 }
 
 private fun UiPaginationState<UiComment>.toContentState() =
     when {
-        isInitialLoading -> CommentsContentState.Loading
+        isInitialLoading -> CommentsContentState.InitialLoading
         items.isEmpty() && exception != null -> CommentsContentState.Error
         items.isEmpty() -> CommentsContentState.Empty
         else -> CommentsContentState.List
@@ -369,28 +378,6 @@ private fun CrossfadeStateContainer(
     ) { state ->
         content(state)
     }
-
-@Composable
-private fun CommentsLoadingIndicator(modifier: Modifier = Modifier) =
-    CommentsLoadingIndicatorContainer(modifier) {
-        CommentsLoadingIndicatorContent()
-    }
-
-@Composable
-private fun CommentsLoadingIndicatorContainer(
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) =
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
-        content = content,
-    )
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun CommentsLoadingIndicatorContent() =
-    ContainedLoadingIndicator()
 
 @Composable
 private fun CommentsEmptyState(modifier: Modifier = Modifier) =
@@ -560,13 +547,17 @@ private fun CommentsListSectionContainer(
     paginationStateProvider: () -> UiPaginationState<UiComment>,
     onLoadNext: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable  LazyItemScope.(UiComment) -> Unit,
+    content: @Composable LazyItemScope.(UiComment) -> Unit,
 ) {
     val paginationState = paginationStateProvider()
-    val hasPaginationError = paginationState.exception != null && !paginationState.isLoadingOrRefreshing
+    val hasPaginationError =
+        paginationState.items.isNotEmpty() &&
+            paginationState.exception != null &&
+            !paginationState.isLoadingOrRefreshing
 
     PaginatedLazyColumn(
         isLoading = paginationState.isLoadingOrRefreshing,
+        isInitialLoading = paginationState.isInitialLoading,
         canLoadNext = !paginationState.endReached && !hasPaginationError,
         onLoadNext = onLoadNext,
         contentPadding = PaddingValues(
