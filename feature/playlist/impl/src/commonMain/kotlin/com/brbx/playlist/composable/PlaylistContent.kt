@@ -47,6 +47,8 @@ import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
+import com.brbx.feature_common.model.UiPaginationState
+import com.brbx.feature_common.model.toPaginatedLazyColumnState
 import com.brbx.playlist.model.PlaylistIntent
 import dev.chiksmedina.solar.BoldSolar
 import dev.chiksmedina.solar.bold.EssentionalUi
@@ -71,24 +73,21 @@ private const val ParallaxScrollMultiplier = 0.8f
 internal fun PlaylistContent(
     scaffoldPadding: PaddingValues,
     playlistName: String,
-    isInitialLoading: Boolean,
-    isLoading: Boolean,
-    tracks: ImmutableList<TrackItem>,
+    tracksState: UiPaginationState<TrackItem>,
     dispatchIntent: (PlaylistIntent) -> Unit,
     modifier: Modifier = Modifier,
-    canLoadNext: Boolean = true,
 ) {
     val listState = rememberLazyListState()
+    val tracks = tracksState.items
 
     val currentPlayingTrackUrn = currentPlayingTrackUrn
     PaginatedLazyColumn(
-        state = listState,
+        stateProvider = { tracksState.toPaginatedLazyColumnState() },
+        listState = listState,
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
         onLoadNext = { dispatchIntent(PlaylistIntent.Load.LoadNext) },
-        isInitialLoading = isInitialLoading,
-        isLoading = isLoading,
-        canLoadNext = canLoadNext,
+        onRetry = { dispatchIntent(PlaylistIntent.Load.Refresh) },
         contentPadding = PaddingValues(
             top = mDimens.micro8 + scaffoldPadding.calculateTopPadding(),
             bottom = mDimens.micro8 + scaffoldPadding.calculateBottomPadding(),
@@ -426,11 +425,10 @@ private fun HeaderCollagePreview() =
 private fun PlaylistPlaylistContentPreview() =
     PlaylistContent(
         playlistName = "Daily Mix",
-        tracks = PreviewTracks,
+        tracksState = UiPaginationState(
+            items = PreviewTracks,
+        ),
         dispatchIntent = {},
-        isInitialLoading = false,
-        isLoading = false,
-        canLoadNext = true,
         scaffoldPadding = PaddingValues(),
         modifier = Modifier.fillMaxSize(),
     )
@@ -440,11 +438,11 @@ private fun PlaylistPlaylistContentPreview() =
 private fun PlaylistPlaylistContentEmptyPreview() =
     PlaylistContent(
         playlistName = "Empty Playlist",
-        tracks = persistentListOf(),
+        tracksState = UiPaginationState(
+            items = persistentListOf(),
+            endReached = true,
+        ),
         dispatchIntent = {},
-        isInitialLoading = false,
-        isLoading = false,
-        canLoadNext = false,
         scaffoldPadding = PaddingValues(),
         modifier = Modifier.fillMaxSize(),
     )
@@ -454,11 +452,11 @@ private fun PlaylistPlaylistContentEmptyPreview() =
 private fun PlaylistPlaylistContentInitialLoadingPreview() =
     PlaylistContent(
         playlistName = "Daily Mix",
-        tracks = persistentListOf(),
+        tracksState = UiPaginationState(
+            items = persistentListOf(),
+            isLoading = true,
+        ),
         dispatchIntent = {},
-        isInitialLoading = true,
-        isLoading = true,
-        canLoadNext = true,
         scaffoldPadding = PaddingValues(),
         modifier = Modifier.fillMaxSize(),
     )

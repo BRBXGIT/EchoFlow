@@ -7,4 +7,8 @@
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
     </plurals>
+
+    <string name="paginated_lazy_column_error_title">Failed to load</string>
+    <string name="paginated_lazy_column_error_description">Something went wrong. Please try again.</string>
+    <string name="paginated_lazy_column_reload_label">Reload</string>
 </resources>

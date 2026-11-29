@@ -43,10 +43,7 @@ internal fun PlaylistScaffold(playlist: Playlist) {
         PlaylistContent(
             scaffoldPadding = innerPadding,
             playlistName = state.title.asString(),
-            tracks = state.tracks.items,
-            isInitialLoading = state.tracks.isInitialLoading,
-            isLoading = state.tracks.isLoadingOrRefreshing,
-            canLoadNext = !state.tracks.endReached,
+            tracksState = state.tracks,
             dispatchIntent = dispatchIntent,
             modifier = Modifier.fillMaxSize(),
         )

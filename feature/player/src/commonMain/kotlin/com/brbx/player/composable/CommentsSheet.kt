@@ -78,8 +78,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.brbx.debug.compose.EchoFlowPreview
-import com.brbx.design_system.components.components.ButtonWithIcon
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSheet
@@ -92,9 +90,8 @@ import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
-import com.brbx.domain.model.enums.RequestException
 import com.brbx.feature_common.model.UiPaginationState
-import com.brbx.feature_common.utils.asRes
+import com.brbx.feature_common.model.toPaginatedLazyColumnState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.SeekWith
 import com.brbx.player.model.UiComment
@@ -104,7 +101,6 @@ import dev.chiksmedina.solar.broken.ArrowsAction
 import dev.chiksmedina.solar.broken.EssentionalUi
 import dev.chiksmedina.solar.broken.MessagesConversation
 import dev.chiksmedina.solar.broken.arrows.AltArrowDown
-import dev.chiksmedina.solar.broken.arrows.Refresh
 import dev.chiksmedina.solar.broken.arrowsaction.ArrowToTopLeft
 import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import dev.chiksmedina.solar.broken.messagesconversation.ChatRoundLine
@@ -114,9 +110,6 @@ import echoflow.feature.player.generated.resources.comment_reply_label
 import echoflow.feature.player.generated.resources.comment_show_replies_format_label
 import echoflow.feature.player.generated.resources.comments_empty_description
 import echoflow.feature.player.generated.resources.comments_empty_title
-import echoflow.feature.player.generated.resources.comments_load_error_description
-import echoflow.feature.player.generated.resources.comments_load_error_title
-import echoflow.feature.player.generated.resources.comments_reload_label
 import echoflow.feature.player.generated.resources.post_comment_exception_label
 import echoflow.feature.player.generated.resources.write_comment_label
 import kotlinx.collections.immutable.ImmutableList
@@ -134,8 +127,6 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val RepliesCollapseThreshold = 4
 private val MentionRegex = Regex("@[\\w-]+")
 
-private const val PaginationErrorItemKey = "CommentsList_PaginationErrorItemKey"
-private const val PaginationErrorItemType = "CommentsList_PaginationErrorItemType"
 private const val PaginationItemType = "CommentsList_PaginationItemType"
 
 // =========================================================================
@@ -281,19 +272,15 @@ private fun BoxScope.CommentsSheetContent(
             }
     }
     CrossfadeStateContainer(
-        contentStateProvider = { contentState.value },
+        isEmptyProvider = { contentState.value == CommentsContentState.Empty },
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scrollConnection),
-    ) { state ->
-        when (state) {
-            CommentsContentState.Empty -> CommentsEmptyState(Modifier.fillMaxSize())
-            CommentsContentState.Error -> CommentsErrorState(
-                exceptionProvider = { paginationStateProvider().exception },
-                onReloadClick = { dispatchIntent(PlayerIntent.Comments.LoadNext) },
-                modifier = Modifier.fillMaxSize(),
-            )
-            else -> CommentsListSection(
+    ) { isEmpty ->
+        if (isEmpty) {
+            CommentsEmptyState(Modifier.fillMaxSize())
+        } else {
+            CommentsListSection(
                 paginationStateProvider = paginationStateProvider,
                 onLoadNext = { dispatchIntent(PlayerIntent.Comments.LoadNext) },
                 onTimestampClick = onTimestampClick,
@@ -367,35 +354,22 @@ private fun UiPaginationState<UiComment>.toContentState() =
 
 @Composable
 private fun CrossfadeStateContainer(
-    contentStateProvider: () -> CommentsContentState,
+    isEmptyProvider: () -> Boolean,
     modifier: Modifier = Modifier,
-    content: @Composable (CommentsContentState) -> Unit,
+    content: @Composable (Boolean) -> Unit,
 ) =
     Crossfade(
-        targetState = contentStateProvider(),
+        targetState = isEmptyProvider(),
         animationSpec = mMotion.nonSpatialFastSpec(),
         modifier = modifier,
-    ) { state ->
-        content(state)
+    ) { isEmpty ->
+        content(isEmpty)
     }
 
 @Composable
 private fun CommentsEmptyState(modifier: Modifier = Modifier) =
     CommentsPlaceholderContainer(modifier) {
         CommentsEmptyStateContent()
-    }
-
-@Composable
-private fun CommentsErrorState(
-    exceptionProvider: () -> RequestException?,
-    onReloadClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) =
-    CommentsPlaceholderContainer(modifier) {
-        CommentsErrorStateContent(
-            exceptionProvider = exceptionProvider,
-            onReloadClick = onReloadClick,
-        )
     }
 
 @Composable
@@ -466,57 +440,6 @@ private fun CommentsEmptyStateContent() {
     )
 }
 
-@Composable
-private fun CommentsErrorStateContent(
-    exceptionProvider: () -> RequestException?,
-    onReloadClick: () -> Unit,
-) {
-    val colors = ErrorLabelColors
-    val exception = exceptionProvider()
-
-    CommentsStateIconBadge(
-        icon = BrokenSolar.EssentionalUi.DangerCircle,
-        containerColor = colors.container,
-        contentColor = colors.content,
-    )
-
-    Text(
-        text = stringResource(Res.string.comments_load_error_title),
-        style = mTypography.titleMedium.rememberWith {
-            copy(fontWeight = FontWeight.SemiBold)
-        },
-        color = mColors.onSurface,
-        textAlign = TextAlign.Center,
-    )
-
-    Text(
-        text = stringResource(
-            exception?.asRes() ?: Res.string.comments_load_error_description,
-        ),
-        style = mTypography.bodyMedium,
-        color = mColors.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-
-    CommentsReloadButton(
-        onClick = onReloadClick,
-        modifier = Modifier.padding(top = mDimens.micro2),
-    )
-}
-
-@Composable
-private fun CommentsReloadButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) =
-    ButtonWithIcon(
-        onClick = onClick,
-        icon = BrokenSolar.Arrows.Refresh,
-        text = stringResource(Res.string.comments_reload_label),
-        iconSize = mDimens.macro1,
-        modifier = modifier,
-    )
-
 // =========================================================================
 // COMMENTS LIST SECTION
 // =========================================================================
@@ -550,16 +473,11 @@ private fun CommentsListSectionContainer(
     content: @Composable LazyItemScope.(UiComment) -> Unit,
 ) {
     val paginationState = paginationStateProvider()
-    val hasPaginationError =
-        paginationState.items.isNotEmpty() &&
-            paginationState.exception != null &&
-            !paginationState.isLoadingOrRefreshing
 
     PaginatedLazyColumn(
-        isLoading = paginationState.isLoadingOrRefreshing,
-        isInitialLoading = paginationState.isInitialLoading,
-        canLoadNext = !paginationState.endReached && !hasPaginationError,
+        stateProvider = { paginationState.toPaginatedLazyColumnState() },
         onLoadNext = onLoadNext,
+        onRetry = onLoadNext,
         contentPadding = PaddingValues(
             start = mDimens.micro8,
             top = mDimens.micro8,
@@ -576,89 +494,7 @@ private fun CommentsListSectionContainer(
         ) { comment ->
             content(comment)
         }
-
-        if (hasPaginationError) {
-            item(
-                key = PaginationErrorItemKey,
-                contentType = PaginationErrorItemType,
-            ) {
-                CommentsPaginationErrorItem(
-                    exception = paginationState.exception,
-                    onReloadClick = onLoadNext,
-                    modifier = Modifier.animateItem(),
-                )
-            }
-        }
     }
-}
-
-// =========================================================================
-// PAGINATION ERROR ITEM (SLOT API)
-// =========================================================================
-
-@Composable
-private fun CommentsPaginationErrorItem(
-    exception: RequestException?,
-    onReloadClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) =
-    CommentsPaginationErrorItemContainer(modifier = modifier) {
-        CommentsPaginationErrorItemContent(
-            exception = exception,
-            onReloadClick = onReloadClick,
-        )
-    }
-
-@Composable
-private fun CommentsPaginationErrorItemContainer(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) =
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = mShapes.extraLarge,
-        color = mColors.surfaceContainerLow,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = mDimens.micro7,
-                    vertical = mDimens.micro6,
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(mDimens.micro4),
-            content = content,
-        )
-    }
-
-@Composable
-private fun CommentsPaginationErrorItemContent(
-    exception: RequestException?,
-    onReloadClick: () -> Unit,
-) {
-    val colors = ErrorLabelColors
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(mDimens.micro3),
-    ) {
-        EchoFlowIcon(
-            imageVector = BrokenSolar.EssentionalUi.DangerCircle,
-            tint = colors.content,
-            modifier = Modifier.size(mDimens.macro2),
-        )
-        Text(
-            text = stringResource(
-                exception?.asRes() ?: Res.string.comments_load_error_title,
-            ),
-            style = mTypography.bodyMedium.rememberWith {
-                copy(fontWeight = FontWeight.Medium)
-            },
-            color = mColors.onSurface,
-        )
-    }
-
-    CommentsReloadButton(onClick = onReloadClick)
 }
 
 // =========================================================================
@@ -1507,24 +1343,4 @@ private fun SendButtonContent() =
         imageVector = BrokenSolar.ArrowsAction.ArrowToTopLeft,
         tint = LocalContentColor.current,
         modifier = Modifier.size(mDimens.macro1),
-    )
-
-// =========================================================================
-// PREVIEWS
-// =========================================================================
-
-@EchoFlowPreview
-@Composable
-private fun CommentsErrorStatePreview() =
-    CommentsErrorState(
-        exceptionProvider = { RequestException.Internet },
-        onReloadClick = {},
-    )
-
-@EchoFlowPreview
-@Composable
-private fun CommentsPaginationErrorItemPreview() =
-    CommentsPaginationErrorItem(
-        exception = RequestException.ServerError,
-        onReloadClick = {},
     )

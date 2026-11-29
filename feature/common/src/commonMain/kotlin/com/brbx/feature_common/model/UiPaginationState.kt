@@ -1,8 +1,11 @@
 package com.brbx.feature_common.model
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import com.brbx.design_system.components.containers.PaginatedLazyColumnState
 import com.brbx.domain.model.enums.RequestException
 import com.brbx.domain.pagination.PaginationState
+import com.brbx.feature_common.utils.asRes
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -21,6 +24,15 @@ data class UiPaginationState<T>(
     fun itemsSnapshot(n: Int): ImmutableList<T> =
         items.take(n).toPersistentList()
 }
+
+fun UiPaginationState<*>.toPaginatedLazyColumnState(): PaginatedLazyColumnState =
+    PaginatedLazyColumnState(
+        isLoading = isLoadingOrRefreshing,
+        isInitialLoading = isInitialLoading,
+        canLoadNext = !endReached,
+        isEmpty = items.isEmpty(),
+        errorRes = exception?.asRes(),
+    )
 
 fun <T, R> PaginationState<T>.toUi(itemsMapper: (T) -> R): UiPaginationState<R> =
     UiPaginationState(
