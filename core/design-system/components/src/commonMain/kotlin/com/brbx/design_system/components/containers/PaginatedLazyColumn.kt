@@ -52,11 +52,11 @@ import dev.chiksmedina.solar.broken.arrows.Refresh
 import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import dev.chiksmedina.solar.broken.essentionalui.InfoCircle
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
-import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_empty_description
-import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_empty_title
-import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_error_description
-import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_error_title
-import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_reload_label
+import echoflow.core.design_system.components.generated.resources.paginated_list_empty_description
+import echoflow.core.design_system.components.generated.resources.paginated_list_empty_title
+import echoflow.core.design_system.components.generated.resources.paginated_list_error_description
+import echoflow.core.design_system.components.generated.resources.paginated_list_error_title
+import echoflow.core.design_system.components.generated.resources.paginated_list_retry_button_label
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.StringResource
@@ -432,8 +432,8 @@ private fun PaginatedInitialLoadingContent() =
 fun PaginatedLCEmptyState(
     modifier: Modifier = Modifier,
     icon: ImageVector = BrokenSolar.EssentionalUi.InfoCircle,
-    title: String = stringResource(DesignComponentsRes.string.paginated_lazy_column_empty_title),
-    description: String = stringResource(DesignComponentsRes.string.paginated_lazy_column_empty_description),
+    title: String = stringResource(DesignComponentsRes.string.paginated_list_empty_title),
+    description: String = stringResource(DesignComponentsRes.string.paginated_list_empty_description),
 ) =
     PaginatedPlaceholder(
         icon = icon,
@@ -450,7 +450,7 @@ fun PaginatedLCInitialErrorState(
     modifier: Modifier = Modifier,
     action: PlaceholderAction = PlaceholderAction(
         icon = BrokenSolar.Arrows.Refresh,
-        label = stringResource(DesignComponentsRes.string.paginated_lazy_column_reload_label),
+        label = stringResource(DesignComponentsRes.string.paginated_list_retry_button_label),
         onClick = onRetry
     ),
     errorProvider: () -> StringResource? = { null },
@@ -458,8 +458,8 @@ fun PaginatedLCInitialErrorState(
     val error = errorProvider()
     PaginatedPlaceholder(
         icon = BrokenSolar.EssentionalUi.DangerCircle,
-        title = stringResource(DesignComponentsRes.string.paginated_lazy_column_error_title),
-        description = error?.let { stringResource(it) } ?: stringResource(DesignComponentsRes.string.paginated_lazy_column_error_description),
+        title = stringResource(DesignComponentsRes.string.paginated_list_error_title),
+        description = error?.let { stringResource(it) } ?: stringResource(DesignComponentsRes.string.paginated_list_error_description),
         modifier = modifier,
         iconTint = mColors.error,
         iconContainerColor = mColors.errorContainer,
@@ -562,7 +562,7 @@ private fun PaginationErrorHeader(errorProvider: () -> StringResource?) {
             modifier = Modifier.size(mDimens.macro2),
         )
         Text(
-            text = error?.let { stringResource(it) } ?: stringResource(DesignComponentsRes.string.paginated_lazy_column_error_title),
+            text = error?.let { stringResource(it) } ?: stringResource(DesignComponentsRes.string.paginated_list_error_title),
             style = mTypography.bodyMedium.rememberWith {
                 copy(fontWeight = FontWeight.Medium)
             },
@@ -583,7 +583,7 @@ private fun ReloadButton(
     ButtonWithIcon(
         onClick = onClick,
         icon = BrokenSolar.Arrows.Refresh,
-        text = stringResource(DesignComponentsRes.string.paginated_lazy_column_reload_label),
+        text = stringResource(DesignComponentsRes.string.paginated_list_retry_button_label),
         iconSize = mDimens.macro1,
         modifier = modifier,
     )
@@ -649,7 +649,7 @@ private fun PaginatedLazyColumnInitialErrorPreview() =
         stateProvider = {
             PaginatedLazyColumnState(
                 isEmpty = true,
-                errorRes = DesignComponentsRes.string.paginated_lazy_column_error_description,
+                errorRes = DesignComponentsRes.string.paginated_list_error_description,
             )
         },
         onLoadNext = {},
@@ -663,7 +663,7 @@ private fun PaginatedLazyColumnPaginationErrorPreview() =
     PaginatedLazyColumn(
         stateProvider = {
             PaginatedLazyColumnState(
-                errorRes = DesignComponentsRes.string.paginated_lazy_column_error_title,
+                errorRes = DesignComponentsRes.string.paginated_list_error_title,
             )
         },
         onLoadNext = {},

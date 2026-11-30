@@ -1,10 +1,15 @@
 <resources>
+    <!-- Daily Mix Section -->
     <string name="daily_mix_title">Daily Mix</string>
-    <string name="daily_mix_subtitle">Based on history</string>
+    <string name="daily_mix_subtitle">Based on your listening ✨</string>
     <string name="daily_mix_full_playlist_button_label">Show full playlist</string>
-    <string name="daily_mix_no_recently_title">No history yet</string>
-    <string name="daily_mix_no_recently_description">Listen tracks to create your own Daily Mix</string>
-    <string name="recent_tracks_divider_label">Recent tracks</string>
-    <string name="no_songs_in_history_label">Nothing here you did not listen music yet</string>
-    <string name="no_playlist_selected_label">No playlist selected</string>
+    <string name="daily_mix_empty_title">No mix yet 🎧</string>
+    <string name="daily_mix_empty_description">Play a few tracks and we’ll craft your personal Daily Mix</string>
+
+    <!-- Recent Tracks Section -->
+    <string name="recent_tracks_section_title">Recent tracks</string>
+    <string name="recent_tracks_empty_label">Nothing here yet — press play on something fresh :)</string>
+
+    <!-- Adaptive Detail Placeholder -->
+    <string name="home_detail_empty_placeholder">Pick a playlist to dive in 🎶</string>
 </resources>

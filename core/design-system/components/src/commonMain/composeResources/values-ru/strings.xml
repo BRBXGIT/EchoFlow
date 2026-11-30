@@ -1,19 +1,23 @@
 <resources>
-    <string name="unknown_artist_label">Неизвестен</string>
+    <!-- Track -->
+    <string name="unknown_artist_label">Неизвестный артист</string>
 
-    <string name="playlist_sheet_play_button_label">Начать</string>
-    <string name="playlist_sheet_mix_button_label">Случайно</string>
-    <plurals name="playlist_sheet_tracks_count">
+    <!-- Playlist -->
+    <string name="playlist_play_button_label">Слушать</string>
+    <string name="playlist_shuffle_button_label">Перемешать</string>
+    <plurals name="playlist_tracks_count">
         <item quantity="one">%1$d трек</item>
         <item quantity="few">%1$d трека</item>
         <item quantity="many">%1$d треков</item>
         <item quantity="other">%1$d треков</item>
     </plurals>
 
-    <string name="paginated_lazy_column_empty_title">Здесь пусто</string>
-    <string name="paginated_lazy_column_empty_description">На данный момент список пуст.</string>
+    <!-- Paginated List: Empty State -->
+    <string name="paginated_list_empty_title">Пока здесь пусто</string>
+    <string name="paginated_list_empty_description">Когда что-то появится, список обновится ✨</string>
 
-    <string name="paginated_lazy_column_error_title">Не удалось загрузить</string>
-    <string name="paginated_lazy_column_error_description">Что-то пошло не так. Пожалуйста, попробуйте снова.</string>
-    <string name="paginated_lazy_column_reload_label">Перезагрузить</string>
+    <!-- Paginated List: Error State -->
+    <string name="paginated_list_error_title">Не удалось загрузить :(</string>
+    <string name="paginated_list_error_description">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="paginated_list_retry_button_label">Повторить</string>
 </resources>

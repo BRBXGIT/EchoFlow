@@ -1,11 +1,14 @@
 <resources>
-    <string name="error_conflict">Произошел конфликт. Проверьте данные. :(</string>
-    <string name="error_too_many_requests">Слишком много запросов. Пожалуйста, подождите. :0</string>
-    <string name="error_payload_too_large">Файл слишком большой. :(</string>
-    <string name="error_server_error">Ошибка сервера. Мы уже работаем над этим! :0</string>
-    <string name="error_unauthorized">Доступ запрещен. Пожалуйста, войдите снова. :(</string>
-    <string name="error_request_timeout">Время ожидания истекло. Попробуйте еще раз. :(</string>
-    <string name="error_internet">Нет подключения к интернету. :(</string>
-    <string name="error_unknown">Что-то пошло не так. :(</string>
-    <string name="error_csrf_attack">Ошибка безопасности. Пожалуйста, попробуйте снова. :0</string>
+    <!-- HTTP & Security Errors -->
+    <string name="error_conflict">Конфликт данных — проверьте и попробуйте снова :/</string>
+    <string name="error_too_many_requests">Слишком много запросов — сделайте паузу и попробуйте снова :0</string>
+    <string name="error_payload_too_large">Файл слишком большой для загрузки :(</string>
+    <string name="error_server">Сбой на сервере — мы уже разбираемся с этим :0</string>
+    <string name="error_unauthorized">Сессия истекла. Войдите в аккаунт снова :(</string>
+    <string name="error_csrf_attack">Проверка безопасности не пройдена. Попробуйте снова :0</string>
+
+    <!-- Connectivity & Fallback Errors -->
+    <string name="error_request_timeout">Время ожидания истекло. Попробуйте ещё раз :/</string>
+    <string name="error_no_internet">Нет сети. Проверьте подключение к интернету :(</string>
+    <string name="error_unknown">Произошла непредвиденная ошибка :(</string>
 </resources>

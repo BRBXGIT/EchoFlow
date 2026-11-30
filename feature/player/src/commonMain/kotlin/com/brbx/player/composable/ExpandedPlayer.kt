@@ -104,7 +104,7 @@ import dev.chiksmedina.solar.broken.videoaudiosound.RepeatOne
 import dev.chiksmedina.solar.broken.videoaudiosound.Shuffle
 import dev.chiksmedina.solar.broken.videoaudiosound.Soundwave
 import echoflow.feature.player.generated.resources.Res
-import echoflow.feature.player.generated.resources.player_expanded_now_playing_label
+import echoflow.feature.player.generated.resources.player_now_playing_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -619,7 +619,7 @@ private fun RowScope.TopPlayerBarContent(
         onClick = onCollapseClick,
     )
     TopBarTitle(
-        text = stringResource(Res.string.player_expanded_now_playing_label),
+        text = stringResource(Res.string.player_now_playing_title),
         modifier = Modifier.weight(1f),
     )
     TopBarActionGroup(

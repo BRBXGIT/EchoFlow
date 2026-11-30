@@ -1,10 +1,13 @@
 <resources>
-    <string name="title_greeting">Welcome to EchoFlow</string>
-    <string name="description_greeting">Explore, discover, and listen to your favorite music with SoundCloud. EchoFlow makes it easy to find new tracks and enjoy your music wherever you go.</string>
-    <string name="title_authentication">SoundCloud Authentication</string>
-    <string name="description_authentication">Sign in with SoundCloud to connect your account and access your music. You’ll be securely redirected to the SoundCloud website to complete authentication.</string>
+    <!-- Greeting Page -->
+    <string name="onboarding_greeting_title">Welcome to EchoFlow ✨</string>
+    <string name="onboarding_greeting_description">Discover new tracks, revisit favorites, and enjoy SoundCloud anywhere 🎧</string>
 
-    <string name="label_skip_button">Skip</string>
+    <!-- Authentication Page -->
+    <string name="onboarding_auth_title">Connect SoundCloud</string>
+    <string name="onboarding_auth_description">Sign in to access your library and playlists. You’ll be safely redirected to SoundCloud.</string>
 
-    <string name="label_authenticate_button">Sign in with SoundCloud</string>
+    <!-- Actions -->
+    <string name="onboarding_skip_button_label">Skip</string>
+    <string name="onboarding_auth_button_label">Sign in with SoundCloud</string>
 </resources>

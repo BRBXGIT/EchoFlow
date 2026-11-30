@@ -1,12 +1,15 @@
 <resources>
-    <string name="title_battery_optimization">Оптимизация батареи</string>
-    <string name="description_battery_optimization">Чтобы музыка продолжала воспроизводиться без перерывов, рекомендуется отключить оптимизацию батареи для EchoFlow.</string>
-    <string name="title_notifications">Уведомления</string>
-    <string name="description_notifications">Разрешите уведомления для управления воспроизведением, даже когда телефон заблокирован или вы используете другие приложения.</string>
+    <!-- Notifications Page -->
+    <string name="onboarding_notifications_title">Уведомления</string>
+    <string name="onboarding_notifications_description">Управляйте музыкой прямо с экрана блокировки и из шторки уведомлений 🔔</string>
 
-    <string name="label_action_button_permission">Разрешить</string>
-    <string name="label_action_button_permission_granted">Разрешено</string>
+    <!-- Battery Optimization Page -->
+    <string name="onboarding_battery_optimization_title">Оптимизация батареи</string>
+    <string name="onboarding_battery_optimization_description">Отключите ограничения батареи для EchoFlow, чтобы музыка не прерывалась в фоне 🔋</string>
 
-    <string name="label_snackbar_battery_optimization_dialog">Это разрешение необходимо предоставить через системный диалог</string>
-    <string name="label_snackbar_battery_optimization_dialog_action">Открыть</string>
+    <!-- Permission Actions & Snackbar -->
+    <string name="onboarding_permission_allow_button_label">Разрешить</string>
+    <string name="onboarding_permission_granted_button_label">Разрешено ✓</string>
+    <string name="onboarding_battery_settings_snackbar_message">Отключите оптимизацию батареи в системных настройках</string>
+    <string name="onboarding_battery_settings_snackbar_action">Открыть</string>
 </resources>

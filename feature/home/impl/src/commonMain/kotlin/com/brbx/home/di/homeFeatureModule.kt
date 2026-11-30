@@ -17,7 +17,7 @@ import com.brbx.home.HomeRoute
 import com.brbx.home.composable.HomeScaffold
 import com.brbx.navigation.singleSerializer
 import echoflow.feature.home.impl.generated.resources.Res
-import echoflow.feature.home.impl.generated.resources.no_playlist_selected_label
+import echoflow.feature.home.impl.generated.resources.home_detail_empty_placeholder
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
@@ -42,7 +42,7 @@ private fun ListPlaceholder() =
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = stringResource(Res.string.no_playlist_selected_label),
+            text = stringResource(Res.string.home_detail_empty_placeholder),
             style = mTypography.titleLarge.copy(
                 color = mColors.onSurface,
                 fontWeight = FontWeight.Bold,

@@ -1,17 +1,21 @@
 <resources>
-    <string name="unknown_artist_label">Unknown</string>
+    <!-- Track -->
+    <string name="unknown_artist_label">Unknown artist</string>
 
-    <string name="playlist_sheet_play_button_label">Play</string>
-    <string name="playlist_sheet_mix_button_label">Random</string>
-    <plurals name="playlist_sheet_tracks_count">
-        <item quantity="one">%1$d song</item>
-        <item quantity="other">%1$d songs</item>
+    <!-- Playlist -->
+    <string name="playlist_play_button_label">Play</string>
+    <string name="playlist_shuffle_button_label">Shuffle</string>
+    <plurals name="playlist_tracks_count">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
     </plurals>
 
-    <string name="paginated_lazy_column_error_title">Failed to load</string>
-    <string name="paginated_lazy_column_error_description">Something went wrong. Please try again.</string>
-    <string name="paginated_lazy_column_reload_label">Reload</string>
+    <!-- Paginated List: Empty State -->
+    <string name="paginated_list_empty_title">Nothing here yet</string>
+    <string name="paginated_list_empty_description">Items will appear here once available ✨</string>
 
-    <string name="paginated_lazy_column_empty_title">Nothing to show</string>
-    <string name="paginated_lazy_column_empty_description">The list is currently empty.</string>
+    <!-- Paginated List: Error State -->
+    <string name="paginated_list_error_title">Couldn’t load content :(</string>
+    <string name="paginated_list_error_description">Something went wrong. Please try again.</string>
+    <string name="paginated_list_retry_button_label">Try again</string>
 </resources>

@@ -81,6 +81,7 @@ import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSheet
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.containers.PaginatedContentState
+import com.brbx.design_system.components.containers.PaginatedLCEmptyState
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.containers.toContentState
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
@@ -106,11 +107,13 @@ import dev.chiksmedina.solar.broken.arrowsaction.ArrowToTopLeft
 import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import dev.chiksmedina.solar.broken.messagesconversation.ChatRoundLine
 import echoflow.feature.player.generated.resources.Res
-import echoflow.feature.player.generated.resources.comment_hide_replies_label
-import echoflow.feature.player.generated.resources.comment_reply_label
-import echoflow.feature.player.generated.resources.comment_show_replies_format_label
-import echoflow.feature.player.generated.resources.post_comment_error_label
-import echoflow.feature.player.generated.resources.write_comment_label
+import echoflow.feature.player.generated.resources.comment_hide_replies_button_label
+import echoflow.feature.player.generated.resources.comment_reply_button_label
+import echoflow.feature.player.generated.resources.comment_show_replies_count
+import echoflow.feature.player.generated.resources.comments_empty_description
+import echoflow.feature.player.generated.resources.comments_empty_title
+import echoflow.feature.player.generated.resources.comments_input_placeholder
+import echoflow.feature.player.generated.resources.comments_post_error_label
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
@@ -368,14 +371,16 @@ private fun CommentsListSectionContainer(
         stateProvider = { paginationState.toPaginatedLazyColumnState() },
         onLoadNext = onLoadNext,
         onRetry = onLoadNext,
-        contentPadding = PaddingValues(
-            start = mDimens.micro8,
-            top = mDimens.micro8,
-            end = mDimens.micro8,
-            bottom = mDimens.macro8 + mDimens.macro4,
-        ),
         verticalArrangement = Arrangement.spacedBy(mDimens.micro5),
         modifier = modifier,
+        contentPadding = PaddingValues(all = mDimens.micro8),
+        emptyContent = {
+            PaginatedLCEmptyState(
+                modifier = Modifier.fillMaxSize(),
+                title = stringResource(Res.string.comments_empty_title),
+                description = stringResource(Res.string.comments_empty_description),
+            )
+        }
     ) {
         items(
             contentType = { PaginationItemType },
@@ -496,7 +501,7 @@ private fun RepliesCommonContent(
     if (hasManyReplies && !isExpanded) {
         RepliesToggleButton(
             text = pluralStringResource(
-                resource = Res.plurals.comment_show_replies_format_label,
+                resource = Res.plurals.comment_show_replies_count,
                 quantity = totalReplies,
                 totalReplies
             ),
@@ -514,7 +519,7 @@ private fun RepliesCommonContent(
 
         if (hasManyReplies) {
             RepliesToggleButton(
-                text = stringResource(Res.string.comment_hide_replies_label),
+                text = stringResource(Res.string.comment_hide_replies_button_label),
                 isExpandedProvider = { true },
                 onClick = { isExpanded = false },
             )
@@ -884,7 +889,7 @@ private fun CommentReplyButtonContent() {
         modifier = Modifier.size(mDimens.micro7),
     )
     Text(
-        text = stringResource(Res.string.comment_reply_label),
+        text = stringResource(Res.string.comment_reply_button_label),
         style = mTypography.labelSmall.copy(
             color = contentColor,
             fontWeight = FontWeight.Medium,
@@ -1022,7 +1027,7 @@ private fun CommentInputErrorLabelContent() {
     )
     Text(
         color = color,
-        text = stringResource(Res.string.post_comment_error_label),
+        text = stringResource(Res.string.comments_post_error_label),
         style = mTypography.labelMedium.copy(
             fontWeight = FontWeight.Medium,
         ),
@@ -1170,7 +1175,7 @@ private fun InputTextField(
             Box(contentAlignment = Alignment.CenterStart) {
                 if (value.text.isEmpty()) {
                     Text(
-                        text = stringResource(Res.string.write_comment_label),
+                        text = stringResource(Res.string.comments_input_placeholder),
                         style = textStyle.copy(color = placeholderColor),
                     )
                 }

@@ -1,18 +1,20 @@
 <resources>
-    <string name="player_expanded_now_playing_label">Now playing</string>
+    <!-- Expanded Player -->
+    <string name="player_now_playing_title">Now playing</string>
 
-    <string name="write_comment_label">Write comment...</string>
-    <string name="post_comment_error_label">Failed to send comment</string>
-    <string name="comments_empty_title">No comments yet</string>
-    <string name="comments_empty_description">Be the first to leave a comment</string>
-    <string name="comments_load_error_title">Failed to load comments</string>
-    <string name="comments_load_error_description">Something went wrong. Please try again.</string>
-    <string name="comments_reload_label">Reload</string>
+    <!-- Comments Sheet: Input & Errors -->
+    <string name="comments_input_placeholder">Add a comment...</string>
+    <string name="comments_post_error_label">Couldn’t send comment :(</string>
 
-    <string name="comment_reply_label">Reply</string>
-    <string name="comment_hide_replies_label">Hide replies</string>
+    <!-- Comments Sheet: Empty & Error States -->
+    <string name="comments_empty_title">No comments yet 💬</string>
+    <string name="comments_empty_description">Be the first to share your thoughts :)</string>
 
-    <plurals name="comment_show_replies_format_label">
+    <!-- Comment Item & Replies -->
+    <string name="comment_reply_button_label">Reply</string>
+    <string name="comment_hide_replies_button_label">Hide replies</string>
+    <plurals name="comment_show_replies_count">
+        <item quantity="one">Show %1$d reply</item>
         <item quantity="other">Show %1$d replies</item>
     </plurals>
 </resources>

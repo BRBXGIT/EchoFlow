@@ -63,8 +63,8 @@ import dev.chiksmedina.solar.broken.arrows.AltArrowRight
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import echoflow.feature.home.impl.generated.resources.Res
-import echoflow.feature.home.impl.generated.resources.no_songs_in_history_label
-import echoflow.feature.home.impl.generated.resources.recent_tracks_divider_label
+import echoflow.feature.home.impl.generated.resources.recent_tracks_empty_label
+import echoflow.feature.home.impl.generated.resources.recent_tracks_section_title
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
@@ -162,7 +162,7 @@ private fun RecentTracksHeader(
         modifier = modifier,
     ) {
         Text(
-            text = stringResource(Res.string.recent_tracks_divider_label),
+            text = stringResource(Res.string.recent_tracks_section_title),
             style = mTypography.titleLarge.copy(
                 fontWeight = FontWeight.Bold,
                 color = mColors.onSurface,
@@ -220,7 +220,7 @@ private fun Empty() =
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(Res.string.no_songs_in_history_label),
+            text = stringResource(Res.string.recent_tracks_empty_label),
             style = mTypography.bodyLarge,
             color = mColors.onSurfaceVariant,
         )

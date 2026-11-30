@@ -1,18 +1,19 @@
 <resources>
-    <string name="player_expanded_now_playing_label">Сейчас играет</string>
+    <!-- Expanded Player -->
+    <string name="player_now_playing_title">Сейчас играет</string>
 
-    <string name="write_comment_label">Написать комментарий...</string>
-    <string name="post_comment_error_label">Не удалось отправить комментарий</string>
-    <string name="comments_empty_title">Комментариев пока нет</string>
-    <string name="comments_empty_description">Станьте первым, кто оставит комментарий</string>
-    <string name="comments_load_error_title">Не удалось загрузить комментарии</string>
-    <string name="comments_load_error_description">Что-то пошло не так. Пожалуйста, попробуйте снова.</string>
-    <string name="comments_reload_label">Перезагрузить</string>
+    <!-- Comments Sheet: Input & Errors -->
+    <string name="comments_input_placeholder">Написать комментарий...</string>
+    <string name="comments_post_error_label">Не удалось отправить комментарий :(</string>
 
-    <string name="comment_reply_label">Ответить</string>
-    <string name="comment_hide_replies_label">Скрыть ответы</string>
+    <!-- Comments Sheet: Empty & Error States -->
+    <string name="comments_empty_title">Комментариев пока нет 💬</string>
+    <string name="comments_empty_description">Поделитесь первыми впечатлениями :)</string>
 
-    <plurals name="comment_show_replies_format_label">
+    <!-- Comment Item & Replies -->
+    <string name="comment_reply_button_label">Ответить</string>
+    <string name="comment_hide_replies_button_label">Скрыть ответы</string>
+    <plurals name="comment_show_replies_count">
         <item quantity="one">Показать %1$d ответ</item>
         <item quantity="few">Показать %1$d ответа</item>
         <item quantity="many">Показать %1$d ответов</item>

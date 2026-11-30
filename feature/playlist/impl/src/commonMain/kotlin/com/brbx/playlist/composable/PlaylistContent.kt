@@ -56,9 +56,9 @@ import dev.chiksmedina.solar.bold.VideoAudioSound
 import dev.chiksmedina.solar.bold.essentionalui.MagicStick3
 import dev.chiksmedina.solar.bold.videoaudiosound.Play
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
-import echoflow.core.design_system.components.generated.resources.playlist_sheet_mix_button_label
-import echoflow.core.design_system.components.generated.resources.playlist_sheet_play_button_label
-import echoflow.core.design_system.components.generated.resources.playlist_sheet_tracks_count
+import echoflow.core.design_system.components.generated.resources.playlist_play_button_label
+import echoflow.core.design_system.components.generated.resources.playlist_shuffle_button_label
+import echoflow.core.design_system.components.generated.resources.playlist_tracks_count
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.pluralStringResource
@@ -303,7 +303,7 @@ private fun HeaderTitle(
 
         EllipsedText(
             text = pluralStringResource(
-                resource = DesignComponentsRes.plurals.playlist_sheet_tracks_count,
+                resource = DesignComponentsRes.plurals.playlist_tracks_count,
                 quantity = tracksCount,
                 tracksCount,
             ),
@@ -329,7 +329,7 @@ private fun HeaderButtons(
 
         PlaylistButton(
             onClick = onMixClick,
-            text = stringResource(DesignComponentsRes.string.playlist_sheet_mix_button_label),
+            text = stringResource(DesignComponentsRes.string.playlist_shuffle_button_label),
             icon = BoldSolar.EssentionalUi.MagicStick3,
             colors = ButtonDefaults.buttonColors(
                 contentColor = mColors.onSecondary,
@@ -349,7 +349,7 @@ private fun RowScope.PlaylistButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector = BoldSolar.VideoAudioSound.Play,
-    text: String = stringResource(DesignComponentsRes.string.playlist_sheet_play_button_label),
+    text: String = stringResource(DesignComponentsRes.string.playlist_play_button_label),
     colors: ButtonColors = ButtonDefaults.buttonColors(
         contentColor = mColors.onPrimary,
         containerColor = mColors.primary,

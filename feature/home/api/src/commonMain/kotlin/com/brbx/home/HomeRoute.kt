@@ -8,12 +8,12 @@ import dev.chiksmedina.solar.bold.essentionalui.Home
 import dev.chiksmedina.solar.broken.EssentionalUi
 import dev.chiksmedina.solar.broken.essentionalui.Home
 import echoflow.feature.home.api.generated.resources.Res
-import echoflow.feature.home.api.generated.resources.home_top_level_key_label
+import echoflow.feature.home.api.generated.resources.home_nav_tab_label
 import kotlinx.serialization.Serializable
 
 @Serializable
 object HomeRoute : TopLevelNavKey {
-    override val textRes = Res.string.home_top_level_key_label
+    override val textRes = Res.string.home_nav_tab_label
     override val selectedIcon = BoldSolar.EssentionalUi.Home
     override val unselectedIcon = BrokenSolar.EssentionalUi.Home
 }

@@ -1,12 +1,15 @@
 <resources>
-    <string name="title_battery_optimization">Battery Optimization</string>
-    <string name="description_battery_optimization">To keep your music playing without interruptions, we recommend disabling battery optimization for EchoFlow.</string>
-    <string name="title_notifications">Notifications</string>
-    <string name="description_notifications">Allow notifications to control playback even when your phone is locked or while using other apps.</string>
+    <!-- Notifications Page -->
+    <string name="onboarding_notifications_title">Notifications</string>
+    <string name="onboarding_notifications_description">Control playback right from your lock screen and notification shade 🔔</string>
 
-    <string name="label_action_button_permission">Allow</string>
-    <string name="label_action_button_permission_granted">Granted</string>
+    <!-- Battery Optimization Page -->
+    <string name="onboarding_battery_optimization_title">Battery optimization</string>
+    <string name="onboarding_battery_optimization_description">Allow EchoFlow to run without battery limits so playback never stops in the background 🔋</string>
 
-    <string name="label_snackbar_battery_optimization_dialog">This permission must be given with settings dialog</string>
-    <string name="label_snackbar_battery_optimization_dialog_action">Open</string>
+    <!-- Permission Actions & Snackbar -->
+    <string name="onboarding_permission_allow_button_label">Allow</string>
+    <string name="onboarding_permission_granted_button_label">Granted ✓</string>
+    <string name="onboarding_battery_settings_snackbar_message">Disable battery optimization in system settings</string>
+    <string name="onboarding_battery_settings_snackbar_action">Open</string>
 </resources>

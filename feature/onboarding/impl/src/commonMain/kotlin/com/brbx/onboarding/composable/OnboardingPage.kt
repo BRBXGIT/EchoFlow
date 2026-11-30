@@ -43,7 +43,7 @@ import com.brbx.onboarding.model.OnboardingPage
 import com.brbx.onboarding.model.createAuthPage
 import com.brbx.onboarding.model.createGreetingPage
 import echoflow.feature.onboarding.impl.generated.resources.Res
-import echoflow.feature.onboarding.impl.generated.resources.label_skip_button
+import echoflow.feature.onboarding.impl.generated.resources.onboarding_skip_button_label
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -177,7 +177,7 @@ private fun OnboardingButtons(
         }
         if (action.canSkip) {
             SkipButton(
-                textRes = Res.string.label_skip_button,
+                textRes = Res.string.onboarding_skip_button_label,
                 onClick = onSkip,
                 modifier = buttonModifier,
             )

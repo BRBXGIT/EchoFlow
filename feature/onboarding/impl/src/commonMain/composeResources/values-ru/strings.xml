@@ -1,10 +1,13 @@
 <resources>
-    <string name="title_greeting">Добро пожаловать в EchoFlow</string>
-    <string name="description_greeting">Открывайте новую музыку, находите любимые треки и слушайте их через SoundCloud. EchoFlow помогает легко находить музыку и наслаждаться ей в любое время.</string>
-    <string name="title_authentication">Вход через SoundCloud</string>
-    <string name="description_authentication">Войдите через SoundCloud, чтобы подключить аккаунт и получить доступ к своей музыке. Для завершения входа вы будете безопасно перенаправлены на сайт SoundCloud.</string>
+    <!-- Greeting Page -->
+    <string name="onboarding_greeting_title">Добро пожаловать в EchoFlow ✨</string>
+    <string name="onboarding_greeting_description">Открывайте новые треки, слушайте любимое и оставайтесь на волне SoundCloud где угодно 🎧</string>
 
-    <string name="label_skip_button">Пропустить</string>
+    <!-- Authentication Page -->
+    <string name="onboarding_auth_title">Вход через SoundCloud</string>
+    <string name="onboarding_auth_description">Войдите в аккаунт, чтобы открыть медиатеку и плейлисты. Мы безопасно перенаправим вас на сайт SoundCloud.</string>
 
-    <string name="label_authenticate_button">Войти через SoundCloud</string>
+    <!-- Actions -->
+    <string name="onboarding_skip_button_label">Пропустить</string>
+    <string name="onboarding_auth_button_label">Войти через SoundCloud</string>
 </resources>

@@ -11,16 +11,16 @@ import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import com.brbx.onboarding.utils.AndroidPagesCollageFactory
 import echoflow.feature.onboarding.impl.generated.resources.Res
-import echoflow.feature.onboarding.impl.generated.resources.description_battery_optimization
-import echoflow.feature.onboarding.impl.generated.resources.description_notifications
-import echoflow.feature.onboarding.impl.generated.resources.label_action_button_permission
-import echoflow.feature.onboarding.impl.generated.resources.label_action_button_permission_granted
-import echoflow.feature.onboarding.impl.generated.resources.title_battery_optimization
-import echoflow.feature.onboarding.impl.generated.resources.title_notifications
+import echoflow.feature.onboarding.impl.generated.resources.onboarding_battery_optimization_description
+import echoflow.feature.onboarding.impl.generated.resources.onboarding_battery_optimization_title
+import echoflow.feature.onboarding.impl.generated.resources.onboarding_notifications_description
+import echoflow.feature.onboarding.impl.generated.resources.onboarding_notifications_title
+import echoflow.feature.onboarding.impl.generated.resources.onboarding_permission_allow_button_label
+import echoflow.feature.onboarding.impl.generated.resources.onboarding_permission_granted_button_label
 
 private val defaultAction = OnboardingPage.Action(
-    disabledText = Res.string.label_action_button_permission_granted,
-    enabledText = Res.string.label_action_button_permission,
+    disabledText = Res.string.onboarding_permission_granted_button_label,
+    enabledText = Res.string.onboarding_permission_allow_button_label,
 )
 
 internal data object AndroidGreetingPayload : AndroidPagePayload
@@ -50,8 +50,8 @@ internal data class BatteryOptimizationPayload(
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 internal fun createNotificationsPage() = OnboardingPage(
-    title = Res.string.title_notifications,
-    description = Res.string.description_notifications,
+    title = Res.string.onboarding_notifications_title,
+    description = Res.string.onboarding_notifications_description,
     collage = AndroidPagesCollageFactory.notifications,
     action = defaultAction,
     payload = NotificationsPayload(),
@@ -59,8 +59,8 @@ internal fun createNotificationsPage() = OnboardingPage(
 
 @SuppressLint("BatteryLife")
 internal fun createBatteryOptimizationPage() = OnboardingPage(
-    title = Res.string.title_battery_optimization,
-    description = Res.string.description_battery_optimization,
+    title = Res.string.onboarding_battery_optimization_title,
+    description = Res.string.onboarding_battery_optimization_description,
     collage = AndroidPagesCollageFactory.batteryOptimization,
     action = defaultAction.copy(canSkip = true),
     payload = BatteryOptimizationPayload(),

@@ -9,7 +9,7 @@ import com.brbx.playlist.Playlist
 import com.brbx.playlist.PlaylistRoute
 import echoflow.feature.home.impl.generated.resources.Res
 import echoflow.feature.home.impl.generated.resources.daily_mix_title
-import echoflow.feature.home.impl.generated.resources.recent_tracks_divider_label
+import echoflow.feature.home.impl.generated.resources.recent_tracks_section_title
 
 internal interface PlaylistOpener : HomeViewModelDelegate<HomeIntent.Playlists>
 
@@ -39,7 +39,7 @@ internal class PlaylistOpenerImpl(
     private fun openRecent() {
         val route = PlaylistRoute(
             playlist = Playlist.ReadyList(
-                title = CommonText.Res(value = Res.string.recent_tracks_divider_label),
+                title = CommonText.Res(value = Res.string.recent_tracks_section_title),
                 tracks = tracksStore.recent,
             )
         )

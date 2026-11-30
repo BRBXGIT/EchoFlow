@@ -56,9 +56,9 @@ import dev.chiksmedina.solar.BrokenSolar
 import dev.chiksmedina.solar.broken.ElectronicDevices
 import dev.chiksmedina.solar.broken.electronicdevices.TurntableMusicNote
 import echoflow.feature.home.impl.generated.resources.Res
+import echoflow.feature.home.impl.generated.resources.daily_mix_empty_description
+import echoflow.feature.home.impl.generated.resources.daily_mix_empty_title
 import echoflow.feature.home.impl.generated.resources.daily_mix_full_playlist_button_label
-import echoflow.feature.home.impl.generated.resources.daily_mix_no_recently_description
-import echoflow.feature.home.impl.generated.resources.daily_mix_no_recently_title
 import echoflow.feature.home.impl.generated.resources.daily_mix_subtitle
 import echoflow.feature.home.impl.generated.resources.daily_mix_title
 import kotlinx.collections.immutable.ImmutableList
@@ -462,8 +462,8 @@ private fun MixEmptyStateContainer(
 
 @Composable
 private fun MixEmptyStateContent(
-    title: String = stringResource(Res.string.daily_mix_no_recently_title),
-    description: String = stringResource(Res.string.daily_mix_no_recently_description),
+    title: String = stringResource(Res.string.daily_mix_empty_title),
+    description: String = stringResource(Res.string.daily_mix_empty_description),
 ) {
     Box(
         modifier = Modifier
