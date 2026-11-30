@@ -270,9 +270,7 @@ private fun BoxScope.CommentsSheetContent(
     }
     LaunchedEffect(Unit) {
         snapshotFlow { shouldShowTextFiled.value }
-            .collect { showTextField ->
-                isInputVisible.value = showTextField
-            }
+            .collect { isInputVisible.value = it }
     }
     CommentsListSection(
         paginationStateProvider = paginationStateProvider,
