@@ -103,6 +103,13 @@ private data class FooterState(
     val showError: Boolean,
 )
 
+@Immutable
+data class PlaceholderAction(
+    val icon: ImageVector,
+    val label: String,
+    val onClick: () -> Unit,
+)
+
 // =========================================================================
 // ENTRY POINT
 // =========================================================================
@@ -292,9 +299,7 @@ fun PaginatedPlaceholder(
     modifier: Modifier = Modifier,
     iconTint: Color = mColors.primary,
     iconContainerColor: Color = mColors.primaryContainer,
-    actionIcon: ImageVector? = null,
-    actionLabel: String? = null,
-    onActionClick: (() -> Unit)? = null,
+    action: PlaceholderAction? = null,
 ) =
     PaginatedPlaceholderContainer(modifier) {
         PaginatedPlaceholderContent(
@@ -303,9 +308,7 @@ fun PaginatedPlaceholder(
             description = description,
             iconTint = iconTint,
             iconContainerColor = iconContainerColor,
-            actionIcon = actionIcon,
-            actionLabel = actionLabel,
-            onActionClick = onActionClick,
+            action = action,
         )
     }
 
@@ -336,26 +339,51 @@ private fun PaginatedPlaceholderContent(
     description: String,
     iconTint: Color,
     iconContainerColor: Color,
-    actionIcon: ImageVector?, // TODO Move to data class
-    actionLabel: String?, // TODO Move to data class
-    onActionClick: (() -> Unit)?, // TODO Move to data class
+    action: PlaceholderAction?,
 ) {
+    PlaceholderIconBadge(
+        icon = icon,
+        tint = iconTint,
+        containerColor = iconContainerColor,
+    )
+    PlaceholderTitle(title = title)
+    PlaceholderDescription(description = description)
+
+    if (action != null) {
+        ButtonWithIcon(
+            onClick = action.onClick,
+            icon = action.icon,
+            text = action.label,
+            iconSize = mDimens.macro1,
+            modifier = Modifier.padding(top = mDimens.micro2),
+        )
+    }
+}
+
+@Composable
+private fun PlaceholderIconBadge(
+    icon: ImageVector,
+    tint: Color,
+    containerColor: Color,
+) =
     Box(
         modifier = Modifier
             .size(size = 56.dp)
             .background(
-                color = iconContainerColor,
+                color = containerColor,
                 shape = CircleShape,
             ),
         contentAlignment = Alignment.Center,
     ) {
         EchoFlowIcon(
             imageVector = icon,
-            tint = iconTint,
+            tint = tint,
             modifier = Modifier.size(size = mDimens.macro3),
         )
     }
 
+@Composable
+private fun PlaceholderTitle(title: String) =
     Text(
         text = title,
         style = mTypography.titleMedium.rememberWith {
@@ -365,23 +393,14 @@ private fun PaginatedPlaceholderContent(
         textAlign = TextAlign.Center,
     )
 
+@Composable
+private fun PlaceholderDescription(description: String) =
     Text(
         text = description,
         style = mTypography.bodyMedium,
         color = mColors.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
-
-    if (actionLabel != null && onActionClick != null && actionIcon != null) {
-        ButtonWithIcon(
-            onClick = onActionClick,
-            icon = actionIcon,
-            text = actionLabel,
-            iconSize = mDimens.macro1,
-            modifier = Modifier.padding(top = mDimens.micro2),
-        )
-    }
-}
 
 // =========================================================================
 // DEFAULT PLACEHOLDER IMPLEMENTATIONS
@@ -429,6 +448,11 @@ fun PaginatedLCEmptyState(
 fun PaginatedLCInitialErrorState(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    action: PlaceholderAction = PlaceholderAction(
+        icon = BrokenSolar.Arrows.Refresh,
+        label = stringResource(DesignComponentsRes.string.paginated_lazy_column_reload_label),
+        onClick = onRetry
+    ),
     errorProvider: () -> StringResource? = { null },
 ) {
     val error = errorProvider()
@@ -439,9 +463,7 @@ fun PaginatedLCInitialErrorState(
         modifier = modifier,
         iconTint = mColors.error,
         iconContainerColor = mColors.errorContainer,
-        actionIcon = BrokenSolar.Arrows.Refresh,
-        actionLabel = stringResource(DesignComponentsRes.string.paginated_lazy_column_reload_label),
-        onActionClick = onRetry,
+        action = action,
     )
 }
 
