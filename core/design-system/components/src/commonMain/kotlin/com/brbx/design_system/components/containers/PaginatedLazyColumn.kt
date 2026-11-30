@@ -70,7 +70,7 @@ private const val LoadingPlaceholderType = "PaginatedLazyColumn_DefaultLoadingPl
 private const val ErrorItemKey = "PaginatedLazyColumn_ErrorItemKey"
 private const val ErrorItemType = "PaginatedLazyColumn_ErrorItemType"
 
-private enum class PaginatedContentState {
+enum class PaginatedContentState {
     InitialLoading,
     Empty,
     Error,
@@ -89,7 +89,7 @@ data class PaginatedLazyColumnState(
     internal val hasPaginationError: Boolean get() = !isEmpty && errorRes != null && !isInitialLoading && !isLoading
 }
 
-private fun PaginatedLazyColumnState.toContentState(): PaginatedContentState =
+fun PaginatedLazyColumnState.toContentState(): PaginatedContentState =
     when {
         isInitialLoading -> PaginatedContentState.InitialLoading
         hasInitialError -> PaginatedContentState.Error
@@ -98,16 +98,16 @@ private fun PaginatedLazyColumnState.toContentState(): PaginatedContentState =
     }
 
 @Immutable
-private data class FooterState(
-    val showLoading: Boolean,
-    val showError: Boolean,
-)
-
-@Immutable
 data class PlaceholderAction(
     val icon: ImageVector,
     val label: String,
     val onClick: () -> Unit,
+)
+
+@Immutable
+private data class FooterState(
+    val showLoading: Boolean,
+    val showError: Boolean,
 )
 
 // =========================================================================

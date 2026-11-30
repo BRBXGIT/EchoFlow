@@ -2,7 +2,6 @@ package com.brbx.player.composable
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -63,7 +62,6 @@ import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -75,16 +73,16 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSheet
 import com.brbx.design_system.components.components.EllipsedText
+import com.brbx.design_system.components.containers.PaginatedContentState
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
+import com.brbx.design_system.components.containers.toContentState
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mColors
@@ -111,8 +109,6 @@ import echoflow.feature.player.generated.resources.Res
 import echoflow.feature.player.generated.resources.comment_hide_replies_label
 import echoflow.feature.player.generated.resources.comment_reply_label
 import echoflow.feature.player.generated.resources.comment_show_replies_format_label
-import echoflow.feature.player.generated.resources.comments_empty_description
-import echoflow.feature.player.generated.resources.comments_empty_title
 import echoflow.feature.player.generated.resources.post_comment_error_label
 import echoflow.feature.player.generated.resources.write_comment_label
 import kotlinx.collections.immutable.ImmutableList
@@ -266,43 +262,37 @@ private fun BoxScope.CommentsSheetContent(
         }
     }
 
-    val contentState = rememberDerivedStateOf(paginationStateProvider) {
-        paginationStateProvider().toContentState()
+    val shouldShowTextFiled = rememberDerivedStateOf(paginationStateProvider) {
+        paginationStateProvider()
+            .toPaginatedLazyColumnState()
+            .toContentState()
+            .shouldShowTextField()
     }
     LaunchedEffect(Unit) {
-        snapshotFlow { contentState.value.showTextField }
+        snapshotFlow { shouldShowTextFiled.value }
             .collect { showTextField ->
                 isInputVisible.value = showTextField
             }
     }
-    CrossfadeStateContainer(
-        isEmptyProvider = { contentState.value == CommentsContentState.Empty },
+    CommentsListSection(
+        paginationStateProvider = paginationStateProvider,
+        onLoadNext = { dispatchIntent(PlayerIntent.Comments.LoadNext) },
+        onTimestampClick = onTimestampClick,
+        onReplyClick = { permalink ->
+            if (permalink.isNotBlank()) {
+                val replyPrefix = "@$permalink "
+                isInputVisible.value = true
+                inputState.value = TextFieldValue(
+                    text = replyPrefix,
+                    selection = TextRange(replyPrefix.length),
+                )
+                shouldRequestFocus.value = true
+            }
+        },
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scrollConnection),
-    ) { isEmpty ->
-        if (isEmpty) {
-            CommentsEmptyState(Modifier.fillMaxSize())
-        } else {
-            CommentsListSection(
-                paginationStateProvider = paginationStateProvider,
-                onLoadNext = { dispatchIntent(PlayerIntent.Comments.LoadNext) },
-                onTimestampClick = onTimestampClick,
-                onReplyClick = { permalink ->
-                    if (permalink.isNotBlank()) {
-                        val replyPrefix = "@$permalink "
-                        isInputVisible.value = true
-                        inputState.value = TextFieldValue(
-                            text = replyPrefix,
-                            selection = TextRange(replyPrefix.length),
-                        )
-                        shouldRequestFocus.value = true
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-    }
+    )
 
     FloatingInputOverlay(
         isVisibleProvider = { isInputVisible.value },
@@ -315,6 +305,14 @@ private fun BoxScope.CommentsSheetContent(
         modifier = Modifier.align(Alignment.BottomCenter)
     )
 }
+
+private fun PaginatedContentState.shouldShowTextField(): Boolean =
+    when (this) {
+        PaginatedContentState.InitialLoading -> false
+        PaginatedContentState.Empty -> true
+        PaginatedContentState.Error -> false
+        PaginatedContentState.Content -> true
+    }
 
 @Composable
 private fun ClearFocusOnImeHideEffect() {
@@ -333,115 +331,6 @@ private fun ClearFocusOnImeHideEffect() {
                 wasImeVisible = isImeVisible
             }
     }
-}
-
-private enum class CommentsContentState {
-    Empty,
-    List,
-    InitialLoading {
-        override val showTextField = false
-    },
-    Error {
-        override val showTextField = false
-    };
-
-    open val showTextField: Boolean = true
-}
-
-private fun UiPaginationState<UiComment>.toContentState() =
-    when {
-        isInitialLoading -> CommentsContentState.InitialLoading
-        items.isEmpty() && error != null -> CommentsContentState.Error
-        items.isEmpty() -> CommentsContentState.Empty
-        else -> CommentsContentState.List
-    }
-
-@Composable
-private fun CrossfadeStateContainer(
-    isEmptyProvider: () -> Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable (Boolean) -> Unit,
-) =
-    Crossfade(
-        targetState = isEmptyProvider(),
-        animationSpec = mMotion.nonSpatialFastSpec(),
-        modifier = modifier,
-    ) { isEmpty ->
-        content(isEmpty)
-    }
-
-@Composable
-private fun CommentsEmptyState(modifier: Modifier = Modifier) =
-    CommentsPlaceholderContainer(modifier) {
-        CommentsEmptyStateContent()
-    }
-
-@Composable
-private fun CommentsPlaceholderContainer(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) =
-    Box(
-        modifier = modifier.padding(
-            start = mDimens.macro4,
-            end = mDimens.macro4,
-            bottom = mDimens.macro8,
-        ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(space = mDimens.micro4),
-            content = content,
-        )
-    }
-
-@Composable
-private fun CommentsStateIconBadge(
-    icon: ImageVector,
-    containerColor: Color,
-    contentColor: Color,
-    modifier: Modifier = Modifier,
-) =
-    Box(
-        modifier = modifier
-            .size(size = 56.dp)
-            .background(
-                color = containerColor,
-                shape = CircleShape,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        EchoFlowIcon(
-            imageVector = icon,
-            tint = contentColor,
-            modifier = Modifier.size(size = mDimens.macro3),
-        )
-    }
-
-@Composable
-private fun CommentsEmptyStateContent() {
-    CommentsStateIconBadge(
-        icon = BrokenSolar.MessagesConversation.ChatRoundLine,
-        containerColor = mColors.primaryContainer,
-        contentColor = mColors.onPrimaryContainer,
-    )
-
-    Text(
-        text = stringResource(Res.string.comments_empty_title),
-        style = mTypography.titleMedium.rememberWith {
-            copy(fontWeight = FontWeight.SemiBold)
-        },
-        color = mColors.onSurface,
-        textAlign = TextAlign.Center,
-    )
-
-    Text(
-        text = stringResource(Res.string.comments_empty_description),
-        style = mTypography.bodyMedium,
-        color = mColors.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
 }
 
 // =========================================================================
@@ -477,7 +366,6 @@ private fun CommentsListSectionContainer(
     content: @Composable LazyItemScope.(UiComment) -> Unit,
 ) {
     val paginationState = paginationStateProvider()
-
     PaginatedLazyColumn(
         stateProvider = { paginationState.toPaginatedLazyColumnState() },
         onLoadNext = onLoadNext,
