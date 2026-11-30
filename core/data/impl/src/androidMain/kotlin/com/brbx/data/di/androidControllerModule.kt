@@ -19,7 +19,6 @@ internal val androidControllerModule = module {
         PlayerProviderImpl(
             tokensSource = get(),
             streamsLoader = get(),
-            dispatcherIo = getIoDispatcher(),
             context = androidContext(),
         )
     }

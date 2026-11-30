@@ -18,6 +18,8 @@ internal class NetworkResponseHandlerImpl : NetworkResponseHandler {
         try {
             val result = call()
             RequestResult.Success(value = result)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: ClientRequestException) {
             val requestError = e.response.status.value.toRequestError()
             RequestResult.Error(requestError)
@@ -27,9 +29,7 @@ internal class NetworkResponseHandlerImpl : NetworkResponseHandler {
             RequestResult.Error(RequestError.RequestTimeout)
         } catch (_: IOException) {
             RequestResult.Error(RequestError.Internet)
-        } catch (_: Exception) {
+        }  catch (_: Exception) {
             RequestResult.Error(RequestError.Unknown)
-        } catch (e: CancellationException) {
-            throw e
         }
 }

@@ -33,7 +33,6 @@ internal class PlayerProviderImpl(
     private val context: Context,
     private val tokensSource: AuthTokenSource,
     private val streamsLoader: TrackStreamsLoader,
-    private val dispatcherIo: CoroutineDispatcher,
 ) : PlayerProvider {
 
     override var onFailedUrlError: ((RequestError) -> Unit)? = null
@@ -43,7 +42,7 @@ internal class PlayerProviderImpl(
     private val okHttpClient by lazy {
         OkHttpClient.Builder()
             .addInterceptor { chain ->
-                val token = runBlocking(dispatcherIo) {
+                val token = runBlocking {
                     tokensSource.tokens.filterNotNull().first().access
                 }
                 val request = chain.request().newBuilder()

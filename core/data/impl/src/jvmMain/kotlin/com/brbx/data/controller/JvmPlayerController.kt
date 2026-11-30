@@ -168,7 +168,7 @@ internal class JvmPlayerController(
         }
 
         playbackJob?.cancel()
-        playbackJob = scope.launch(dispatcherIo) {
+        playbackJob = scope.launch {
             mediaResolver.resolveMedia(urn = track.urn, startTimeMs = startMs).fold(
                 onError = { error ->
                     withContext(dispatcherMainImmediate) {
