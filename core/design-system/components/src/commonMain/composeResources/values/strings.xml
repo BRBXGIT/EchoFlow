@@ -11,4 +11,7 @@
     <string name="paginated_lazy_column_error_title">Failed to load</string>
     <string name="paginated_lazy_column_error_description">Something went wrong. Please try again.</string>
     <string name="paginated_lazy_column_reload_label">Reload</string>
+
+    <string name="paginated_lazy_column_empty_title">Nothing to show</string>
+    <string name="paginated_lazy_column_empty_description">The list is currently empty.</string>
 </resources>

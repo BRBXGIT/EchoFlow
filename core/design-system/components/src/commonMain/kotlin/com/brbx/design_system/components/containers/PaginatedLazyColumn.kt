@@ -30,6 +30,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,7 +50,10 @@ import dev.chiksmedina.solar.broken.Arrows
 import dev.chiksmedina.solar.broken.EssentionalUi
 import dev.chiksmedina.solar.broken.arrows.Refresh
 import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
+import dev.chiksmedina.solar.broken.essentionalui.InfoCircle
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
+import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_empty_description
+import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_empty_title
 import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_error_description
 import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_error_title
 import echoflow.core.design_system.components.generated.resources.paginated_lazy_column_reload_label
@@ -65,10 +70,9 @@ private const val LoadingPlaceholderType = "PaginatedLazyColumn_DefaultLoadingPl
 private const val ErrorItemKey = "PaginatedLazyColumn_ErrorItemKey"
 private const val ErrorItemType = "PaginatedLazyColumn_ErrorItemType"
 
-private val ErrorIconBadgeSize = 56.dp
-
 private enum class PaginatedContentState {
     InitialLoading,
+    Empty,
     Error,
     Content,
 }
@@ -89,6 +93,7 @@ private fun PaginatedLazyColumnState.toContentState(): PaginatedContentState =
     when {
         isInitialLoading -> PaginatedContentState.InitialLoading
         hasInitialError -> PaginatedContentState.Error
+        isEmpty -> PaginatedContentState.Empty
         else -> PaginatedContentState.Content
     }
 
@@ -111,6 +116,15 @@ fun PaginatedLazyColumn(
     listState: LazyListState = rememberLazyListState(),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     contentPadding: PaddingValues = PaddingValues(all = mDimens.zero),
+    initialLoadingContent: @Composable () -> Unit = { PaginatedLCInitialLoading(Modifier.fillMaxSize()) },
+    emptyContent: @Composable () -> Unit = { PaginatedLCEmptyState(Modifier.fillMaxSize()) },
+    errorContent: @Composable () -> Unit = {
+        PaginatedLCInitialErrorState(
+            onRetry = onRetry,
+            modifier = Modifier.fillMaxSize(),
+            errorProvider = { stateProvider().errorRes }
+        )
+    },
     content: LazyListScope.() -> Unit,
 ) {
     PaginationScrollEffect(
@@ -130,6 +144,9 @@ fun PaginatedLazyColumn(
             verticalArrangement = verticalArrangement,
             contentPadding = contentPadding,
             onRetry = onRetry,
+            initialLoadingContent = initialLoadingContent,
+            emptyContent = emptyContent,
+            errorContent = errorContent,
             content = content,
         )
     }
@@ -195,21 +212,20 @@ private fun PaginatedLazyColumnContent(
     verticalArrangement: Arrangement.Vertical,
     contentPadding: PaddingValues,
     onRetry: () -> Unit,
+    initialLoadingContent: @Composable () -> Unit,
+    emptyContent: @Composable () -> Unit,
+    errorContent: @Composable () -> Unit,
     content: LazyListScope.() -> Unit,
 ) =
     when (contentState) {
         PaginatedContentState.InitialLoading -> {
-            InitialLoadingContainer(modifier = Modifier.fillMaxSize()) {
-                InitialLoadingContent()
-            }
+            initialLoadingContent()
+        }
+        PaginatedContentState.Empty -> {
+            emptyContent()
         }
         PaginatedContentState.Error -> {
-            InitialErrorContainer(modifier = Modifier.fillMaxSize()) {
-                InitialErrorContent(
-                    stateProvider = stateProvider,
-                    onRetry = onRetry,
-                )
-            }
+            errorContent()
         }
         PaginatedContentState.Content -> {
             PaginatedListContent(
@@ -265,32 +281,36 @@ private fun PaginatedListContent(
 }
 
 // =========================================================================
-// INITIAL LOADING STATE
+// PUBLIC SHARED PLACEHOLDERS
 // =========================================================================
 
 @Composable
-private fun InitialLoadingContainer(
+fun PaginatedPlaceholder(
+    icon: ImageVector,
+    title: String,
+    description: String,
     modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
+    iconTint: Color = mColors.primary,
+    iconContainerColor: Color = mColors.primaryContainer,
+    actionIcon: ImageVector? = null,
+    actionLabel: String? = null,
+    onActionClick: (() -> Unit)? = null,
 ) =
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
-        content = content,
-    )
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun InitialLoadingContent() =
-    ContainedLoadingIndicator()
-
-
-// =========================================================================
-// INITIAL ERROR STATE
-// =========================================================================
+    PaginatedPlaceholderContainer(modifier) {
+        PaginatedPlaceholderContent(
+            icon = icon,
+            title = title,
+            description = description,
+            iconTint = iconTint,
+            iconContainerColor = iconContainerColor,
+            actionIcon = actionIcon,
+            actionLabel = actionLabel,
+            onActionClick = onActionClick,
+        )
+    }
 
 @Composable
-private fun InitialErrorContainer(
+private fun PaginatedPlaceholderContainer(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) =
@@ -310,44 +330,34 @@ private fun InitialErrorContainer(
     }
 
 @Composable
-private fun InitialErrorContent(
-    stateProvider: () -> PaginatedLazyColumnState,
-    onRetry: () -> Unit,
+private fun PaginatedPlaceholderContent(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    iconTint: Color,
+    iconContainerColor: Color,
+    actionIcon: ImageVector?, // TODO Move to data class
+    actionLabel: String?, // TODO Move to data class
+    onActionClick: (() -> Unit)?, // TODO Move to data class
 ) {
-    val error by rememberDerivedStateOf(stateProvider) { stateProvider().errorRes }
-
-    InitialErrorIcon()
-    InitialErrorTitle()
-    InitialErrorDescription(error)
-
-    ReloadButton(
-        onClick = onRetry,
-        modifier = Modifier.padding(top = mDimens.micro2),
-    )
-}
-
-@Composable
-private fun InitialErrorIcon() =
     Box(
         modifier = Modifier
-            .size(size = ErrorIconBadgeSize)
+            .size(size = 56.dp)
             .background(
-                color = mColors.errorContainer,
+                color = iconContainerColor,
                 shape = CircleShape,
             ),
         contentAlignment = Alignment.Center,
     ) {
         EchoFlowIcon(
-            imageVector = BrokenSolar.EssentionalUi.DangerCircle,
-            tint = mColors.error,
+            imageVector = icon,
+            tint = iconTint,
             modifier = Modifier.size(size = mDimens.macro3),
         )
     }
 
-@Composable
-private fun InitialErrorTitle() =
     Text(
-        text = stringResource(DesignComponentsRes.string.paginated_lazy_column_error_title),
+        text = title,
         style = mTypography.titleMedium.rememberWith {
             copy(fontWeight = FontWeight.SemiBold)
         },
@@ -355,14 +365,85 @@ private fun InitialErrorTitle() =
         textAlign = TextAlign.Center,
     )
 
-@Composable
-private fun InitialErrorDescription(error: StringResource?) =
     Text(
-        text = error?.let { stringResource(it) } ?: stringResource(DesignComponentsRes.string.paginated_lazy_column_error_description),
+        text = description,
         style = mTypography.bodyMedium,
         color = mColors.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
+
+    if (actionLabel != null && onActionClick != null && actionIcon != null) {
+        ButtonWithIcon(
+            onClick = onActionClick,
+            icon = actionIcon,
+            text = actionLabel,
+            iconSize = mDimens.macro1,
+            modifier = Modifier.padding(top = mDimens.micro2),
+        )
+    }
+}
+
+// =========================================================================
+// DEFAULT PLACEHOLDER IMPLEMENTATIONS
+// =========================================================================
+
+@Composable
+fun PaginatedLCInitialLoading(modifier: Modifier = Modifier) =
+    PaginatedInitialLoadingContainer(modifier) {
+        PaginatedInitialLoadingContent()
+    }
+
+@Composable
+private fun PaginatedInitialLoadingContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) =
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PaginatedInitialLoadingContent() =
+    ContainedLoadingIndicator()
+
+@Composable
+fun PaginatedLCEmptyState(
+    modifier: Modifier = Modifier,
+    icon: ImageVector = BrokenSolar.EssentionalUi.InfoCircle,
+    title: String = stringResource(DesignComponentsRes.string.paginated_lazy_column_empty_title),
+    description: String = stringResource(DesignComponentsRes.string.paginated_lazy_column_empty_description),
+) =
+    PaginatedPlaceholder(
+        icon = icon,
+        title = title,
+        description = description,
+        modifier = modifier,
+        iconTint = mColors.primary,
+        iconContainerColor = mColors.primaryContainer,
+    )
+
+@Composable
+fun PaginatedLCInitialErrorState(
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    errorProvider: () -> StringResource? = { null },
+) {
+    val error = errorProvider()
+    PaginatedPlaceholder(
+        icon = BrokenSolar.EssentionalUi.DangerCircle,
+        title = stringResource(DesignComponentsRes.string.paginated_lazy_column_error_title),
+        description = error?.let { stringResource(it) } ?: stringResource(DesignComponentsRes.string.paginated_lazy_column_error_description),
+        modifier = modifier,
+        iconTint = mColors.error,
+        iconContainerColor = mColors.errorContainer,
+        actionIcon = BrokenSolar.Arrows.Refresh,
+        actionLabel = stringResource(DesignComponentsRes.string.paginated_lazy_column_reload_label),
+        onActionClick = onRetry,
+    )
+}
 
 // =========================================================================
 // PAGINATION LOADING PLACEHOLDER
@@ -442,14 +523,13 @@ private fun PaginationErrorItemContent(
     errorProvider: () -> StringResource?,
     onRetry: () -> Unit,
 ) {
-    val error by rememberDerivedStateOf(errorProvider) { errorProvider() }
-
-    PaginationErrorHeader(error = error)
+    PaginationErrorHeader(errorProvider)
     ReloadButton(onClick = onRetry)
 }
 
 @Composable
-private fun PaginationErrorHeader(error: StringResource?) =
+private fun PaginationErrorHeader(errorProvider: () -> StringResource?) {
+    val error = errorProvider()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(mDimens.micro3),
@@ -467,6 +547,7 @@ private fun PaginationErrorHeader(error: StringResource?) =
             color = mColors.onSurface,
         )
     }
+}
 
 // =========================================================================
 // SHARED COMPONENTS
@@ -506,6 +587,22 @@ private fun PaginatedLazyColumnPreview() =
             )
         }
     }
+
+@Composable
+@EchoFlowScreenPreview
+private fun PaginatedLazyColumnEmptyPreview() =
+    PaginatedLazyColumn(
+        stateProvider = {
+            PaginatedLazyColumnState(
+                isEmpty = true,
+                isInitialLoading = false,
+                isLoading = false,
+            )
+        },
+        onLoadNext = {},
+        onRetry = {},
+        modifier = Modifier.fillMaxSize(),
+    ) {}
 
 @Composable
 @EchoFlowScreenPreview

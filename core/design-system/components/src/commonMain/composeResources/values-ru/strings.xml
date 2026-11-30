@@ -10,6 +10,9 @@
         <item quantity="other">%1$d треков</item>
     </plurals>
 
+    <string name="paginated_lazy_column_empty_title">Здесь пусто</string>
+    <string name="paginated_lazy_column_empty_description">На данный момент список пуст.</string>
+
     <string name="paginated_lazy_column_error_title">Не удалось загрузить</string>
     <string name="paginated_lazy_column_error_description">Что-то пошло не так. Пожалуйста, попробуйте снова.</string>
     <string name="paginated_lazy_column_reload_label">Перезагрузить</string>
