@@ -441,7 +441,7 @@ internal class CommentsDelegateImpl(
 
     private fun Comment.toUi() =
         UiComment(
-            id = urn,
+            urn = urn,
             body = body,
             timestamp = timestamp.formatDuration(),
             user = user.toUi(),

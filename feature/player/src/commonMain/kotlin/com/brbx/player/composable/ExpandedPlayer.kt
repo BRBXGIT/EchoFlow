@@ -1875,7 +1875,7 @@ private fun ExpandedPlayerPreview() =
                     name = "Jacklyn Slater",
                     avatarUrl = "https://duckduckgo.com/?q=molestie",
                 ),
-                id = "",
+                urn = "",
             )
         },
         trackProvider = {

@@ -490,7 +490,7 @@ private fun CommentsListSectionContainer(
         items(
             contentType = { PaginationItemType },
             items = paginationState.items,
-            key = { it.id },
+            key = { it.urn },
         ) { comment ->
             content(comment)
         }

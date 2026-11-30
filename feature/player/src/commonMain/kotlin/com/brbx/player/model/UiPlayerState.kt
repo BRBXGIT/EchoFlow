@@ -79,7 +79,7 @@ data class CommentsState(
 
 @Immutable
 data class UiComment(
-    val id: String,
+    val urn: String,
     val body: String,
     val timestamp: String,
     val user: UiUser,
