@@ -495,7 +495,7 @@ private fun LoadingPlaceholderContainer(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LoadingPlaceholderContent() =
-    ContainedLoadingIndicator(modifier = Modifier.padding(all = mDimens.micro4))
+    ContainedLoadingIndicator()
 
 // =========================================================================
 // PAGINATION ERROR ITEM
