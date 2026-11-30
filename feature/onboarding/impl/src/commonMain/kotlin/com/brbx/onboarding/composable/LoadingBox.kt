@@ -14,7 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mMotion
 
@@ -62,11 +62,15 @@ private fun animatedAlphaState(loading: Boolean, target: Float = 1f) =
     )
 
 @Composable
-@EchoFlowPreview
+@EchoFlowScreenPreview
 private fun LoadingBoxPreview() =
     LoadingBox(
         loading = true,
         modifier = Modifier.fillMaxSize(),
     ) {
-        Text("Content under loading")
+        Text(
+            text = "Content under loading",
+            color = mColors.onBackground,
+            modifier = Modifier.align(Alignment.Center),
+        )
     }

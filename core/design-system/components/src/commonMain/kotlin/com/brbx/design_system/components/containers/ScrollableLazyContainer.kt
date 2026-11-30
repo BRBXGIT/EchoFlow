@@ -6,13 +6,13 @@ import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
@@ -24,10 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.Modifier.Companion
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 
 @Composable
@@ -82,6 +82,7 @@ private fun ScrollableLazyRowPreview() =
         items(count = 10) { index ->
             Text(
                 text = "Item ${index + 1}",
+                color = mColors.onBackground,
                 modifier = Modifier.padding(all = mDimens.micro4),
             )
         }
@@ -91,12 +92,33 @@ private fun ScrollableLazyRowPreview() =
 @EchoFlowPreview
 private fun ScrollableLazyHorizontalGridPreview() =
     ScrollableLazyHorizontalGrid(
-        rows = GridCells.Fixed(10),
-        modifier = Modifier.fillMaxWidth(),
+        rows = GridCells.Fixed(2),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(100.dp),
     ) {
         items(count = 10) { index ->
             Text(
                 text = "Item ${index + 1}",
+                color = mColors.onBackground,
+                modifier = Modifier.padding(all = mDimens.micro4),
+            )
+        }
+    }
+
+@Composable
+@EchoFlowPreview
+private fun ScrollableLazyHorizontalStaggeredGridPreview() =
+    ScrollableLazyHorizontalStaggeredGrid(
+        rows = StaggeredGridCells.Fixed(2),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(100.dp),
+    ) {
+        items(count = 10) { index ->
+            Text(
+                text = "Item ${index + 1}",
+                color = mColors.onBackground,
                 modifier = Modifier.padding(all = mDimens.micro4),
             )
         }

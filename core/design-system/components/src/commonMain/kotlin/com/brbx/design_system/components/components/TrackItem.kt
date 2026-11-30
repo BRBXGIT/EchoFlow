@@ -429,23 +429,61 @@ private fun TrackItemShimmerContent(
 @Composable
 @EchoFlowPreview
 private fun TrackItemPreview() =
-    TrackItem(
-        onClick = {},
-        isPlaying = true,
-        trackItem = TrackItem(
-            urn = "soundcloud:tracks:1",
-            poster = null,
-            title = "143 ways to lose yourself",
-            artist = "usedcvnt",
-        ),
-        isFirst = true,
-    )
+    Column(
+        verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
+        modifier = Modifier.padding(all = mDimens.micro4),
+    ) {
+        TrackItem(
+            onClick = {},
+            isPlaying = false,
+            isFirst = true,
+            trackItem = TrackItem(
+                urn = "soundcloud:tracks:1",
+                poster = null,
+                title = "Midnight City",
+                artist = "M83",
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TrackItem(
+            onClick = {},
+            isPlaying = true,
+            isPaused = false,
+            trackItem = TrackItem(
+                urn = "soundcloud:tracks:2",
+                poster = null,
+                title = "143 ways to lose yourself",
+                artist = "usedcvnt",
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TrackItem(
+            onClick = {},
+            isPlaying = false,
+            isLast = true,
+            trackItem = TrackItem(
+                urn = "soundcloud:tracks:3",
+                poster = null,
+                title = "Resonance",
+                artist = null,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 
 @Composable
 @EchoFlowPreview
 private fun TrackItemShimmerPreview() =
-    TrackItemShimmer(
-        isFirst = true,
-        isLast = false,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    Column(
+        verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
+        modifier = Modifier.padding(all = mDimens.micro4),
+    ) {
+        TrackItemShimmer(
+            isFirst = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TrackItemShimmer(
+            isLast = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }

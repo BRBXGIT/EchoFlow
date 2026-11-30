@@ -63,6 +63,7 @@ private fun OnboardingContentPreview() {
         pagerState = pagerState,
         pages = pages,
         onAction = {},
+        modifier = Modifier.fillMaxSize(),
     )
 }
 

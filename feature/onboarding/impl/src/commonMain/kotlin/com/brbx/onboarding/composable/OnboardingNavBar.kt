@@ -69,6 +69,6 @@ internal fun OnboardingNavBar(
 @Composable
 @EchoFlowPreview
 private fun OnboardingNavBarPreview() {
-    val pagerState = rememberPagerState { 3 }
+    val pagerState = rememberPagerState(initialPage = 1) { 3 }
     OnboardingNavBar(pagerState = pagerState)
 }

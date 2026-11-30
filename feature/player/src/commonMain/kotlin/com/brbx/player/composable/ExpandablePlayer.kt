@@ -34,10 +34,15 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
+import com.brbx.domain.model.enums.PlaybackStatus
+import com.brbx.feature_common.model.UiUser
+import com.brbx.feature_common.utils.raw
 import com.brbx.player.model.ControlsState
+import com.brbx.player.model.LikeState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.PlayerTrack
 import com.brbx.player.model.UiComment
@@ -402,3 +407,53 @@ private fun ExpandablePlayerSheetLayout(
         }
     }
 }
+
+private val PreviewTrack = PlayerTrack(
+    status = PlaybackStatus.Playing,
+    urn = "soundcloud:tracks:1",
+    poster = null,
+    title = "143 ways to lose yourself",
+    author = raw("usedcvnt"),
+)
+
+private val PreviewActiveComment = UiComment(
+    urn = "soundcloud:comments:1",
+    body = "This drop is unreal!",
+    timestamp = "00:32",
+    user = UiUser(
+        urn = "soundcloud:users:1",
+        name = "Alex Rivera",
+        avatarUrl = null,
+        permalink = "alex-rivera",
+    ),
+)
+
+@Composable
+@EchoFlowScreenPreview
+private fun ExpandablePlayerCollapsedPreview() =
+    ExpandablePlayer(
+        state = rememberPlayerSheetState(initialValue = PlayerSheetValue.Collapsed),
+        activeCommentProvider = { PreviewActiveComment },
+        trackProvider = { PreviewTrack },
+        controlsProvider = { ControlsState(likeState = LikeState.Liked) },
+        durationFormattedProvider = { "02:44" },
+        progressProvider = { 0.33f },
+        currentTimeProvider = { "00:32" },
+        dispatchIntent = {},
+        collapsedBottomOffsetPx = { 0 },
+    )
+
+@Composable
+@EchoFlowScreenPreview
+private fun ExpandablePlayerExpandedPreview() =
+    ExpandablePlayer(
+        state = rememberPlayerSheetState(initialValue = PlayerSheetValue.Expanded),
+        activeCommentProvider = { PreviewActiveComment },
+        trackProvider = { PreviewTrack },
+        controlsProvider = { ControlsState(likeState = LikeState.Liked) },
+        durationFormattedProvider = { "02:44" },
+        progressProvider = { 0.33f },
+        currentTimeProvider = { "00:32" },
+        dispatchIntent = {},
+        collapsedBottomOffsetPx = { 0 },
+    )

@@ -33,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.ButtonWithIcon
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
@@ -490,23 +490,25 @@ private fun ReloadButton(
 // =========================================================================
 
 @Composable
-@EchoFlowPreview
+@EchoFlowScreenPreview
 private fun PaginatedLazyColumnPreview() =
     PaginatedLazyColumn(
         stateProvider = { PaginatedLazyColumnState(isLoading = true) },
         onLoadNext = {},
         onRetry = {},
+        modifier = Modifier.fillMaxSize(),
     ) {
         items(count = 3) { index ->
             Text(
                 text = "Item ${index + 1}",
+                color = mColors.onBackground,
                 modifier = Modifier.padding(all = mDimens.micro4),
             )
         }
     }
 
 @Composable
-@EchoFlowPreview
+@EchoFlowScreenPreview
 private fun PaginatedLazyColumnInitialLoadingPreview() =
     PaginatedLazyColumn(
         stateProvider = {
@@ -522,13 +524,13 @@ private fun PaginatedLazyColumnInitialLoadingPreview() =
     ) {}
 
 @Composable
-@EchoFlowPreview
+@EchoFlowScreenPreview
 private fun PaginatedLazyColumnInitialErrorPreview() =
     PaginatedLazyColumn(
         stateProvider = {
             PaginatedLazyColumnState(
                 isEmpty = true,
-                errorRes = null,
+                errorRes = DesignComponentsRes.string.paginated_lazy_column_error_description,
             )
         },
         onLoadNext = {},
@@ -537,22 +539,24 @@ private fun PaginatedLazyColumnInitialErrorPreview() =
     ) {}
 
 @Composable
-@EchoFlowPreview
+@EchoFlowScreenPreview
 private fun PaginatedLazyColumnPaginationErrorPreview() =
     PaginatedLazyColumn(
         stateProvider = {
             PaginatedLazyColumnState(
-                errorRes = null,
+                errorRes = DesignComponentsRes.string.paginated_lazy_column_error_title,
             )
         },
         onLoadNext = {},
         onRetry = {},
         contentPadding = PaddingValues(all = mDimens.micro8),
         verticalArrangement = Arrangement.spacedBy(mDimens.micro5),
+        modifier = Modifier.fillMaxSize(),
     ) {
         items(count = 3) { index ->
             Text(
                 text = "Item ${index + 1}",
+                color = mColors.onBackground,
                 modifier = Modifier.padding(all = mDimens.micro4),
             )
         }

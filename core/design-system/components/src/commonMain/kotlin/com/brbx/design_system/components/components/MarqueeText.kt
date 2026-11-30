@@ -2,7 +2,11 @@ package com.brbx.design_system.components.components
 
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +25,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.design_system.theme.mColors
+import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mTypography
 
 @Composable
@@ -100,3 +107,26 @@ private fun Modifier.fadingEdge(
             }
         }
     }
+
+@Composable
+@EchoFlowPreview
+private fun MarqueeTextPreview() {
+    val textColor = mColors.onBackground
+    Column(
+        modifier = Modifier
+            .width(180.dp)
+            .padding(all = mDimens.micro4),
+        verticalArrangement = Arrangement.spacedBy(mDimens.micro4),
+    ) {
+        MarqueeText(
+            text = "143 ways to lose yourself (Marquee Enabled)",
+            color = { textColor },
+            enabled = true,
+        )
+        MarqueeText(
+            text = "143 ways to lose yourself (Marquee Disabled)",
+            color = { textColor },
+            enabled = false,
+        )
+    }
+}

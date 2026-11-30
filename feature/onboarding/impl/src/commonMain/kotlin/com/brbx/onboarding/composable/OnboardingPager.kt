@@ -9,9 +9,11 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.debug.compose.EchoFlowScreenPreview
+import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mMotion
 import kotlin.math.absoluteValue
 
@@ -50,10 +52,21 @@ private fun PagerState.calculatePageOffset(page: Int): Float {
 }
 
 @Composable
-@EchoFlowPreview
+@EchoFlowScreenPreview
 private fun OnboardingPagerPreview() {
     val pagerState = rememberPagerState { 3 }
-    OnboardingPager(pagerState = pagerState) { page ->
-        Text("Page $page")
+    OnboardingPager(
+        pagerState = pagerState,
+        modifier = Modifier.fillMaxSize(),
+    ) { page ->
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "Page $page",
+                color = mColors.onBackground,
+            )
+        }
     }
 }

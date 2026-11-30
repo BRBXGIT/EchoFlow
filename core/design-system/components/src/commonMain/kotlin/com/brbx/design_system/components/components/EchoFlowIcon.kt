@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.design_system.theme.mColors
 import dev.chiksmedina.solar.BoldSolar
 import dev.chiksmedina.solar.bold.VideoAudioSound
 import dev.chiksmedina.solar.bold.videoaudiosound.Play
@@ -29,4 +30,5 @@ fun EchoFlowIcon(
 private fun EchoFlowIconPreview() =
     EchoFlowIcon(
         imageVector = BoldSolar.VideoAudioSound.Play,
+        tint = mColors.onBackground,
     )

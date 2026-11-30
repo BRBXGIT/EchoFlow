@@ -2,12 +2,19 @@ package com.brbx.common_app.composable
 
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animate
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
@@ -17,6 +24,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -24,11 +32,15 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.di.LocalScaffoldPadding
 import com.brbx.design_system.components.di.LocalScaffoldWindowInsets
+import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
+import com.brbx.design_system.theme.mTypography
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -408,3 +420,73 @@ private fun NavSuiteScaffoldContent(
         }
     }
 }
+
+@Composable
+@EchoFlowScreenPreview
+private fun NavSuiteScaffoldBarPreview() =
+    NavSuiteScaffold(
+        layoutType = NavSuiteType.NavigationBar,
+        navigationSuite = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(80.dp)
+                    .background(mColors.surfaceContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "Navigation Bar",
+                    color = mColors.onSurface,
+                    style = mTypography.labelLarge,
+                )
+            }
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "Main Content",
+                color = mColors.onBackground,
+                style = mTypography.bodyLarge,
+            )
+        }
+    }
+
+@Composable
+@EchoFlowScreenPreview
+private fun NavSuiteScaffoldRailPreview() =
+    NavSuiteScaffold(
+        layoutType = NavSuiteType.NavigationRail,
+        navigationSuite = {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(80.dp)
+                    .background(mColors.surfaceContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "Rail",
+                    color = mColors.onSurface,
+                    style = mTypography.labelLarge,
+                )
+            }
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "Main Content",
+                color = mColors.onBackground,
+                style = mTypography.bodyLarge,
+            )
+        }
+    }

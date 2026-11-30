@@ -46,7 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
@@ -1861,35 +1861,41 @@ private fun Micro8Spacer() = Spacer(modifier = Modifier.height(mDimens.micro8))
 // PREVIEW
 // =========================================================================
 
-@EchoFlowPreview
+@EchoFlowScreenPreview
 @Composable
 private fun ExpandedPlayerPreview() =
     ExpandedPlayer(
         activeCommentProvider = {
             UiComment(
-                body = "dicunt",
-                timestamp = "mazim",
+                urn = "soundcloud:comments:1",
+                body = "That synth drop hits every time!",
+                timestamp = "00:32",
                 user = UiUser(
-                    permalink = "",
-                    urn = "graecis",
-                    name = "Jacklyn Slater",
-                    avatarUrl = "https://duckduckgo.com/?q=molestie",
+                    urn = "soundcloud:users:1",
+                    name = "Alex Rivera",
+                    avatarUrl = null,
+                    permalink = "alex-rivera",
                 ),
-                urn = "",
             )
         },
         trackProvider = {
             PlayerTrack(
                 status = PlaybackStatus.Playing,
                 urn = "soundcloud:tracks:2361",
-                poster = "comprehensam",
-                title = "hendrerit",
+                poster = null,
+                title = "143 ways to lose yourself",
                 author = raw("usedcvnt"),
             )
         },
         onCollapseClick = {},
         durationFormattedProvider = { "02:44" },
-        controlsProvider = { ControlsState() },
+        controlsProvider = {
+            ControlsState(
+                isShuffleEnabled = true,
+                repeatMode = RepeatMode.All,
+                likeState = LikeState.Liked,
+            )
+        },
         progressProvider = { 0.33f },
         currentTimeProvider = { "00:32" },
         dispatchIntent = {},

@@ -549,7 +549,7 @@ private fun DailyMixTracksContentWithPostersPreview() =
     DailyMixTracks(
         dailyMixLoading = false,
         tracks = PreviewTracks,
-        posters = persistentListOf(),
+        posters = persistentListOf(null, null, null),
         modifier = Modifier.padding(all = mDimens.micro8),
         dispatchIntent = {}
     )

@@ -33,6 +33,7 @@ kotlin {
             implementation(projects.feature.search.impl)
             implementation(projects.feature.playlist.impl)
             // Ohter
+            implementation(projects.core.debug.api)
             implementation(projects.core.designSystem.theme)
             implementation(projects.core.designSystem.components)
             implementation(projects.feature.common)

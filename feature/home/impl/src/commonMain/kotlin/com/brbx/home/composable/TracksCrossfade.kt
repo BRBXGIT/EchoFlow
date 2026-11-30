@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.components.components.TrackItem
+import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mMotion
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -49,7 +50,7 @@ private fun TracksCrossfadePreview() =
     TracksCrossfade(
         loading = false,
         tracks = persistentListOf(),
-        loadingContent = { Text("Loading...") },
-        emptyContent = { Text("Empty") },
-        listContent = { Text("List") },
+        loadingContent = { Text("Loading...", color = mColors.onBackground) },
+        emptyContent = { Text("Empty", color = mColors.onBackground) },
+        listContent = { Text("List", color = mColors.onBackground) },
     )

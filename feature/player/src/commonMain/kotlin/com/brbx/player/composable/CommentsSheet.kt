@@ -78,6 +78,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSheet
@@ -91,6 +93,7 @@ import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
 import com.brbx.feature_common.model.UiPaginationState
+import com.brbx.feature_common.model.UiUser
 import com.brbx.feature_common.model.toPaginatedLazyColumnState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.SeekWith
@@ -113,6 +116,7 @@ import echoflow.feature.player.generated.resources.comments_empty_title
 import echoflow.feature.player.generated.resources.post_comment_error_label
 import echoflow.feature.player.generated.resources.write_comment_label
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -1344,3 +1348,149 @@ private fun SendButtonContent() =
         tint = LocalContentColor.current,
         modifier = Modifier.size(mDimens.macro1),
     )
+
+// =========================================================================
+// PREVIEWS
+// =========================================================================
+
+private val PreviewUserPrimary = UiUser(
+    urn = "soundcloud:users:1",
+    name = "Alex Rivera",
+    avatarUrl = null,
+    permalink = "alex-rivera",
+)
+
+private val PreviewUserSecondary = UiUser(
+    urn = "soundcloud:users:2",
+    name = "Mina K",
+    avatarUrl = null,
+    permalink = "mina-k",
+)
+
+private val PreviewComments = persistentListOf(
+    UiComment(
+        urn = "soundcloud:comments:1",
+        body = "That synth transition at 01:12 hits every single time!",
+        timestamp = "01:12",
+        user = PreviewUserPrimary,
+        replies = persistentListOf(
+            UiComment(
+                urn = "soundcloud:comments:2",
+                body = "@alex-rivera Couldn't agree more, the mix is spotless.",
+                timestamp = "01:15",
+                user = PreviewUserSecondary,
+            ),
+        ),
+    ),
+    UiComment(
+        urn = "soundcloud:comments:3",
+        body = "Listening on repeat all week.",
+        timestamp = "02:04",
+        user = PreviewUserSecondary,
+        replies = persistentListOf(
+            UiComment(
+                urn = "soundcloud:comments:4",
+                body = "Same here!",
+                timestamp = "02:08",
+                user = PreviewUserPrimary,
+            ),
+            UiComment(
+                urn = "soundcloud:comments:5",
+                body = "Best track on the EP.",
+                timestamp = "02:10",
+                user = PreviewUserSecondary,
+            ),
+            UiComment(
+                urn = "soundcloud:comments:6",
+                body = "Added straight to my late night playlist.",
+                timestamp = "02:15",
+                user = PreviewUserPrimary,
+            ),
+            UiComment(
+                urn = "soundcloud:comments:7",
+                body = "Need a live version of this.",
+                timestamp = "02:21",
+                user = PreviewUserSecondary,
+            ),
+        ),
+    ),
+)
+
+@Composable
+@EchoFlowScreenPreview
+private fun CommentsSheetContentPreview() =
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = mColors.surfaceContainerLow),
+    ) {
+        CommentsSheetContent(
+            paginationStateProvider = { UiPaginationState(items = PreviewComments, endReached = true) },
+            hasPostErrorProvider = { false },
+            dispatchIntent = {},
+            onTimestampClick = {},
+        )
+    }
+
+@Composable
+@EchoFlowScreenPreview
+private fun CommentsSheetContentEmptyPreview() =
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = mColors.surfaceContainerLow),
+    ) {
+        CommentsSheetContent(
+            paginationStateProvider = { UiPaginationState(items = persistentListOf(), endReached = true) },
+            hasPostErrorProvider = { false },
+            dispatchIntent = {},
+            onTimestampClick = {},
+        )
+    }
+
+@Composable
+@EchoFlowScreenPreview
+private fun CommentsSheetContentLoadingPreview() =
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = mColors.surfaceContainerLow),
+    ) {
+        CommentsSheetContent(
+            paginationStateProvider = { UiPaginationState(isLoading = true) },
+            hasPostErrorProvider = { false },
+            dispatchIntent = {},
+            onTimestampClick = {},
+        )
+    }
+
+@Composable
+@EchoFlowPreview
+private fun CommentItemWithRepliesPreview() =
+    Box(
+        modifier = Modifier
+            .background(color = mColors.surfaceContainerLow)
+            .padding(all = mDimens.micro8),
+    ) {
+        CommentItemWithReplies(
+            comment = PreviewComments.first(),
+            onTimestampClick = {},
+            onReplyClick = {},
+        )
+    }
+
+@Composable
+@EchoFlowPreview
+private fun CommentInputPreview() =
+    Box(
+        modifier = Modifier.background(color = mColors.surfaceContainerLow),
+    ) {
+        FloatingInputOverlayContent(
+            hasErrorProvider = { true },
+            inputValueProvider = { TextFieldValue("Amazing bassline!") },
+            shouldRequestFocusProvider = { false },
+            onFocusRequested = {},
+            onInputValueChange = {},
+            onSendComment = {},
+        )
+    }

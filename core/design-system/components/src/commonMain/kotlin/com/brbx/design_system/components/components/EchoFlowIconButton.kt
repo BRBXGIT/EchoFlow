@@ -9,11 +9,14 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import dev.chiksmedina.solar.BoldSolar
 import dev.chiksmedina.solar.bold.VideoAudioSound
@@ -76,17 +79,19 @@ fun EchoFlowFilledTonalIconButton(
 @Composable
 @EchoFlowPreview
 private fun EchoFlowIconButtonPreview() =
-    Row(horizontalArrangement = Arrangement.spacedBy(mDimens.micro4)) {
-        EchoFlowIconButton(
-            imageVector = BoldSolar.VideoAudioSound.Play,
-            onClick = {},
-        )
-        EchoFlowFilledIconButton(
-            imageVector = BoldSolar.VideoAudioSound.Play,
-            onClick = {},
-        )
-        EchoFlowFilledTonalIconButton(
-            imageVector = BoldSolar.VideoAudioSound.Play,
-            onClick = {},
-        )
+    CompositionLocalProvider(LocalContentColor provides mColors.onBackground) {
+        Row(horizontalArrangement = Arrangement.spacedBy(mDimens.micro4)) {
+            EchoFlowIconButton(
+                imageVector = BoldSolar.VideoAudioSound.Play,
+                onClick = {},
+            )
+            EchoFlowFilledIconButton(
+                imageVector = BoldSolar.VideoAudioSound.Play,
+                onClick = {},
+            )
+            EchoFlowFilledTonalIconButton(
+                imageVector = BoldSolar.VideoAudioSound.Play,
+                onClick = {},
+            )
+        }
     }

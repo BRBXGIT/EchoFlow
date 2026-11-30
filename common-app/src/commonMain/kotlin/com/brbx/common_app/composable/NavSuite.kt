@@ -1,10 +1,13 @@
 package com.brbx.common_app.composable
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -13,8 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.utils.rememberIsLargeScreen
 import com.brbx.design_system.theme.mColors
@@ -22,6 +29,7 @@ import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mTypography
 import com.brbx.home.HomeRoute
+import com.brbx.navigation.EchoFlowNavKey
 import com.brbx.navigation.Navigator
 import com.brbx.navigation.TopLevelNavKey
 import com.brbx.player.composable.PlayerSheetState
@@ -242,3 +250,54 @@ private fun RowScope.BottomNavigationBarContent(
         )
     }
 }
+
+private object PreviewNavigator : Navigator {
+    override val currentTopLevelDestination: TopLevelNavKey = HomeRoute
+    override val currentDestination: EchoFlowNavKey = HomeRoute
+    override val currentBackstack: List<EchoFlowNavKey> = listOf(HomeRoute)
+
+    override fun navigate(key: EchoFlowNavKey) = Unit
+    override fun navigateBack() = Unit
+    override fun removePrevious() = Unit
+    override fun removeAllExceptCurrent() = Unit
+}
+
+@Composable
+@EchoFlowPreview
+private fun BottomNavigationBarPreview() =
+    BottomNavigationBar(
+        items = NavigationItems,
+        selectedItem = HomeRoute,
+        onItemClick = {},
+        containerColor = mColors.surfaceContainer,
+    )
+
+@Composable
+@EchoFlowPreview
+private fun CenteredNavigationRailPreview() =
+    CenteredNavigationRail(
+        items = NavigationItems,
+        selectedItem = HomeRoute,
+        onItemClick = {},
+        containerColor = mColors.surfaceContainer,
+        modifier = Modifier.height(240.dp),
+    )
+
+@Composable
+@EchoFlowScreenPreview
+private fun NavSuitePreview() =
+    NavSuite(
+        navigator = PreviewNavigator,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "NavSuite Content",
+                color = mColors.onBackground,
+                style = mTypography.bodyLarge,
+            )
+        }
+    }

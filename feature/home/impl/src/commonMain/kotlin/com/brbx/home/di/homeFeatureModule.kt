@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mTypography
 import com.brbx.home.HomeRoute
@@ -48,3 +49,8 @@ private fun ListPlaceholder() =
             )
         )
     }
+
+@Composable
+@EchoFlowScreenPreview
+private fun ListPlaceholderPreview() =
+    ListPlaceholder()
