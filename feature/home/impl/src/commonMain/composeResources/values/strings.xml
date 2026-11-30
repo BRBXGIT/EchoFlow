@@ -1,7 +1,7 @@
 <resources>
     <!-- Daily Mix Section -->
     <string name="daily_mix_title">Daily Mix</string>
-    <string name="daily_mix_subtitle">Based on your listening ✨</string>
+    <string name="daily_mix_subtitle">Based on your listening</string>
     <string name="daily_mix_full_playlist_button_label">Show full playlist</string>
     <string name="daily_mix_empty_title">No mix yet 🎧</string>
     <string name="daily_mix_empty_description">Play a few tracks and we’ll craft your personal Daily Mix</string>

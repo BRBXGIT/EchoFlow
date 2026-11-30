@@ -4,7 +4,7 @@
 
     <!-- Playlist -->
     <string name="playlist_play_button_label">Play</string>
-    <string name="playlist_shuffle_button_label">Shuffle</string>
+    <string name="playlist_shuffle_button_label">Random track</string>
     <plurals name="playlist_tracks_count">
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
