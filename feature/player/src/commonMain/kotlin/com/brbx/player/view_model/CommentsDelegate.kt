@@ -54,7 +54,8 @@ internal class CommentsDelegateImpl(
     private val dispatcherDefault: CoroutineDispatcher,
 ) : CommentsDelegate {
 
-    private lateinit var commentsPaginator: Paginator<Comment>
+    @Volatile
+    private var commentsPaginator: Paginator<Comment>? = null
 
     private val currentPositionMs: Long
         get() = state.progress.effectivePositionMs
@@ -75,11 +76,9 @@ internal class CommentsDelegateImpl(
     // Intent Handlers
     // =========================================================================
 
-    private fun loadNextComments() {
-        if (::commentsPaginator.isInitialized) {
-            launchAction(dispatcherDefault) {
-                commentsPaginator.loadNext()
-            }
+    private fun loadNextComments() = commentsPaginator?.let {
+        launchAction(dispatcherDefault) {
+            it.loadNext()
         }
     }
 
@@ -96,9 +95,7 @@ internal class CommentsDelegateImpl(
             ) onError {
                 reduceComments { copy(hasPostCommentError = true) }
             } onSuccess { createdComment ->
-                if (::commentsPaginator.isInitialized) {
-                    commentsPaginator.prepend(createdComment)
-                }
+                commentsPaginator?.prepend(createdComment)
             }
         }
     }
@@ -109,20 +106,22 @@ internal class CommentsDelegateImpl(
 
     private fun observeTrackChanges() = launchAction(dispatcherDefault) {
         stateFlowMappedByUrn().collectLatest { trackUrn ->
+            commentsPaginator = null
             resetCommentsState()
             if (trackUrn == null) return@collectLatest
 
-            commentsPaginator = getCommentsUseCase(trackUrn)
+            val paginator = getCommentsUseCase(trackUrn)
+            commentsPaginator = paginator
             val sortedCache = SortedCommentsCache()
-            val sortedCommentsFlow = commentsPaginator.state
+            val sortedCommentsFlow = paginator.state
                 .map { it.items }
                 .distinctUntilChanged { old, new -> old == new }
                 .map(sortedCache::getSorted)
 
             coroutineScope {
-                launch { syncPaginationToUi(commentsPaginator.state) }
-                commentsPaginator.loadNext()
-                observeCommentsRotation(commentsPaginator, sortedCache, sortedCommentsFlow)
+                launch { syncPaginationToUi(paginator.state) }
+                paginator.loadNext()
+                observeCommentsRotation(paginator, sortedCache, sortedCommentsFlow)
             }
         }
     }
@@ -335,11 +334,11 @@ internal class CommentsDelegateImpl(
     // State Helpers
     // =========================================================================
 
-    private fun updateActiveComment(comment: Comment?) {
-        val uiComment = comment?.toUi()
-        if (state.comments.activeComment == uiComment) return
-        reduceComments { copy(activeComment = uiComment) }
-    }
+    private fun updateActiveComment(comment: Comment?) =
+        reduceComments {
+            val uiComment = comment?.toUi()
+            if (activeComment == uiComment) this else copy(activeComment = uiComment)
+        }
 
     private fun resetCommentsState() = reduceComments { CommentsState(isCommentsSheetVisible = isCommentsSheetVisible) }
 

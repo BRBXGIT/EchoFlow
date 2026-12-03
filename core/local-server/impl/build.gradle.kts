@@ -14,6 +14,7 @@ kotlin {
         jvmMain.dependencies {
             // Api
             implementation(projects.core.localServer.api)
+            implementation(projects.core.common.api)
 
             // Libs
             implementation(libs.ktor.server.core)

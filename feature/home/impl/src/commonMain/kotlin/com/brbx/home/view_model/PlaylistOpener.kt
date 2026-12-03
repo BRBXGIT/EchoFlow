@@ -3,7 +3,6 @@ package com.brbx.home.view_model
 import com.brbx.feature_common.utils.CommonText
 import com.brbx.feature_common.view_model.EchoFlowEffect
 import com.brbx.home.model.HomeIntent
-import com.brbx.mvi_core.helpers.launchAction
 import com.brbx.mvi_core.helpers.postEffect
 import com.brbx.playlist.Playlist
 import com.brbx.playlist.PlaylistRoute
@@ -25,15 +24,13 @@ internal class PlaylistOpenerImpl(
     }
 
     private fun openMix() = tracksStore.dailyMix?.let {
-        launchAction {
-            val route = PlaylistRoute(
-                playlist = Playlist.Paged(
-                    title = CommonText.Res(value = Res.string.daily_mix_title),
-                    paginator = it,
-                )
+        val route = PlaylistRoute(
+            playlist = Playlist.Paged(
+                title = CommonText.Res(value = Res.string.daily_mix_title),
+                paginator = it,
             )
-            postEffect(EchoFlowEffect.Navigate(key = route))
-        }
+        )
+        postEffect(EchoFlowEffect.Navigate(key = route))
     }
 
     private fun openRecent() {

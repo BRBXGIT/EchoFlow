@@ -9,6 +9,8 @@ import com.brbx.network.model.base.PaginatedDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlin.concurrent.Volatile
 
 internal fun <Dto, Domain> flowPaginator(
     mapper: (Dto) -> Domain,
@@ -27,6 +29,9 @@ private class FlowPaginator<Dto, Domain>(
     private val keySelector: ((Domain) -> Any?)? = null,
 ) : Paginator<Domain> {
 
+    private val loadMutex = Mutex()
+
+    @Volatile
     private var key: String? = null
     private val _state = MutableStateFlow(value = PaginationState<Domain>())
     private val currentState get() = _state.value
@@ -57,6 +62,8 @@ private class FlowPaginator<Dto, Domain>(
 
         if (isRefresh) key = null
 
+        if (!loadMutex.tryLock()) return
+
         mutate {
             copy(
                 isRefreshing = isRefresh,
@@ -77,8 +84,8 @@ private class FlowPaginator<Dto, Domain>(
 
             val nextKey = paged.nextHref
             val isEndOfList = nextKey.isNullOrBlank() ||
-                nextKey == key ||
-                (!isRefresh && newItems.isEmpty())
+                    nextKey == key ||
+                    (!isRefresh && newItems.isEmpty())
 
             key = if (isEndOfList) null else nextKey
 
@@ -99,6 +106,8 @@ private class FlowPaginator<Dto, Domain>(
                 )
             }
         }
+
+        loadMutex.unlock()
     }
 
     private fun deduplicate(

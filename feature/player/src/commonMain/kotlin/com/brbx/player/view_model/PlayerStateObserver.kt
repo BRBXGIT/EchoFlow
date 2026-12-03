@@ -38,7 +38,7 @@ internal class PlayerStateObserverImpl(
     }
 
     private fun observePlayerState() =
-        getPlayerStateUseCase() bindLatest { playerState ->
+        getPlayerStateUseCase().bindLatest(dispatcherDefault) { playerState ->
             val domainTrack = playerState.currentTrack
             val previousTrack = currentTrack
             val isSameTrack = domainTrack != null && domainTrack.track.urn == previousTrack?.urn

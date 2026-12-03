@@ -13,6 +13,7 @@ import com.brbx.mvi_core.helpers.bindLatest
 import com.brbx.mvi_core.helpers.launchAction
 import com.brbx.mvi_core.helpers.reduce
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.concurrent.Volatile
 
 internal interface FeedLoader : HomeViewModelDelegate<HomeIntent.Refresh>
 
@@ -23,6 +24,7 @@ internal class FeedLoaderImpl(
     private val userRecentlyTracksUseCase: GetUserRecentlyTracksUseCase,
     private val dispatcherDefault: CoroutineDispatcher,
 ) : FeedLoader {
+    @Volatile
     private var mixPaginator: Paginator<Track>? = null
 
     init { loadFeed() }
@@ -53,13 +55,14 @@ internal class FeedLoaderImpl(
     }
 
     private suspend fun loadMix() {
-        mixPaginator = dailyMixUseCase().apply { loadNext() }
-        mixPaginator?.state?.bindLatest(context = dispatcherDefault) { paged ->
+        val paginator = dailyMixUseCase().also { mixPaginator = it }
+        paginator.loadNext()
+        paginator.state.bindLatest(context = dispatcherDefault) { paged ->
             if (paged.error != null) {
                 sendRetrySnackbar(paged.error!!) { loadMix() }
                 this
             } else {
-                tracksStore.dailyMix = mixPaginator
+                tracksStore.dailyMix = paginator
                 copy(dailyMix = paged.toUi())
             }
         }
