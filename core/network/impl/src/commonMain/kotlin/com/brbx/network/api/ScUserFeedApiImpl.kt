@@ -8,9 +8,9 @@ import com.brbx.network.utils.setupPaging
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 
-internal class UserFeedApiImpl(
+internal class ScUserFeedApiImpl(
     private val clientProvider: ApiClientProvider,
-) : UserFeedApi {
+) : ScUserFeedApi {
     override suspend fun getFeedTracks(url: String?): PaginatedDto<FeedItemDto<TrackDto>> =
         clientProvider.client.get(urlString = url ?: FeedTracksEndPoint) { setupPaging() }.body()
 

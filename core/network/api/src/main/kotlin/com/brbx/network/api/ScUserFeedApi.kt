@@ -4,6 +4,6 @@ import com.brbx.network.model.base.PaginatedDto
 import com.brbx.network.model.common.TrackDto
 import com.brbx.network.model.FeedItemDto
 
-interface UserFeedApi {
+interface ScUserFeedApi {
     suspend fun getFeedTracks(url: String?): PaginatedDto<FeedItemDto<TrackDto>>
 }

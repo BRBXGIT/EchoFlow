@@ -12,9 +12,9 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
-internal class TrackCommentsApiImpl(
+internal class ScTrackCommentsApiImpl(
     private val provider: ApiClientProvider,
-) : TrackCommentsApi {
+) : ScTrackCommentsApi {
     override suspend fun postComment(
         trackUrn: String,
         request: CommentRequestDto,

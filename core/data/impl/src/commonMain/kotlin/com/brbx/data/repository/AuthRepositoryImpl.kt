@@ -9,7 +9,7 @@ import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.common.success
 import com.brbx.domain.model.enums.RequestError
 import com.brbx.domain.model.enums.UserAuthState
-import com.brbx.network.api.AuthApi
+import com.brbx.network.api.ScAuthApi
 import com.brbx.network.model.auth.AuthRequestDto
 import com.brbx.network.model.auth.AuthResponseDto
 import kotlinx.coroutines.flow.first
@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.map
 
 internal class AuthRepositoryImpl(
     private val authTokenSource: AuthTokenSource,
-    private val authApi: AuthApi,
+    private val scAuthApi: ScAuthApi,
     private val handler: NetworkResponseHandler,
 ) : AuthRepository {
 
@@ -34,7 +34,7 @@ internal class AuthRepositoryImpl(
             code = code,
             codeVerifier = verifier,
         )
-        return handler.handle { authApi.exchangeCode(authRequest = dto).toDomain() }
+        return handler.handle { scAuthApi.exchangeCode(authRequest = dto).toDomain() }
             .fold(
                 onError = ::failure,
                 onSuccess = { tokens ->
@@ -49,7 +49,7 @@ internal class AuthRepositoryImpl(
         return if (tokens == null) {
             failure(error = RequestError.Unknown)
         } else {
-            handler.handle { authApi.refreshTokens(tokens.refresh).toDomain() }.fold(
+            handler.handle { scAuthApi.refreshTokens(tokens.refresh).toDomain() }.fold(
                 onSuccess = { newTokens ->
                     authTokenSource.saveTokens(newTokens)
                     success(Unit)

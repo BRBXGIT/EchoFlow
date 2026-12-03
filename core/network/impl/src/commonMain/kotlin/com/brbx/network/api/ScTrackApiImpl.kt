@@ -5,9 +5,9 @@ import com.brbx.network.model.TracksStreamsDto
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 
-internal class TrackApiImpl(
+internal class ScTrackApiImpl(
     private val clientProvider: ApiClientProvider,
-) : TrackApi {
+) : ScTrackApi {
     override suspend fun getTrackStreams(urn: String): TracksStreamsDto =
         clientProvider.client.get(urlString = trackStreamsEndPoint(urn)).body()
 

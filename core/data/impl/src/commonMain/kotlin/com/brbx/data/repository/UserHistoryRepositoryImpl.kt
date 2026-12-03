@@ -8,12 +8,12 @@ import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.common.success
-import com.brbx.network.api.UserHistoryApi
+import com.brbx.network.api.ScUserHistoryApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 internal class UserHistoryRepositoryImpl(
-    private val userHistoryApi: UserHistoryApi,
+    private val scUserHistoryApi: ScUserHistoryApi,
     private val handler: NetworkResponseHandler,
 ) : UserHistoryRepository {
 
@@ -21,7 +21,7 @@ internal class UserHistoryRepositoryImpl(
     override val recentTracks = _recentTracks.asStateFlow()
 
     override suspend fun loadRecentTracks(): RequestResult<ItemsCollection<Track>> =
-        handler.handle { userHistoryApi.getRecentlyPlayedTracks() }
+        handler.handle { scUserHistoryApi.getRecentlyPlayedTracks() }
             .fold(
                 onError = { e -> failure(error = e) },
                 onSuccess = { dto ->

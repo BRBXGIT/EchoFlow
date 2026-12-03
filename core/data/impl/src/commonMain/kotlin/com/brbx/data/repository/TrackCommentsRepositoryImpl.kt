@@ -7,7 +7,7 @@ import com.brbx.domain.model.comment.Comment
 import com.brbx.domain.model.comment.PostCommentAction
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.pagination.Paginator
-import com.brbx.network.api.TrackCommentsApi
+import com.brbx.network.api.ScTrackCommentsApi
 import com.brbx.network.model.base.PaginatedDto
 import com.brbx.network.model.comment.CommentRequestDto
 import com.brbx.network.model.comment.CommentResponseDto
@@ -15,7 +15,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 internal class TrackCommentsRepositoryImpl(
-    private val api: TrackCommentsApi,
+    private val api: ScTrackCommentsApi,
     private val handler: NetworkResponseHandler,
 ) : TrackCommentsRepository {
 

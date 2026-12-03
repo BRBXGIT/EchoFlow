@@ -1,6 +1,6 @@
 package com.brbx.network.api
 
-import com.brbx.core.network.impl.AuthConfig
+import com.brbx.core.network.impl.ScAuthConfig
 import com.brbx.network.client.AuthApiClientProvider
 import com.brbx.network.model.auth.AuthRequestDto
 import com.brbx.network.model.auth.AuthResponseDto
@@ -9,9 +9,9 @@ import io.ktor.client.request.forms.submitForm
 import io.ktor.http.Parameters
 import com.brbx.network.utils.parametersOfNotNull
 
-internal class AuthApiImpl(
+internal class ScAuthApiImpl(
     private val clientProvider: AuthApiClientProvider,
-) : AuthApi {
+) : ScAuthApi {
 
     override suspend fun exchangeCode(authRequest: AuthRequestDto): AuthResponseDto =
         postTokenForm(parameters = authRequest.toFormParameters())
@@ -35,9 +35,9 @@ internal class AuthApiImpl(
     )
 
     private fun refreshForm(refreshToken: String): Parameters = parametersOfNotNull(
-        "grant_type" to AuthConfig.refreshGrantType,
-        "client_id" to AuthConfig.clientId,
-        "client_secret" to AuthConfig.clientSecret,
+        "grant_type" to ScAuthConfig.refreshGrantType,
+        "client_id" to ScAuthConfig.clientId,
+        "client_secret" to ScAuthConfig.clientSecret,
         "refresh_token" to refreshToken,
     )
 

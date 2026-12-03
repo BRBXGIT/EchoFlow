@@ -6,11 +6,11 @@ import com.brbx.data.pagination.flowPaginator
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.map
 import com.brbx.domain.pagination.Paginator
-import com.brbx.network.api.UserFeedApi
+import com.brbx.network.api.ScUserFeedApi
 import com.brbx.network.model.base.PaginatedDto
 
 internal class UserFeedRepositoryImpl(
-    private val feedApi: UserFeedApi,
+    private val feedApi: ScUserFeedApi,
     private val handler: NetworkResponseHandler,
 ) : UserFeedRepository {
     override fun getFeedPaginator(): Paginator<Track> =

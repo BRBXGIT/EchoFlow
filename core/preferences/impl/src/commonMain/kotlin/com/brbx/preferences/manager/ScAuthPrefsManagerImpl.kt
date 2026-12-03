@@ -4,13 +4,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.brbx.preferences.AuthPrefsManager
-import kotlinx.coroutines.flow.Flow
+import com.brbx.preferences.ScAuthPrefsManager
 import kotlinx.coroutines.flow.map
 
-internal class AuthPrefsManagerImpl(
+internal class ScAuthPrefsManagerImpl(
     private val store: DataStore<Preferences>,
-) : BasePrefsManager(store), AuthPrefsManager {
+) : BasePrefsManager(store), ScAuthPrefsManager {
 
     override val tokens = store.data.map { preferences ->
         val access = preferences[accessTokenKey]

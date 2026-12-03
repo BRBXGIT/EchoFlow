@@ -4,7 +4,7 @@ import com.brbx.network.model.comment.CommentResponseDto
 import com.brbx.network.model.base.PaginatedDto
 import com.brbx.network.model.comment.CommentRequestDto
 
-interface TrackCommentsApi {
+interface ScTrackCommentsApi {
     suspend fun postComment(
         trackUrn: String,
         request: CommentRequestDto,

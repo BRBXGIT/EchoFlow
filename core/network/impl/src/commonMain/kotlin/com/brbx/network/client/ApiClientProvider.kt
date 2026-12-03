@@ -1,6 +1,6 @@
 package com.brbx.network.client
 
-import com.brbx.network.api.AuthApi
+import com.brbx.network.api.ScAuthApi
 import com.brbx.network.handler.AuthResponseHandler
 import com.brbx.network.model.auth.AuthTokensDto
 import com.brbx.network.storage.AuthTokenStorage
@@ -13,7 +13,7 @@ internal interface ApiClientProvider : BaseApiClientProvider
 internal class ApiClientProviderImpl(
     private val tokenStorage: AuthTokenStorage,
     private val handler: AuthResponseHandler,
-    private val authApi: AuthApi,
+    private val scAuthApi: ScAuthApi,
 ) : ApiClientProvider {
     override val client by setupApiClient(BaseUrl) {
         install(plugin = Auth) {
@@ -27,7 +27,7 @@ internal class ApiClientProviderImpl(
                 }
                 refreshTokens {
                     val refreshToken = tokenStorage.getTokens().refresh
-                    val refreshed = handler.handle { authApi.refreshTokens(refreshToken) }
+                    val refreshed = handler.handle { scAuthApi.refreshTokens(refreshToken) }
                     val newTokens = AuthTokensDto(
                         access = refreshed.accessToken,
                         refresh = refreshed.refreshToken,

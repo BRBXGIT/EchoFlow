@@ -9,5 +9,3 @@ enum class StoreQualifier(val storeName: String) : Qualifier {
 
     override val value: QualifierValue = this.name
 }
-
-fun Scope.getAuthPrefs(): AuthPrefsManager = get(qualifier = StoreQualifier.Auth)

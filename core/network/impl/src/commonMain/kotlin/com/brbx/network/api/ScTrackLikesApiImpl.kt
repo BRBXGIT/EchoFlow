@@ -9,9 +9,9 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 
-internal class TrackLikesApiImpl(
+internal class ScTrackLikesApiImpl(
     private val clientProvider: ApiClientProvider,
-) : TrackLikesApi {
+) : ScTrackLikesApi {
 
     override suspend fun getTracks(url: String?): PaginatedDto<TrackDto> =
         clientProvider.client.get(urlString = url ?: LikesEndPoint) { setupPaging() }.body()

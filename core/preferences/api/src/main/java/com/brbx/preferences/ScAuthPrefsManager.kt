@@ -2,7 +2,7 @@ package com.brbx.preferences
 
 import kotlinx.coroutines.flow.Flow
 
-interface AuthPrefsManager {
+interface ScAuthPrefsManager {
 
     val tokens: Flow<Pair<String, String>?>
 

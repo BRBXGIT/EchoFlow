@@ -3,7 +3,7 @@ package com.brbx.network.api
 import com.brbx.network.model.base.PaginatedDto
 import com.brbx.network.model.common.TrackDto
 
-interface TrackLikesApi {
+interface ScTrackLikesApi {
 
     suspend fun getTracks(url: String?): PaginatedDto<TrackDto>
 
