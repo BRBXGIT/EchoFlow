@@ -2,10 +2,10 @@ package com.brbx.data.repository
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import local_server.JvmAuthServer
+import local_server.JvmScAuthServer
 
 internal class AuthServerRepositoryImpl(
-    private val server: JvmAuthServer,
+    private val server: JvmScAuthServer,
 ) : AuthServerRepository {
     private val _currentUrl = MutableStateFlow<String?>(value = null)
     override val currentUrl = _currentUrl.asStateFlow()
