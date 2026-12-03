@@ -2,23 +2,46 @@ package com.brbx.data.provider
 
 import com.brbx.data.common.NetworkConstants
 import com.sun.jna.NativeLibrary
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import uk.co.caprica.vlcj.factory.MediaPlayerFactory
 import uk.co.caprica.vlcj.factory.discovery.NativeDiscovery
 import uk.co.caprica.vlcj.player.base.MediaPlayer
 import java.io.File
 
 internal interface PlayerProvider : AutoCloseable {
-    fun getPlayer(): MediaPlayer
+    suspend fun getPlayer(): MediaPlayer
 }
 
-internal class PlayerProviderImpl : PlayerProvider {
+internal class PlayerProviderImpl(
+    private val dispatcherIo: CoroutineDispatcher,
+) : PlayerProvider {
 
+    private val initMutex = Mutex()
+
+    @Volatile
+    private var isClosed = false
+
+    @Volatile
     private var factoryInstance: MediaPlayerFactory? = null
+
+    @Volatile
     private var playerInstance: MediaPlayer? = null
 
-    @Synchronized
-    override fun getPlayer(): MediaPlayer {
+    override suspend fun getPlayer(): MediaPlayer {
         playerInstance?.let { return it }
+
+        return initMutex.withLock {
+            playerInstance?.let { return@withLock it }
+            withContext(dispatcherIo) { createPlayer() }
+        }
+    }
+
+    private fun createPlayer(): MediaPlayer {
+        playerInstance?.let { return it }
+        check(!isClosed) { "PlayerProvider has been closed" }
 
         val libVlcDir = checkNotNull(findLibVlcDirectory()) {
             "Cannot find LibVLC directory with binaries. Searched from ${System.getProperty("user.dir")}"
@@ -40,6 +63,12 @@ internal class PlayerProviderImpl : PlayerProvider {
         )
         val player = factory.mediaPlayers().newMediaPlayer()
 
+        if (isClosed) {
+            player.release()
+            factory.release()
+            error("PlayerProvider was closed during initialization")
+        }
+
         factoryInstance = factory
         playerInstance = player
         return player
@@ -47,6 +76,7 @@ internal class PlayerProviderImpl : PlayerProvider {
 
     @Synchronized
     override fun close() {
+        isClosed = true
         playerInstance?.release()
         playerInstance = null
         factoryInstance?.release()

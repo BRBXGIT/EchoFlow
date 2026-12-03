@@ -1,5 +1,6 @@
 package com.brbx.data.controller
 
+import com.brbx.data.provider.PlayerProvider
 import com.brbx.data.resolver.VlcMediaResolver
 import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
@@ -10,20 +11,21 @@ import com.brbx.domain.model.enums.isPlaying
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import uk.co.caprica.vlcj.player.base.MediaPlayer
 import uk.co.caprica.vlcj.player.base.MediaPlayerEventAdapter
 import uk.co.caprica.vlcj.player.base.State
 
 internal class JvmPlayerController(
-    private val player: MediaPlayer,
+    private val playerProvider: PlayerProvider,
     private val mediaResolver: VlcMediaResolver,
-    private val dispatcherMainImmediate: CoroutineDispatcher,
-    private val dispatcherIo: CoroutineDispatcher,
+    dispatcherMainImmediate: CoroutineDispatcher,
 ) : BasePlayerController(dispatcherMainImmediate) {
+
+    private lateinit var player: MediaPlayer
 
     private var playbackJob: Job? = null
     private var hasRetriedPlaybackError: Boolean = false
+    private var isListenerAttached: Boolean = false
 
     private val playerListener = object : MediaPlayerEventAdapter() {
         override fun playing(mediaPlayer: MediaPlayer) {
@@ -58,10 +60,7 @@ internal class JvmPlayerController(
         }
     }
 
-    init {
-        player.events().addMediaPlayerEventListener(playerListener)
-        updatePlaybackStatus()
-    }
+    init { setupPlayer() }
 
     // --- Playback Commands ---
 
@@ -134,6 +133,19 @@ internal class JvmPlayerController(
 
     // --- Internal Playback & Error Handling ---
 
+    private fun setupPlayer() =
+        scope.launch {
+            val mediaPlayer = playerProvider.getPlayer()
+            if (!isListenerAttached) {
+                mediaPlayer.events().addMediaPlayerEventListener(playerListener)
+                isListenerAttached = true
+            }
+            player = mediaPlayer
+            if (currentQueue.isEmpty()) {
+                updatePlaybackStatus()
+            }
+        }
+
     private fun handleTrackFinished() {
         val nextIndex = currentTrackIndex + 1
         when {
@@ -171,17 +183,13 @@ internal class JvmPlayerController(
         playbackJob = scope.launch {
             mediaResolver.resolveMedia(urn = track.urn, startTimeMs = startMs).fold(
                 onError = { error ->
-                    withContext(dispatcherMainImmediate) {
-                        reduce {
-                            updateTrack { copy(status = PlaybackStatus.Idle) }
-                                .copy(error = error)
-                        }
+                    reduce {
+                        updateTrack { copy(status = PlaybackStatus.Idle) }
+                            .copy(error = error)
                     }
                 },
                 onSuccess = { media ->
-                    withContext(dispatcherMainImmediate) {
-                        player.media().play(media.url, *media.options.toTypedArray())
-                    }
+                    player.media().play(media.url, *media.options.toTypedArray())
                 },
             )
         }
