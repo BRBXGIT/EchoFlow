@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -75,7 +74,7 @@ private fun <S> AnimatedContentTransitionScope<S>.waterfallTransition(
         animationSpec = motion.nonSpatialFastSpec()
     )
 
-    return (enter togetherWith exit).using(SizeTransform(clip = false))
+    return (enter togetherWith exit).using(null)
 }
 
 @Composable
