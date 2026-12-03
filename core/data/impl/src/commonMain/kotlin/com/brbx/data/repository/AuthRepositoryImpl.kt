@@ -10,8 +10,8 @@ import com.brbx.domain.model.common.success
 import com.brbx.domain.model.enums.RequestError
 import com.brbx.domain.model.enums.UserAuthState
 import com.brbx.network.api.ScAuthApi
-import com.brbx.network.model.auth.AuthRequestDto
-import com.brbx.network.model.auth.AuthResponseDto
+import com.brbx.network.model.auth.ScAuthRequestDto
+import com.brbx.network.model.auth.ScAuthResponseDto
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -30,7 +30,7 @@ internal class AuthRepositoryImpl(
     }
 
     override suspend fun authenticate(code: String, verifier: String): RequestResult<Unit> {
-        val dto = AuthRequestDto(
+        val dto = ScAuthRequestDto(
             code = code,
             codeVerifier = verifier,
         )
@@ -59,7 +59,7 @@ internal class AuthRepositoryImpl(
         }
     }
 
-    private fun AuthResponseDto.toDomain() =
+    private fun ScAuthResponseDto.toDomain() =
         AuthTokens(
             access = accessToken,
             refresh = refreshToken,

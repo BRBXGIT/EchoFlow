@@ -3,7 +3,7 @@ package com.brbx.network.model.comment
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CommentRequestDto(
+data class ScCommentRequestDto(
     val comment: Comment,
 ) {
     @Serializable

@@ -1,11 +1,11 @@
 package com.brbx.network.api
 
-import com.brbx.network.model.base.PaginatedDto
-import com.brbx.network.model.common.TrackDto
+import com.brbx.network.model.base.ScPaginatedDto
+import com.brbx.network.model.common.ScTrackDto
 
 interface ScTrackLikesApi {
 
-    suspend fun getTracks(url: String?): PaginatedDto<TrackDto>
+    suspend fun getTracks(url: String?): ScPaginatedDto<ScTrackDto>
 
     suspend fun like(urn: String)
 

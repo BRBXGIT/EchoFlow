@@ -1,9 +1,9 @@
 package com.brbx.network.api
 
 import com.brbx.network.client.ApiClientProvider
-import com.brbx.network.model.comment.CommentResponseDto
-import com.brbx.network.model.base.PaginatedDto
-import com.brbx.network.model.comment.CommentRequestDto
+import com.brbx.network.model.comment.ScCommentResponseDto
+import com.brbx.network.model.base.ScPaginatedDto
+import com.brbx.network.model.comment.ScCommentRequestDto
 import com.brbx.network.utils.setupPaging
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -17,8 +17,8 @@ internal class ScTrackCommentsApiImpl(
 ) : ScTrackCommentsApi {
     override suspend fun postComment(
         trackUrn: String,
-        request: CommentRequestDto,
-    ): CommentResponseDto =
+        request: ScCommentRequestDto,
+    ): ScCommentResponseDto =
         provider.client.post(urlString = commentsEndPoint(trackUrn)) {
             contentType(ContentType.Application.Json)
             setBody(request)
@@ -27,7 +27,7 @@ internal class ScTrackCommentsApiImpl(
     override suspend fun getComments(
         trackUrn: String,
         url: String?,
-    ): PaginatedDto<CommentResponseDto> =
+    ): ScPaginatedDto<ScCommentResponseDto> =
         provider.client.get(url ?: commentsEndPoint(trackUrn)) { setupPaging() }.body()
 
     private companion object {

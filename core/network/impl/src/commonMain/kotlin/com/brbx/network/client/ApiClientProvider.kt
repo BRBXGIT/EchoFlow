@@ -2,8 +2,8 @@ package com.brbx.network.client
 
 import com.brbx.network.api.ScAuthApi
 import com.brbx.network.handler.AuthResponseHandler
-import com.brbx.network.model.auth.AuthTokensDto
-import com.brbx.network.storage.AuthTokenStorage
+import com.brbx.network.model.auth.ScAuthTokensDto
+import com.brbx.network.storage.ScAuthTokenStorage
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
@@ -11,7 +11,7 @@ import io.ktor.client.plugins.auth.providers.bearer
 internal interface ApiClientProvider : BaseApiClientProvider
 
 internal class ApiClientProviderImpl(
-    private val tokenStorage: AuthTokenStorage,
+    private val tokenStorage: ScAuthTokenStorage,
     private val handler: AuthResponseHandler,
     private val scAuthApi: ScAuthApi,
 ) : ApiClientProvider {
@@ -28,7 +28,7 @@ internal class ApiClientProviderImpl(
                 refreshTokens {
                     val refreshToken = tokenStorage.getTokens().refresh
                     val refreshed = handler.handle { scAuthApi.refreshTokens(refreshToken) }
-                    val newTokens = AuthTokensDto(
+                    val newTokens = ScAuthTokensDto(
                         access = refreshed.accessToken,
                         refresh = refreshed.refreshToken,
                     )

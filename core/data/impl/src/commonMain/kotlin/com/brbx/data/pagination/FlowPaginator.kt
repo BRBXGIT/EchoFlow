@@ -5,7 +5,7 @@ import com.brbx.domain.model.common.onError
 import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.pagination.PaginationState
 import com.brbx.domain.pagination.Paginator
-import com.brbx.network.model.base.PaginatedDto
+import com.brbx.network.model.base.ScPaginatedDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -15,7 +15,7 @@ import kotlin.concurrent.Volatile
 internal fun <Dto, Domain> flowPaginator(
     mapper: (Dto) -> Domain,
     keySelector: ((Domain) -> Any?)? = null,
-    call: suspend (key: String?) -> RequestResult<PaginatedDto<Dto>>,
+    call: suspend (key: String?) -> RequestResult<ScPaginatedDto<Dto>>,
 ): Paginator<Domain> =
     FlowPaginator(
         call = call,
@@ -24,7 +24,7 @@ internal fun <Dto, Domain> flowPaginator(
     )
 
 private class FlowPaginator<Dto, Domain>(
-    private val call: suspend (key: String?) -> RequestResult<PaginatedDto<Dto>>,
+    private val call: suspend (key: String?) -> RequestResult<ScPaginatedDto<Dto>>,
     private val mapper: (Dto) -> Domain,
     private val keySelector: ((Domain) -> Any?)? = null,
 ) : Paginator<Domain> {

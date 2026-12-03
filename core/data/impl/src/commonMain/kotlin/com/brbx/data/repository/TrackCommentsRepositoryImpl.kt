@@ -8,9 +8,9 @@ import com.brbx.domain.model.comment.PostCommentAction
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.pagination.Paginator
 import com.brbx.network.api.ScTrackCommentsApi
-import com.brbx.network.model.base.PaginatedDto
-import com.brbx.network.model.comment.CommentRequestDto
-import com.brbx.network.model.comment.CommentResponseDto
+import com.brbx.network.model.base.ScPaginatedDto
+import com.brbx.network.model.comment.ScCommentRequestDto
+import com.brbx.network.model.comment.ScCommentResponseDto
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -20,7 +20,7 @@ internal class TrackCommentsRepositoryImpl(
 ) : TrackCommentsRepository {
 
     private val mutex = Mutex()
-    private val postedCommentsByTrack = mutableMapOf<String, List<CommentResponseDto>>()
+    private val postedCommentsByTrack = mutableMapOf<String, List<ScCommentResponseDto>>()
 
     override fun getComments(trackUrn: String): Paginator<Comment> =
         flowPaginator(
@@ -43,7 +43,7 @@ internal class TrackCommentsRepositoryImpl(
                 .toDomain()
         }
 
-    private suspend fun addPendingComment(trackUrn: String, comment: CommentResponseDto) =
+    private suspend fun addPendingComment(trackUrn: String, comment: ScCommentResponseDto) =
         mutex.withLock {
             val current = postedCommentsByTrack[trackUrn].orEmpty()
             postedCommentsByTrack[trackUrn] = listOf(comment) + current.filterNot { it.urn == comment.urn }
@@ -51,8 +51,8 @@ internal class TrackCommentsRepositoryImpl(
 
     private suspend fun mergePendingComments(
         trackUrn: String,
-        page: PaginatedDto<CommentResponseDto>,
-    ): PaginatedDto<CommentResponseDto> =
+        page: ScPaginatedDto<ScCommentResponseDto>,
+    ): ScPaginatedDto<ScCommentResponseDto> =
         mutex.withLock {
             val pending = postedCommentsByTrack[trackUrn]
             if (pending.isNullOrEmpty()) return@withLock page
@@ -69,15 +69,15 @@ internal class TrackCommentsRepositoryImpl(
             }
         }
 
-    private fun CommentResponseDto.toDomain() = Comment(
+    private fun ScCommentResponseDto.toDomain() = Comment(
         urn = urn,
         body = body,
         timestamp = timestamp,
         user = user.toDomain(),
     )
 
-    private fun PostCommentAction.toDto() = CommentRequestDto(
-        comment = CommentRequestDto.Comment(
+    private fun PostCommentAction.toDto() = ScCommentRequestDto(
+        comment = ScCommentRequestDto.Comment(
             body = comment,
             timestamp = timestamp,
         )

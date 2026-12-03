@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class PaginatedDto<T>(
+data class ScPaginatedDto<T>(
     val collection: List<T>,
     @SerialName("next_href") val nextHref: String? = null,
 )

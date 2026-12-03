@@ -2,8 +2,8 @@ package com.brbx.network.api
 
 import com.brbx.core.network.impl.ScAuthConfig
 import com.brbx.network.client.AuthApiClientProvider
-import com.brbx.network.model.auth.AuthRequestDto
-import com.brbx.network.model.auth.AuthResponseDto
+import com.brbx.network.model.auth.ScAuthRequestDto
+import com.brbx.network.model.auth.ScAuthResponseDto
 import io.ktor.client.call.body
 import io.ktor.client.request.forms.submitForm
 import io.ktor.http.Parameters
@@ -13,19 +13,19 @@ internal class ScAuthApiImpl(
     private val clientProvider: AuthApiClientProvider,
 ) : ScAuthApi {
 
-    override suspend fun exchangeCode(authRequest: AuthRequestDto): AuthResponseDto =
+    override suspend fun exchangeCode(authRequest: ScAuthRequestDto): ScAuthResponseDto =
         postTokenForm(parameters = authRequest.toFormParameters())
 
-    override suspend fun refreshTokens(refreshToken: String): AuthResponseDto =
+    override suspend fun refreshTokens(refreshToken: String): ScAuthResponseDto =
         postTokenForm(parameters = refreshForm(refreshToken))
 
-    private suspend fun postTokenForm(parameters: Parameters): AuthResponseDto =
+    private suspend fun postTokenForm(parameters: Parameters): ScAuthResponseDto =
         clientProvider.client.submitForm(
             url = TokenEndpoint,
             formParameters = parameters,
         ).body()
 
-    private fun AuthRequestDto.toFormParameters(): Parameters = parametersOfNotNull(
+    private fun ScAuthRequestDto.toFormParameters(): Parameters = parametersOfNotNull(
         "code" to code,
         "code_verifier" to codeVerifier,
         "client_id" to clientId,

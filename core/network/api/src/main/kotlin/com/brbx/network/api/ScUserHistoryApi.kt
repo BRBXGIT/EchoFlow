@@ -1,8 +1,8 @@
 package com.brbx.network.api
 
-import com.brbx.network.model.base.CollectionDto
-import com.brbx.network.model.common.TrackDto
+import com.brbx.network.model.base.ScCollectionDto
+import com.brbx.network.model.common.ScTrackDto
 
 interface ScUserHistoryApi {
-    suspend fun getRecentlyPlayedTracks(): CollectionDto<TrackDto>
+    suspend fun getRecentlyPlayedTracks(): ScCollectionDto<ScTrackDto>
 }

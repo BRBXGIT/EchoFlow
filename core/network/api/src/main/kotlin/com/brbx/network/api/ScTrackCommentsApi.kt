@@ -1,17 +1,17 @@
 package com.brbx.network.api
 
-import com.brbx.network.model.comment.CommentResponseDto
-import com.brbx.network.model.base.PaginatedDto
-import com.brbx.network.model.comment.CommentRequestDto
+import com.brbx.network.model.comment.ScCommentResponseDto
+import com.brbx.network.model.base.ScPaginatedDto
+import com.brbx.network.model.comment.ScCommentRequestDto
 
 interface ScTrackCommentsApi {
     suspend fun postComment(
         trackUrn: String,
-        request: CommentRequestDto,
-    ): CommentResponseDto
+        request: ScCommentRequestDto,
+    ): ScCommentResponseDto
 
     suspend fun getComments(
         trackUrn: String,
         url: String?,
-    ): PaginatedDto<CommentResponseDto>
+    ): ScPaginatedDto<ScCommentResponseDto>
 }

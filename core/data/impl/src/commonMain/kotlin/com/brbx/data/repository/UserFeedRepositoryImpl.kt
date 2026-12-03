@@ -7,7 +7,7 @@ import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.map
 import com.brbx.domain.pagination.Paginator
 import com.brbx.network.api.ScUserFeedApi
-import com.brbx.network.model.base.PaginatedDto
+import com.brbx.network.model.base.ScPaginatedDto
 
 internal class UserFeedRepositoryImpl(
     private val feedApi: ScUserFeedApi,
@@ -20,7 +20,7 @@ internal class UserFeedRepositoryImpl(
         ) { next ->
             handler.handle { feedApi.getFeedTracks(url = next) }
                 .map { pagedFeed ->
-                    PaginatedDto(
+                    ScPaginatedDto(
                         collection = pagedFeed.collection.mapNotNull { it.origin },
                         nextHref = pagedFeed.nextHref,
                     )

@@ -1,10 +1,10 @@
 package com.brbx.network.api
 
-import com.brbx.network.model.auth.AuthRequestDto
-import com.brbx.network.model.auth.AuthResponseDto
+import com.brbx.network.model.auth.ScAuthRequestDto
+import com.brbx.network.model.auth.ScAuthResponseDto
 
 interface ScAuthApi {
-    suspend fun exchangeCode(authRequest: AuthRequestDto): AuthResponseDto
+    suspend fun exchangeCode(authRequest: ScAuthRequestDto): ScAuthResponseDto
 
-    suspend fun refreshTokens(refreshToken: String): AuthResponseDto
+    suspend fun refreshTokens(refreshToken: String): ScAuthResponseDto
 }

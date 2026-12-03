@@ -4,20 +4,20 @@ import com.brbx.domain.model.base.ItemsCollection
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.User
 import com.brbx.domain.model.enums.RequestError
-import com.brbx.network.model.base.CollectionDto
-import com.brbx.network.model.base.PaginatedDto
-import com.brbx.network.model.common.TrackDto
-import com.brbx.network.model.common.UserDto
+import com.brbx.network.model.base.ScCollectionDto
+import com.brbx.network.model.base.ScPaginatedDto
+import com.brbx.network.model.common.ScTrackDto
+import com.brbx.network.model.common.ScUserDto
 
-internal fun <DTO, DOMAIN> CollectionDto<DTO>.toDomain(
+internal fun <DTO, DOMAIN> ScCollectionDto<DTO>.toDomain(
     mapper: (DTO) -> DOMAIN,
 ): ItemsCollection<DOMAIN> = ItemsCollection(collection.map(transform = mapper))
 
-internal fun <DTO, DOMAIN> PaginatedDto<DTO>.toDomain(
+internal fun <DTO, DOMAIN> ScPaginatedDto<DTO>.toDomain(
     mapper: (DTO) -> DOMAIN,
 ): ItemsCollection<DOMAIN> = ItemsCollection(collection.map(transform = mapper))
 
-internal fun TrackDto.toDomain(): Track =
+internal fun ScTrackDto.toDomain(): Track =
     Track(
         urn = urn,
         title = title,
@@ -28,7 +28,7 @@ internal fun TrackDto.toDomain(): Track =
         user = user?.toDomain(),
     )
 
-internal fun UserDto.toDomain(): User =
+internal fun ScUserDto.toDomain(): User =
     User(
         permalink = permalink,
         urn = urn,

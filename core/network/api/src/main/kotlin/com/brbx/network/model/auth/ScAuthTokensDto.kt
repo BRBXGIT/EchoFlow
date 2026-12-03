@@ -1,6 +1,6 @@
 package com.brbx.network.model.auth
 
-data class AuthTokensDto(
+data class ScAuthTokensDto(
     val access: String,
     val refresh: String,
 )
