@@ -7,7 +7,6 @@ import com.brbx.feature_common.utils.CommonText
 
 @Immutable
 internal data class PlaylistState(
-    val tracks: UiPaginationState<TrackItem> = UiPaginationState(),
+    val tracks: UiPaginationState<TrackItem> = UiPaginationState(isLoading = true),
     val title: CommonText = CommonText.Raw(value = ""),
-    val isLoading: Boolean = false,
 )

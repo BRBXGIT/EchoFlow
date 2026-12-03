@@ -169,10 +169,11 @@ private fun PaginationScrollEffect(
     stateProvider: () -> PaginatedLazyColumnState,
     onLoadNext: () -> Unit,
 ) {
+    val currentStateProvider = rememberUpdatedState(stateProvider)
     val currentOnLoadNext = rememberUpdatedState(onLoadNext)
     LaunchedEffect(key1 = listState) {
         snapshotFlow {
-            val state = stateProvider()
+            val state = currentStateProvider.value()
             val layoutInfo = listState.layoutInfo
             val totalItems = layoutInfo.totalItemsCount
             val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
