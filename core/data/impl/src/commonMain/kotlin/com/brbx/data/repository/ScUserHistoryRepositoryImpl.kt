@@ -12,10 +12,10 @@ import com.brbx.network.api.ScUserHistoryApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal class UserHistoryRepositoryImpl(
+internal class ScUserHistoryRepositoryImpl(
     private val scUserHistoryApi: ScUserHistoryApi,
     private val handler: NetworkResponseHandler,
-) : UserHistoryRepository {
+) : ScUserHistoryRepository {
 
     private val _recentTracks = MutableStateFlow<ItemsCollection<Track>?>(value = ItemsCollection())
     override val recentTracks = _recentTracks.asStateFlow()

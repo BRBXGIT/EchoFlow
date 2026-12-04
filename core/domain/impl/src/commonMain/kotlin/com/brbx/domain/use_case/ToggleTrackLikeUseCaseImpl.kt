@@ -1,8 +1,8 @@
 package com.brbx.domain.use_case
 
-import com.brbx.data.datasource.TrackLikesUrnsSource
-import com.brbx.data.fetcher.TrackLikesUrnsFetcher
-import com.brbx.data.repository.TrackLikesRepository
+import com.brbx.data.datasource.ScTrackLikesUrnsSource
+import com.brbx.data.fetcher.ScTrackLikesUrnsFetcher
+import com.brbx.data.repository.ScTrackLikesRepository
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
@@ -10,9 +10,9 @@ import com.brbx.domain.model.common.success
 import com.brbx.domain.use_case.base.BaseTrackLikesUseCase
 
 internal class ToggleTrackLikeUseCaseImpl(
-    private val repository: TrackLikesRepository,
-    private val source: TrackLikesUrnsSource,
-    fetcher: TrackLikesUrnsFetcher,
+    private val repository: ScTrackLikesRepository,
+    private val source: ScTrackLikesUrnsSource,
+    fetcher: ScTrackLikesUrnsFetcher,
 ) : BaseTrackLikesUseCase(fetcher), ToggleTrackLikeUseCase {
 
     override suspend fun invoke(urn: String): RequestResult<Unit> =

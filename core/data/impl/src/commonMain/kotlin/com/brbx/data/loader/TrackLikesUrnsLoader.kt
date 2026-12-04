@@ -1,6 +1,6 @@
 package com.brbx.data.loader
 
-import com.brbx.data.repository.TrackLikesRepository
+import com.brbx.data.repository.ScTrackLikesRepository
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.failure
@@ -11,7 +11,7 @@ internal interface TrackLikesUrnsLoader {
 }
 
 internal class TrackLikesUrnsLoaderImpl(
-    private val repository: TrackLikesRepository,
+    private val repository: ScTrackLikesRepository,
 ) : TrackLikesUrnsLoader {
     override suspend fun loadAllLikedTracksUrns(): RequestResult<Set<String>> {
         val paginator = repository.getTracks()

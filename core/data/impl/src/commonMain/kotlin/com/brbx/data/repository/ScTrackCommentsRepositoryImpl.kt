@@ -14,10 +14,10 @@ import com.brbx.network.model.comment.ScCommentResponseDto
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-internal class TrackCommentsRepositoryImpl(
+internal class ScTrackCommentsRepositoryImpl(
     private val api: ScTrackCommentsApi,
     private val handler: NetworkResponseHandler,
-) : TrackCommentsRepository {
+) : ScTrackCommentsRepository {
 
     private val mutex = Mutex()
     private val postedCommentsByTrack = mutableMapOf<String, List<ScCommentResponseDto>>()

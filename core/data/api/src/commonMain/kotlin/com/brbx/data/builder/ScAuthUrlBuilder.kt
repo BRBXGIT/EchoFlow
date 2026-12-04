@@ -1,6 +1,6 @@
 package com.brbx.data.builder
 
-interface AuthUrlBuilder {
+interface ScAuthUrlBuilder {
     val currentCodeVerifier: String?
     val currentState: String?
 

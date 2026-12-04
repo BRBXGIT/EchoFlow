@@ -1,13 +1,13 @@
 package com.brbx.data.handler
 
-import com.brbx.core.data.impl.AuthConfig
+import com.brbx.core.data.impl.ScAuthConfig
 import com.brbx.domain.model.auth.AuthCallbackPayload
 import io.ktor.http.Url
 
-internal class AuthCallbackHandlerImpl : AuthCallbackHandler {
+internal class ScAuthCallbackHandlerImpl : ScAuthCallbackHandler {
     override fun handle(rawUri: String): AuthCallbackPayload? {
-        val jvmUri = "${AuthConfig.jvmScheme}${AuthConfig.jvmHost}:${AuthConfig.jvmPort}${AuthConfig.jvmPath}"
-        val isUriCorrect = rawUri.startsWith(prefix = AuthConfig.androidRedirectUri)
+        val jvmUri = "${ScAuthConfig.jvmScheme}${ScAuthConfig.jvmHost}:${ScAuthConfig.jvmPort}${ScAuthConfig.jvmPath}"
+        val isUriCorrect = rawUri.startsWith(prefix = ScAuthConfig.androidRedirectUri)
                 || rawUri.startsWith(prefix = jvmUri)
         if (!isUriCorrect) return null
 

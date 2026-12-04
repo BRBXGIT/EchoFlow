@@ -4,7 +4,7 @@ import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.pagination.Paginator
 
-interface TrackLikesRepository {
+interface ScTrackLikesRepository {
 
     fun getTracks(): Paginator<Track>
 

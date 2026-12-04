@@ -15,7 +15,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.brbx.data.common.toRequestError
 import com.brbx.data.provider.PlayerProvider
-import com.brbx.data.repository.AuthRepository
+import com.brbx.data.repository.ScAuthRepository
 import com.brbx.domain.model.RepeatMode
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.onError
@@ -35,7 +35,7 @@ internal class AndroidPlayerController(
     private val context: Context,
     private val player: ExoPlayer,
     private val playerProvider: PlayerProvider,
-    private val authRepository: AuthRepository,
+    private val scAuthRepository: ScAuthRepository,
     private val dispatcherIo: CoroutineDispatcher,
     private val dispatcherMainImmediate: CoroutineDispatcher,
 ) : BasePlayerController(dispatcherMainImmediate) {
@@ -201,7 +201,7 @@ internal class AndroidPlayerController(
         if (requestError == RequestError.Unauthorized) {
             tokenUpdaterJob?.cancel()
             tokenUpdaterJob = scope.launch(dispatcherIo) {
-                authRepository.refreshTokens() onSuccess {
+                scAuthRepository.refreshTokens() onSuccess {
                     withContext(dispatcherMainImmediate) {
                         updateError(error = null)
                         player.prepare()

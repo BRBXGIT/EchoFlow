@@ -30,7 +30,7 @@ internal val androidControllerModule = module {
             context = androidContext(),
             player = get(),
             playerProvider = get(),
-            authRepository = get(),
+            scAuthRepository = get(),
             dispatcherMainImmediate = getMainImmediateDispatcher(),
             dispatcherIo = getIoDispatcher(),
         )

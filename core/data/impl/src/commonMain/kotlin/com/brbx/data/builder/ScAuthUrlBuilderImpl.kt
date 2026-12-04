@@ -1,12 +1,12 @@
 package com.brbx.data.builder
 
-import com.brbx.core.data.impl.AuthConfig
+import com.brbx.core.data.impl.ScAuthConfig
 
-internal expect fun AuthUrlBuilderImpl.platformState(state: String): String
+internal expect fun ScAuthUrlBuilderImpl.platformState(state: String): String
 
-internal class AuthUrlBuilderImpl(
+internal class ScAuthUrlBuilderImpl(
     private val pkceGenerator: PkceGenerator,
-) : AuthUrlBuilder {
+) : ScAuthUrlBuilder {
     private var cachedUrl: String? = null
 
     override var currentCodeVerifier: String? = null
@@ -31,9 +31,9 @@ internal class AuthUrlBuilderImpl(
         currentState = platformState(state)
 
         buildString {
-            append(AuthConfig.authBasePath)
-            append("?$PARAM_CLIENT_ID=${AuthConfig.clientId}")
-            append("&$PARAM_REDIRECT_URI=${AuthConfig.androidRedirectUri}")
+            append(ScAuthConfig.authBasePath)
+            append("?$PARAM_CLIENT_ID=${ScAuthConfig.clientId}")
+            append("&$PARAM_REDIRECT_URI=${ScAuthConfig.androidRedirectUri}")
             append("&$PARAM_RESPONSE_TYPE=$VALUE_RESPONSE_TYPE_CODE")
             append("&$PARAM_CODE_CHALLENGE_METHOD=$VALUE_CODE_CHALLENGE_METHOD")
             append("&$PARAM_CODE_CHALLENGE=$codeChallenge")

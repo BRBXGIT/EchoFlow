@@ -1,6 +1,6 @@
 package com.brbx.data.fetcher
 
-import com.brbx.data.datasource.TrackLikesUrnsSource
+import com.brbx.data.datasource.ScTrackLikesUrnsSource
 import com.brbx.data.loader.TrackLikesUrnsLoader
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
@@ -10,24 +10,24 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-internal class TrackLikesUrnsFetcherImpl(
+internal class ScTrackLikesUrnsFetcherImpl(
     private val loader: TrackLikesUrnsLoader,
-    private val trackLikesUrnsSource: TrackLikesUrnsSource,
-) : TrackLikesUrnsFetcher {
+    private val scTrackLikesUrnsSource: ScTrackLikesUrnsSource,
+) : ScTrackLikesUrnsFetcher {
 
     private val mutex = Mutex()
 
     override suspend fun fetch(): RequestResult<StateFlow<Set<String>>> = mutex.withLock {
-        if (trackLikesUrnsSource.isLoaded) return successUrns
+        if (scTrackLikesUrnsSource.isLoaded) return successUrns
 
         return loader.loadAllLikedTracksUrns().fold(
             onSuccess = { urns ->
-                trackLikesUrnsSource.setAll(urns)
+                scTrackLikesUrnsSource.setAll(urns)
                 successUrns
             },
             onError = { failure(it) },
         )
     }
 
-    private val successUrns get() = success(trackLikesUrnsSource.urns)
+    private val successUrns get() = success(scTrackLikesUrnsSource.urns)
 }

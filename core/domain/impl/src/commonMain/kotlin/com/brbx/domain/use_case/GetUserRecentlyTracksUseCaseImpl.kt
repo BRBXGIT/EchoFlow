@@ -1,6 +1,6 @@
 package com.brbx.domain.use_case
 
-import com.brbx.data.repository.UserHistoryRepository
+import com.brbx.data.repository.ScUserHistoryRepository
 import com.brbx.domain.model.base.ItemsCollection
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.Track
@@ -9,7 +9,7 @@ import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.common.success
 
 internal class GetUserRecentlyTracksUseCaseImpl(
-    private val historyRepository: UserHistoryRepository,
+    private val historyRepository: ScUserHistoryRepository,
 ) : GetUserRecentlyTracksUseCase {
     override suspend fun invoke(): RequestResult<ItemsCollection<Track>> =
         historyRepository.loadRecentTracks()

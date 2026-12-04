@@ -5,7 +5,7 @@ import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.Track
 import kotlinx.coroutines.flow.StateFlow
 
-interface UserHistoryRepository {
+interface ScUserHistoryRepository {
     val recentTracks: StateFlow<ItemsCollection<Track>?>
 
     suspend fun loadRecentTracks(): RequestResult<ItemsCollection<Track>>

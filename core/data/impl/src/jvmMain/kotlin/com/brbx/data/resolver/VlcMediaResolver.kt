@@ -1,9 +1,9 @@
 package com.brbx.data.resolver
 
 import com.brbx.data.common.NetworkConstants
-import com.brbx.data.datasource.AuthTokenSource
+import com.brbx.data.datasource.ScAuthTokenSource
 import com.brbx.data.loader.TrackStreamsLoader
-import com.brbx.data.repository.AuthRepository
+import com.brbx.data.repository.ScAuthRepository
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
@@ -26,8 +26,8 @@ internal interface VlcMediaResolver {
 
 internal class VlcMediaResolverImpl(
     private val streamsLoader: TrackStreamsLoader,
-    private val tokensSource: AuthTokenSource,
-    private val authRepository: AuthRepository,
+    private val tokensSource: ScAuthTokenSource,
+    private val scAuthRepository: ScAuthRepository,
     private val redirectResolver: UrlRedirectResolver,
 ) : VlcMediaResolver {
 
@@ -78,7 +78,7 @@ internal class VlcMediaResolverImpl(
         urn: String,
         startTimeMs: Long,
     ): RequestResult<VlcPlayableMedia> =
-        authRepository.refreshTokens().fold(
+        scAuthRepository.refreshTokens().fold(
             onError = { failure(it) },
             onSuccess = { attemptResolve(urn, startTimeMs) },
         )

@@ -9,10 +9,10 @@ import com.brbx.domain.pagination.Paginator
 import com.brbx.network.api.ScUserFeedApi
 import com.brbx.network.model.base.ScPaginatedDto
 
-internal class UserFeedRepositoryImpl(
+internal class ScUserFeedRepositoryImpl(
     private val feedApi: ScUserFeedApi,
     private val handler: NetworkResponseHandler,
-) : UserFeedRepository {
+) : ScUserFeedRepository {
     override fun getFeedPaginator(): Paginator<Track> =
         flowPaginator(
             mapper = { it.toDomain() },

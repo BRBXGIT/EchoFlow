@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-internal class TrackLikesUrnsSourceImpl : TrackLikesUrnsSource {
+internal class ScTrackLikesUrnsSourceImpl : ScTrackLikesUrnsSource {
 
     private val _ids = MutableStateFlow<Set<String>>(emptySet())
 

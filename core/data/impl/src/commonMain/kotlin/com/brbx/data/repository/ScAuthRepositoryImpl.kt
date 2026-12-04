@@ -1,6 +1,6 @@
 package com.brbx.data.repository
 
-import com.brbx.data.datasource.AuthTokenSource
+import com.brbx.data.datasource.ScAuthTokenSource
 import com.brbx.data.handler.NetworkResponseHandler
 import com.brbx.domain.model.auth.AuthTokens
 import com.brbx.domain.model.common.RequestResult
@@ -15,13 +15,13 @@ import com.brbx.network.model.auth.ScAuthResponseDto
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-internal class AuthRepositoryImpl(
-    private val authTokenSource: AuthTokenSource,
+internal class ScAuthRepositoryImpl(
+    private val scAuthTokenSource: ScAuthTokenSource,
     private val scAuthApi: ScAuthApi,
     private val handler: NetworkResponseHandler,
-) : AuthRepository {
+) : ScAuthRepository {
 
-    override val userAuthState = authTokenSource.tokens.map { tokens ->
+    override val userAuthState = scAuthTokenSource.tokens.map { tokens ->
         if (tokens == null) {
             UserAuthState.Unauthorized
         } else {
@@ -38,20 +38,20 @@ internal class AuthRepositoryImpl(
             .fold(
                 onError = ::failure,
                 onSuccess = { tokens ->
-                    authTokenSource.saveTokens(AuthTokens(tokens.access, tokens.refresh))
+                    scAuthTokenSource.saveTokens(AuthTokens(tokens.access, tokens.refresh))
                     success(Unit)
                 },
             )
     }
 
     override suspend fun refreshTokens(): RequestResult<Unit> {
-        val tokens = authTokenSource.tokens.first()
+        val tokens = scAuthTokenSource.tokens.first()
         return if (tokens == null) {
             failure(error = RequestError.Unknown)
         } else {
             handler.handle { scAuthApi.refreshTokens(tokens.refresh).toDomain() }.fold(
                 onSuccess = { newTokens ->
-                    authTokenSource.saveTokens(newTokens)
+                    scAuthTokenSource.saveTokens(newTokens)
                     success(Unit)
                 },
                 onError = ::failure,

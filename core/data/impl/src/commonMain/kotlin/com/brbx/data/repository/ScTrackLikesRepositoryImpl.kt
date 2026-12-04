@@ -8,10 +8,10 @@ import com.brbx.domain.model.common.Track
 import com.brbx.domain.pagination.Paginator
 import com.brbx.network.api.ScTrackLikesApi
 
-internal class TrackLikesRepositoryImpl(
+internal class ScTrackLikesRepositoryImpl(
     private val scTrackLikesApi: ScTrackLikesApi,
     private val handler: NetworkResponseHandler,
-) : TrackLikesRepository {
+) : ScTrackLikesRepository {
     override fun getTracks(): Paginator<Track> =
         flowPaginator(
             mapper = { it.toDomain() },

@@ -12,12 +12,11 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.brbx.data.common.NetworkConstants
 import com.brbx.data.controller.echoFlowTrackScheme
-import com.brbx.data.datasource.AuthTokenSource
+import com.brbx.data.datasource.ScAuthTokenSource
 import com.brbx.data.loader.TrackStreamsLoader
 import com.brbx.domain.model.common.onError
 import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.model.enums.RequestError
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -31,7 +30,7 @@ internal interface PlayerProvider {
 
 internal class PlayerProviderImpl(
     private val context: Context,
-    private val tokensSource: AuthTokenSource,
+    private val tokensSource: ScAuthTokenSource,
     private val streamsLoader: TrackStreamsLoader,
 ) : PlayerProvider {
 

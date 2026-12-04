@@ -1,11 +1,11 @@
 package com.brbx.domain.use_case
 
-import com.brbx.data.repository.UserFeedRepository
+import com.brbx.data.repository.ScUserFeedRepository
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.pagination.Paginator
 
 internal class GetDailyMixUseCaseImpl(
-    private val feedRepository: UserFeedRepository,
+    private val feedRepository: ScUserFeedRepository,
 ) : GetDailyMixUseCase {
     private var cached: Paginator<Track>? = null
 

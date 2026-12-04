@@ -1,6 +1,6 @@
 package com.brbx.domain.use_case.base
 
-import com.brbx.data.fetcher.TrackLikesUrnsFetcher
+import com.brbx.data.fetcher.ScTrackLikesUrnsFetcher
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 
 internal abstract class BaseTrackLikesUseCase(
-    private val fetcher: TrackLikesUrnsFetcher,
+    private val fetcher: ScTrackLikesUrnsFetcher,
 ) {
     protected suspend fun <T> withFetcher(
         onError: suspend (RequestError) -> RequestResult<T> = { failure(it) },

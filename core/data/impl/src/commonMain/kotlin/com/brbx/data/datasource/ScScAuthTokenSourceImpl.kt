@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-internal class ScAuthTokenSourceImpl(
+internal class ScScAuthTokenSourceImpl(
     private val scAuthPrefsManager: ScAuthPrefsManager,
-) : AuthTokenSource, ScAuthTokenStorage {
+) : ScAuthTokenSource, ScAuthTokenStorage {
 
     override val tokens = scAuthPrefsManager.tokens.map { pair ->
         pair?.let { (access, refresh) -> AuthTokens(access = access, refresh = refresh) }

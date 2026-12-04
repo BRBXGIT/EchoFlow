@@ -2,7 +2,7 @@ package com.brbx.data.datasource
 
 import kotlinx.coroutines.flow.StateFlow
 
-interface TrackLikesUrnsSource {
+interface ScTrackLikesUrnsSource {
     val urns: StateFlow<Set<String>>
     val isLoaded: Boolean
 

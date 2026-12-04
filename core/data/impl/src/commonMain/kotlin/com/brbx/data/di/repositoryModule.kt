@@ -1,23 +1,23 @@
 package com.brbx.data.di
 
-import com.brbx.data.repository.AuthRepository
-import com.brbx.data.repository.AuthRepositoryImpl
-import com.brbx.data.repository.TrackCommentsRepository
-import com.brbx.data.repository.TrackCommentsRepositoryImpl
-import com.brbx.data.repository.TrackLikesRepository
-import com.brbx.data.repository.TrackLikesRepositoryImpl
-import com.brbx.data.repository.UserFeedRepository
-import com.brbx.data.repository.UserFeedRepositoryImpl
-import com.brbx.data.repository.UserHistoryRepository
-import com.brbx.data.repository.UserHistoryRepositoryImpl
+import com.brbx.data.repository.ScAuthRepository
+import com.brbx.data.repository.ScAuthRepositoryImpl
+import com.brbx.data.repository.ScTrackCommentsRepository
+import com.brbx.data.repository.ScTrackCommentsRepositoryImpl
+import com.brbx.data.repository.ScTrackLikesRepository
+import com.brbx.data.repository.ScTrackLikesRepositoryImpl
+import com.brbx.data.repository.ScUserFeedRepository
+import com.brbx.data.repository.ScUserFeedRepositoryImpl
+import com.brbx.data.repository.ScUserHistoryRepository
+import com.brbx.data.repository.ScUserHistoryRepositoryImpl
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
 internal val repositoryModule = module {
-    singleOf(::AuthRepositoryImpl) bind AuthRepository::class
-    singleOf(::UserHistoryRepositoryImpl) bind UserHistoryRepository::class
-    singleOf(::UserFeedRepositoryImpl) bind UserFeedRepository::class
-    singleOf(::TrackLikesRepositoryImpl) bind TrackLikesRepository::class
-    singleOf(::TrackCommentsRepositoryImpl) bind TrackCommentsRepository::class
+    singleOf(::ScAuthRepositoryImpl) bind ScAuthRepository::class
+    singleOf(::ScUserHistoryRepositoryImpl) bind ScUserHistoryRepository::class
+    singleOf(::ScUserFeedRepositoryImpl) bind ScUserFeedRepository::class
+    singleOf(::ScTrackLikesRepositoryImpl) bind ScTrackLikesRepository::class
+    singleOf(::ScTrackCommentsRepositoryImpl) bind ScTrackCommentsRepository::class
 }
