@@ -1,5 +1,7 @@
 package com.brbx.network.di
 
+import com.brbx.network.api.LrclibApi
+import com.brbx.network.api.LrclibApiImpl
 import com.brbx.network.api.ScAuthApi
 import com.brbx.network.api.ScAuthApiImpl
 import com.brbx.network.api.ScTrackLikesApi
@@ -23,4 +25,5 @@ internal val apiModule = module {
     singleOf(::ScTrackApiImpl) bind ScTrackApi::class
     singleOf(::ScTrackLikesApiImpl) bind ScTrackLikesApi::class
     singleOf(::ScTrackCommentsApiImpl) bind ScTrackCommentsApi::class
+    singleOf(::LrclibApiImpl) bind LrclibApi::class
 }

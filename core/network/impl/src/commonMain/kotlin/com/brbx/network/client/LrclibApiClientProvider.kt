@@ -6,6 +6,7 @@ import com.brbx.network.client.base.setupApiClient
 internal interface LrclibApiClientProvider : BaseApiClientProvider
 
 internal class LrclibApiClientProviderImpl : LrclibApiClientProvider {
+
     override val client by setupApiClient(BaseUrl)
 
     private companion object {
