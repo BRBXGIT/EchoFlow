@@ -1,6 +1,6 @@
 package com.brbx.network.api
 
-import com.brbx.network.client.ApiClientProvider
+import com.brbx.network.client.ScApiClientProvider
 import com.brbx.network.model.base.ScPaginatedDto
 import com.brbx.network.model.common.ScTrackDto
 import com.brbx.network.utils.setupPaging
@@ -10,7 +10,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.post
 
 internal class ScTrackLikesApiImpl(
-    private val clientProvider: ApiClientProvider,
+    private val clientProvider: ScApiClientProvider,
 ) : ScTrackLikesApi {
 
     override suspend fun getTracks(url: String?): ScPaginatedDto<ScTrackDto> =

@@ -6,6 +6,8 @@ import com.brbx.network.api.ScTrackLikesApi
 import com.brbx.network.api.ScTrackLikesApiImpl
 import com.brbx.network.api.ScTrackApi
 import com.brbx.network.api.ScTrackApiImpl
+import com.brbx.network.api.ScTrackCommentsApi
+import com.brbx.network.api.ScTrackCommentsApiImpl
 import com.brbx.network.api.ScUserFeedApi
 import com.brbx.network.api.ScUserFeedApiImpl
 import com.brbx.network.api.ScUserHistoryApi
@@ -20,4 +22,5 @@ internal val apiModule = module {
     singleOf(::ScUserFeedApiImpl) bind ScUserFeedApi::class
     singleOf(::ScTrackApiImpl) bind ScTrackApi::class
     singleOf(::ScTrackLikesApiImpl) bind ScTrackLikesApi::class
+    singleOf(::ScTrackCommentsApiImpl) bind ScTrackCommentsApi::class
 }

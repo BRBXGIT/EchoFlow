@@ -1,7 +1,7 @@
 package com.brbx.network.api
 
 import com.brbx.core.network.impl.ScAuthConfig
-import com.brbx.network.client.AuthApiClientProvider
+import com.brbx.network.client.ScAuthApiClientProvider
 import com.brbx.network.model.auth.ScAuthRequestDto
 import com.brbx.network.model.auth.ScAuthResponseDto
 import io.ktor.client.call.body
@@ -10,7 +10,7 @@ import io.ktor.http.Parameters
 import com.brbx.network.utils.parametersOfNotNull
 
 internal class ScAuthApiImpl(
-    private val clientProvider: AuthApiClientProvider,
+    private val clientProvider: ScAuthApiClientProvider,
 ) : ScAuthApi {
 
     override suspend fun exchangeCode(authRequest: ScAuthRequestDto): ScAuthResponseDto =

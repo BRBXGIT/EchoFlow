@@ -1,4 +1,4 @@
-package com.brbx.network.client
+package com.brbx.network.client.base
 
 import io.ktor.client.HttpClient
 

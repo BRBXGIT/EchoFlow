@@ -1,6 +1,6 @@
 package com.brbx.network.api
 
-import com.brbx.network.client.ApiClientProvider
+import com.brbx.network.client.ScApiClientProvider
 import com.brbx.network.model.comment.ScCommentResponseDto
 import com.brbx.network.model.base.ScPaginatedDto
 import com.brbx.network.model.comment.ScCommentRequestDto
@@ -13,7 +13,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
 internal class ScTrackCommentsApiImpl(
-    private val provider: ApiClientProvider,
+    private val provider: ScApiClientProvider,
 ) : ScTrackCommentsApi {
     override suspend fun postComment(
         trackUrn: String,

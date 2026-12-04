@@ -1,4 +1,4 @@
-package com.brbx.network.client
+package com.brbx.network.client.base
 
 import com.brbx.debug.logger.logD
 import io.ktor.client.HttpClient
@@ -16,6 +16,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import java.util.concurrent.TimeUnit
 
+// TODO Synchronize UserAgents
 private const val UserAgent = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 private const val DefaultTimeout = 30L
 

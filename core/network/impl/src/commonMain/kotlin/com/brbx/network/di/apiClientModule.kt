@@ -1,17 +1,17 @@
 package com.brbx.network.di
 
-import com.brbx.network.api.ScTrackCommentsApi
-import com.brbx.network.api.ScTrackCommentsApiImpl
-import com.brbx.network.client.ApiClientProvider
-import com.brbx.network.client.ApiClientProviderImpl
-import com.brbx.network.client.AuthApiClientProvider
-import com.brbx.network.client.AuthApiClientProviderImpl
+import com.brbx.network.client.LrclibApiClientProvider
+import com.brbx.network.client.LrclibApiClientProviderImpl
+import com.brbx.network.client.ScApiClientProvider
+import com.brbx.network.client.ScApiClientProviderImpl
+import com.brbx.network.client.ScAuthApiClientProvider
+import com.brbx.network.client.ScAuthApiClientProviderImpl
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
 internal val apiClientModule = module {
-    singleOf(::AuthApiClientProviderImpl) bind AuthApiClientProvider::class
-    singleOf(::ApiClientProviderImpl) bind ApiClientProvider::class
-    singleOf(::ScTrackCommentsApiImpl) bind ScTrackCommentsApi::class
+    singleOf(::ScAuthApiClientProviderImpl) bind ScAuthApiClientProvider::class
+    singleOf(::ScApiClientProviderImpl) bind ScApiClientProvider::class
+    singleOf(::LrclibApiClientProviderImpl) bind LrclibApiClientProvider::class
 }

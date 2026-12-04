@@ -1,6 +1,8 @@
 package com.brbx.network.client
 
 import com.brbx.network.api.ScAuthApi
+import com.brbx.network.client.base.BaseApiClientProvider
+import com.brbx.network.client.base.setupApiClient
 import com.brbx.network.handler.AuthResponseHandler
 import com.brbx.network.model.auth.ScAuthTokensDto
 import com.brbx.network.storage.ScAuthTokenStorage
@@ -8,13 +10,13 @@ import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
 
-internal interface ApiClientProvider : BaseApiClientProvider
+internal interface ScApiClientProvider : BaseApiClientProvider
 
-internal class ApiClientProviderImpl(
+internal class ScApiClientProviderImpl(
     private val tokenStorage: ScAuthTokenStorage,
     private val handler: AuthResponseHandler,
     private val scAuthApi: ScAuthApi,
-) : ApiClientProvider {
+) : ScApiClientProvider {
     override val client by setupApiClient(BaseUrl) {
         install(plugin = Auth) {
             bearer {
