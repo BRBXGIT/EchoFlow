@@ -92,14 +92,16 @@ data class UiComment(
 
 @Immutable
 data class TrackLyricsState(
-    val lyrics: UiTrackLyrics = UiTrackLyrics.Instrumental,
-    val isLoading: Boolean = true,
-    val isError: Boolean = false,
+    val lyrics: UiTrackLyrics = UiTrackLyrics.Loading,
     val isLyricsSheetVisible: Boolean = false,
 )
 
 @Immutable
 sealed interface UiTrackLyrics {
+    data object Error : UiTrackLyrics
+
+    data object Loading : UiTrackLyrics
+
     data object Instrumental : UiTrackLyrics
 
     data object NotFound : UiTrackLyrics
@@ -110,7 +112,14 @@ sealed interface UiTrackLyrics {
 
     @Immutable
     data class Synced(
-        val lines: ImmutableList<String>,
-        val current: String,
+        val lines: ImmutableList<UiLyricLine>,
+        val currentLine: UiLyricLine? = null,
     ) : UiTrackLyrics
 }
+
+@Immutable
+data class UiLyricLine(
+    val startTimeMs: Long,
+    val endTimeMs: Long,
+    val text: String,
+)
