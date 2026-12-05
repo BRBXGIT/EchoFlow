@@ -2,7 +2,6 @@ package com.brbx.player.model
 
 import androidx.compose.runtime.Immutable
 import com.brbx.domain.model.RepeatMode
-import com.brbx.domain.model.TrackLyrics
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.isPlaying
@@ -93,7 +92,24 @@ data class UiComment(
 
 @Immutable
 data class TrackLyricsState(
-    val lyrics: TrackLyrics = TrackLyrics.NotFound,
+    val lyrics: UiTrackLyrics = UiTrackLyrics.Instrumental,
     val isLoading: Boolean = true,
     val isError: Boolean = false,
 )
+
+@Immutable
+sealed interface UiTrackLyrics {
+    data object Instrumental : UiTrackLyrics
+
+    data object NotFound : UiTrackLyrics
+
+    @Immutable
+    @JvmInline
+    value class Plain(val text: String) : UiTrackLyrics
+
+    @Immutable
+    data class Synced(
+        val lines: ImmutableList<String>,
+        val current: String,
+    ) : UiTrackLyrics
+}

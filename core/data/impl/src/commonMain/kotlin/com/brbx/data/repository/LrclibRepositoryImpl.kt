@@ -56,7 +56,7 @@ internal class LrclibRepositoryImpl(
             LyricLine(
                 startTimeMs = startMs,
                 endTimeMs = endMs,
-                text = text.takeIf { it.isNotEmpty() }
+                text = text
             )
         }
     }

@@ -13,5 +13,5 @@ sealed interface TrackLyrics {
 data class LyricLine(
     val startTimeMs: Long,
     val endTimeMs: Long,
-    val text: String?,
+    val text: String,
 )
