@@ -11,6 +11,7 @@ import echoflow.feature.common.generated.resources.error_server
 import echoflow.feature.common.generated.resources.error_too_many_requests
 import echoflow.feature.common.generated.resources.error_unauthorized
 import echoflow.feature.common.generated.resources.error_unknown
+import echoflow.feature.common.generated.resources.error_not_found
 import org.jetbrains.compose.resources.StringResource
 
 fun RequestError.asRes(): StringResource =
