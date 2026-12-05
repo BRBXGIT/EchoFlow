@@ -1,6 +1,7 @@
 <resources>
     <!-- HTTP & Security Errors -->
     <string name="error_conflict">Конфликт данных — проверьте и попробуйте снова :/</string>
+    <string name="error_not_found">Ничего не найдено — похоже на сервере нет подходящей информации :/</string>
     <string name="error_too_many_requests">Слишком много запросов — сделайте паузу и попробуйте снова :0</string>
     <string name="error_payload_too_large">Файл слишком большой для загрузки :(</string>
     <string name="error_server">Сбой на сервере — мы уже разбираемся с этим :0</string>

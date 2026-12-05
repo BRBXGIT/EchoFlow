@@ -29,7 +29,7 @@ internal class LrclibRepositoryImpl(
             }
         }
         if (plainLyrics.isNotBlank()) return TrackLyrics.Plain(plainLyrics)
-        return TrackLyrics.Plain("")
+        return TrackLyrics.NotFound
     }
 
     private fun parseSyncedLyrics(syncedLyrics: String): List<LyricLine> {

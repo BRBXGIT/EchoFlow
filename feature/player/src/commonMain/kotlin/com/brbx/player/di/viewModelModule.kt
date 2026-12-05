@@ -12,6 +12,8 @@ import com.brbx.player.view_model.PlayerStateObserverImpl
 import com.brbx.player.view_model.PlayerViewModel
 import com.brbx.player.view_model.SeekController
 import com.brbx.player.view_model.SeekControllerImpl
+import com.brbx.player.view_model.TrackLyricsLoader
+import com.brbx.player.view_model.TrackLyricsLoaderImpl
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.viewModel
@@ -22,6 +24,7 @@ internal val viewModelModule = module {
     mviDelegateOf(::ControlsControllerImpl) bind ControlsController::class
     mviDelegateOf(::PlayerStateObserverImpl) bind PlayerStateObserver::class
     mviDelegateOf(::CommentsDelegateImpl) bind CommentsDelegate::class
+    mviDelegateOf(::TrackLyricsLoaderImpl) bind TrackLyricsLoader::class
 
     viewModel<PlayerViewModel>()
 }

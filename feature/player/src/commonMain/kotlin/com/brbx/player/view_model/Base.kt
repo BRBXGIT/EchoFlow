@@ -9,6 +9,7 @@ import com.brbx.player.model.CommentsState
 import com.brbx.player.model.ControlsState
 import com.brbx.player.model.PlaybackProgress
 import com.brbx.player.model.PlayerIntent
+import com.brbx.player.model.TrackLyricsState
 import com.brbx.player.model.UiPlayerState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -37,3 +38,6 @@ internal fun AnyPlayerDelegate.reduceComments(block: CommentsState.() -> Comment
 
 internal fun AnyPlayerDelegate.reduceProgress(block: PlaybackProgress.() -> PlaybackProgress) =
     mviScope.reduce { updateProgress(block) }
+
+internal fun AnyPlayerDelegate.reduceLyrics(block: TrackLyricsState.() -> TrackLyricsState) =
+    mviScope.reduce { updateLyrics(block) }

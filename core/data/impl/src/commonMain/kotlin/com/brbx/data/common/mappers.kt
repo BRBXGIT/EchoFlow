@@ -38,6 +38,7 @@ internal fun ScUserDto.toDomain(): User =
 
 internal fun Int.toRequestError(): RequestError = when (this) {
     401, 403 -> RequestError.Unauthorized
+    404 -> RequestError.NotFound
     409 -> RequestError.Conflict
     413 -> RequestError.PayloadTooLarge
     429 -> RequestError.TooManyRequests

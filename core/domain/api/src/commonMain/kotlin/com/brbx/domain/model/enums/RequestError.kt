@@ -7,6 +7,7 @@ enum class RequestError {
     PayloadTooLarge,
     ServerError,
     Unauthorized,
+    NotFound,
     // --- Local / Connectivity Errors ---
     RequestTimeout,
     Internet,

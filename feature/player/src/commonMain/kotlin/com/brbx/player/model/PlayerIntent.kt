@@ -23,6 +23,8 @@ sealed interface PlayerIntent {
         data object ToggleRepeat : Controls
         data object ToggleLike : Controls
     }
+
+    data object LoadLyrics : PlayerIntent
 }
 
 sealed interface SeekWith {

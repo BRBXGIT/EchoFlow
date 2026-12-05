@@ -1,6 +1,7 @@
 <resources>
     <!-- HTTP & Security Errors -->
     <string name="error_conflict">Data conflict — please check and try again :/</string>
+    <string name="error_not_found">Not found — seems there is no suitable info on server :/</string>
     <string name="error_too_many_requests">Too many requests — take a breather and try again :0</string>
     <string name="error_payload_too_large">That file is too large to upload :(</string>
     <string name="error_server">Server hiccup — we’re already looking into it :0</string>

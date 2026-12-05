@@ -3,13 +3,11 @@ package com.brbx.domain.model
 sealed interface TrackLyrics {
     data object Instrumental : TrackLyrics
 
-    data class Plain(
-        val text: String
-    ) : TrackLyrics
+    data object NotFound : TrackLyrics
 
-    data class Synced(
-        val lines: List<LyricLine>
-    ) : TrackLyrics
+    @JvmInline value class Plain(val text: String) : TrackLyrics
+
+    @JvmInline value class Synced(val lines: List<LyricLine>) : TrackLyrics
 }
 
 data class LyricLine(

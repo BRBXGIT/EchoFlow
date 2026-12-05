@@ -16,6 +16,7 @@ import org.jetbrains.compose.resources.StringResource
 fun RequestError.asRes(): StringResource =
     when (this) {
         RequestError.Conflict -> Res.string.error_conflict
+        RequestError.NotFound -> Res.string.error_not_found
         RequestError.TooManyRequests -> Res.string.error_too_many_requests
         RequestError.PayloadTooLarge -> Res.string.error_payload_too_large
         RequestError.ServerError -> Res.string.error_server
