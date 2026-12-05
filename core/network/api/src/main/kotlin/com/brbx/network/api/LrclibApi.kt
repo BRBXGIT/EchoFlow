@@ -1,11 +1,11 @@
 package com.brbx.network.api
 
-import com.brbx.network.model.LrcTrackLyrics
+import com.brbx.network.model.LrcTrackDto
 
 interface LrclibApi {
-    suspend fun getLyricsForTrack(
+    suspend fun getTrackLyrics(
         trackName: String,
         artistName: String,
         duration: Long,
-    ): LrcTrackLyrics
+    ): LrcTrackDto
 }

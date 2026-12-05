@@ -1,18 +1,18 @@
 package com.brbx.network.api
 
 import com.brbx.network.client.LrclibApiClientProvider
-import com.brbx.network.model.LrcTrackLyrics
+import com.brbx.network.model.LrcTrackDto
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 
 internal class LrclibApiImpl(
     private val provider: LrclibApiClientProvider,
 ) : LrclibApi {
-    override suspend fun getLyricsForTrack(
+    override suspend fun getTrackLyrics(
         trackName: String,
         artistName: String,
         duration: Long
-    ): LrcTrackLyrics =
+    ): LrcTrackDto =
         provider.client.get(lyricsEndPoint(trackName, artistName, duration)).body()
 
     private companion object {

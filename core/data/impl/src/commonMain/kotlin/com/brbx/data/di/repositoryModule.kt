@@ -1,5 +1,7 @@
 package com.brbx.data.di
 
+import com.brbx.data.repository.LrclibRepository
+import com.brbx.data.repository.LrclibRepositoryImpl
 import com.brbx.data.repository.ScAuthRepository
 import com.brbx.data.repository.ScAuthRepositoryImpl
 import com.brbx.data.repository.ScTrackCommentsRepository
@@ -20,4 +22,5 @@ internal val repositoryModule = module {
     singleOf(::ScUserFeedRepositoryImpl) bind ScUserFeedRepository::class
     singleOf(::ScTrackLikesRepositoryImpl) bind ScTrackLikesRepository::class
     singleOf(::ScTrackCommentsRepositoryImpl) bind ScTrackCommentsRepository::class
+    singleOf(::LrclibRepositoryImpl) bind LrclibRepository::class
 }
