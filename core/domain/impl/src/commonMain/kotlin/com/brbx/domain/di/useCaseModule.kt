@@ -12,6 +12,8 @@ import com.brbx.domain.use_case.GetTrackCommentsUseCase
 import com.brbx.domain.use_case.GetTrackCommentsUseCaseImpl
 import com.brbx.domain.use_case.GetPlayerStateUseCase
 import com.brbx.domain.use_case.GetPlayerStateUseCaseImpl
+import com.brbx.domain.use_case.GetTrackTextUseCase
+import com.brbx.domain.use_case.GetTrackTextUseCaseImpl
 import com.brbx.domain.use_case.GetUserAuthStateUseCase
 import com.brbx.domain.use_case.GetUserAuthStateUseCaseImpl
 import com.brbx.domain.use_case.GetUserRecentlyTracksUseCase
@@ -57,5 +59,6 @@ internal val useCaseModule = module {
     factoryOf(::ToggleShuffleModeUseCaseImpl) bind ToggleShuffleModeUseCase::class
     factoryOf(::GetTrackCommentsUseCaseImpl) bind GetTrackCommentsUseCase::class
     factoryOf(::PostCommentForTrackUseCaseImpl) bind PostCommentForTrackUseCase::class
+    factoryOf(::GetTrackTextUseCaseImpl) bind GetTrackTextUseCase::class
 }
 
