@@ -24,7 +24,10 @@ sealed interface PlayerIntent {
         data object ToggleLike : Controls
     }
 
-    data object LoadLyrics : PlayerIntent
+    sealed interface Lyrics : PlayerIntent {
+        data object ToggleSheetVisibility : Lyrics
+        data object RetryLoad : Lyrics
+    }
 }
 
 sealed interface SeekWith {

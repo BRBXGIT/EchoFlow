@@ -16,6 +16,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     private val controlsController by injectDelegate<ControlsController>()
     private val playerStateObserver by injectDelegate<PlayerStateObserver>()
     private val commentsDelegate by injectDelegate<CommentsDelegate>()
+    private val lyricsDelegate by injectDelegate<TrackLyricsDelegate>()
 
     init {
         playerStateObserver
@@ -42,5 +43,6 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
             is PlayerIntent.Seek -> seekController(intent)
             is PlayerIntent.Controls -> controlsController(intent)
             is PlayerIntent.Comments -> commentsDelegate(intent)
+            is PlayerIntent.Lyrics -> lyricsDelegate(intent)
         }
 }

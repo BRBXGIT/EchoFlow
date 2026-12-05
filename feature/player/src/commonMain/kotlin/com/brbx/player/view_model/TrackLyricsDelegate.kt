@@ -12,18 +12,30 @@ import com.brbx.player.model.UiTrackLyrics
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineDispatcher
 
-internal interface TrackLyricsDelegate : PlayerIntentDelegate<PlayerIntent.LoadLyrics>
+internal interface TrackLyricsDelegate : PlayerIntentDelegate<PlayerIntent.Lyrics>
 
 internal class TrackLyricsDelegateImpl(
     override val mviScope: PlayerMviScope,
     private val getTrackLyricsUseCase: GetTrackLyricsUseCase,
     private val dispatcherDefault: CoroutineDispatcher,
 ) : TrackLyricsDelegate {
-    override fun invoke(intent: PlayerIntent.LoadLyrics) {
-        loadLyrics()
+
+    private var tryLoad = false
+
+    override fun invoke(intent: PlayerIntent.Lyrics) {
+        when (intent) {
+            PlayerIntent.Lyrics.RetryLoad -> loadLyrics()
+            PlayerIntent.Lyrics.ToggleSheetVisibility -> toggleSheet()
+        }
+    }
+
+    private fun toggleSheet() {
+        reduceLyrics { copy(isLyricsSheetVisible = !isLyricsSheetVisible) }
+        if (!tryLoad) loadLyrics()
     }
 
     private fun loadLyrics() = state.currentTrack?.let { track ->
+        tryLoad = true
         launchAction(dispatcherDefault) {
             reduceLyrics { copy(isLoading = true, isError = false) }
             getTrackLyricsUseCase(

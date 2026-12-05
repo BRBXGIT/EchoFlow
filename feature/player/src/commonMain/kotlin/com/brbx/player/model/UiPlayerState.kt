@@ -95,6 +95,7 @@ data class TrackLyricsState(
     val lyrics: UiTrackLyrics = UiTrackLyrics.Instrumental,
     val isLoading: Boolean = true,
     val isError: Boolean = false,
+    val isLyricsSheetVisible: Boolean = false,
 )
 
 @Immutable
