@@ -98,6 +98,8 @@ data class TrackLyricsState(
 
 @Immutable
 sealed interface UiTrackLyrics {
+    data object TrackNotSelected : UiTrackLyrics
+
     data object Error : UiTrackLyrics
 
     data object Loading : UiTrackLyrics

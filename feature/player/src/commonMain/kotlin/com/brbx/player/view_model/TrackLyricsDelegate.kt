@@ -43,10 +43,9 @@ internal class TrackLyricsDelegateImpl(
             syncJob?.cancel()
             triedLoad = false
             if (trackUrn == null) {
-                reduceLyrics { copy(lyrics = UiTrackLyrics.Loading) }
+                reduceLyrics { copy(lyrics = UiTrackLyrics.TrackNotSelected) }
                 return@collectLatest
             }
-            reduceLyrics { copy(lyrics = UiTrackLyrics.Loading) }
             if (state.lyricsState.isLyricsSheetVisible) {
                 loadLyrics()
             }
