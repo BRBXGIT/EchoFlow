@@ -396,18 +396,21 @@ private val PreviewTracks = persistentListOf(
         title = "143 ways to lose yourself",
         poster = null,
         artist = "usedcvnt",
+        playable = true,
     ),
     TrackItem(
         urn = "soundcloud:tracks:2",
         title = "Midnight City",
         poster = null,
         artist = "M83",
+        playable = true,
     ),
     TrackItem(
         urn = "soundcloud:tracks:3",
         title = "Starboy",
         poster = null,
         artist = "The Weeknd",
+        playable = true,
     ),
 )
 

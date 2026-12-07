@@ -522,24 +522,28 @@ private val PreviewTracks = persistentListOf(
         title = "Midnight City",
         poster = "https://example.com/artwork1.jpg",
         artist = "M83",
+        playable = true,
     ),
     TrackItem(
         urn = "soundcloud:tracks:2",
         title = "Starboy",
         poster = "https://example.com/artwork2.jpg",
         artist = "The Weeknd",
+        playable = true,
     ),
     TrackItem(
         urn = "soundcloud:tracks:3",
         title = "Get Lucky",
         poster = "https://example.com/artwork3.jpg",
         artist = "Daft Punk",
+        playable = true,
     ),
     TrackItem(
         urn = "soundcloud:tracks:4",
         title = "Resonance",
         poster = "https://example.com/artwork4.jpg",
         artist = "HOME",
+        playable = true,
     ),
 )
 

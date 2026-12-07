@@ -4,6 +4,7 @@ import com.brbx.domain.model.base.ItemsCollection
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.model.common.User
 import com.brbx.domain.model.enums.RequestError
+import com.brbx.domain.model.enums.ScTrackAccess
 import com.brbx.network.model.base.ScCollectionDto
 import com.brbx.network.model.base.ScPaginatedDto
 import com.brbx.network.model.common.ScTrackDto
@@ -23,7 +24,7 @@ internal fun ScTrackDto.toDomain(): Track =
         title = title,
         artworkUrl = artworkUrl,
         description = description,
-        streamable = streamable,
+        access = access.toScTrackAccess(),
         duration = durationMs,
         user = user?.toDomain(),
     )
@@ -44,3 +45,10 @@ internal fun Int.toRequestError(): RequestError = when (this) {
     429 -> RequestError.TooManyRequests
     else -> RequestError.Unknown
 }
+
+private fun String.toScTrackAccess() =
+    when (this) {
+        "playable" -> ScTrackAccess.Playable
+        "preview" -> ScTrackAccess.Preview
+        else -> ScTrackAccess.Blocked
+    }

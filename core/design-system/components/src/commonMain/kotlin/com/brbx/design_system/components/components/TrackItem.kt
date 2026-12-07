@@ -63,7 +63,10 @@ data class TrackItem(
     val title: String,
     val poster: String?,
     val artist: String?,
+    val playable: Boolean,
 )
+
+private const val CommonAlpha = 0.7f
 
 private val PlayingCorner = 100.dp
 private val ItemHorizontalPadding: Dp
@@ -91,6 +94,7 @@ fun TrackItem(
     playingCorner: Dp = PlayingCorner,
 ) =
     TrackItemContainer(
+        playable = trackItem.playable,
         onClick = { onClick(trackItem.urn) },
         isPlaying = isPlaying,
         isFirst = isFirst,
@@ -101,6 +105,7 @@ fun TrackItem(
         modifier = modifier,
     ) {
         TrackItemContent(
+            playable = trackItem.playable,
             isPaused = isPaused,
             poster = trackItem.poster,
             title = trackItem.title,
@@ -136,11 +141,12 @@ private fun TrackItemContainer(
     outerCorner: Dp,
     innerCorner: Dp,
     playingCorner: Dp,
+    playable: Boolean,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val targetBg = if (isPlaying) mColors.primaryContainer else mColors.surfaceContainerHigh
-    val backgroundColorState = colorState(targetBg)
+    val backgroundColorState = colorState(if (!playable) targetBg else targetBg.copy(alpha = CommonAlpha))
 
     val targetTopCorner = when {
         isPlaying -> playingCorner
@@ -183,7 +189,11 @@ private fun TrackItemContainer(
             .drawBehind {
                 drawRect(color = backgroundColorState.value)
             }
-            .clickable(onClick = onClick),
+            .then(
+                if (playable) {
+                    Modifier.clickable(onClick = onClick)
+                } else Modifier
+            ),
     )
 }
 
@@ -193,6 +203,7 @@ private fun colorState(targetValue: Color): State<Color> =
 
 @Composable
 private fun TrackItemContent(
+    playable: Boolean,
     isPaused: Boolean?,
     poster: String?,
     title: String,
@@ -201,7 +212,7 @@ private fun TrackItemContent(
     modifier: Modifier = Modifier,
 ) {
     val targetContentColor = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface
-    val contentColorState = colorState(targetContentColor)
+    val contentColorState = colorState(if (!playable) targetContentColor else targetContentColor.copy(alpha = CommonAlpha))
     val colorProvider = remember(contentColorState) { contentColorState.asColorProducer() }
     val isActivelyPlaying = isPlaying && isPaused == false
 
@@ -246,7 +257,7 @@ private fun TrackItemLabels(
     isMarqueeEnabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val artistColorProducer = colorProducer.rememberWithAlpha(0.7f)
+    val artistColorProducer = colorProducer.rememberWithAlpha(CommonAlpha)
 
     val titleStyle = mTypography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
     val artistStyle = mTypography.labelMedium
@@ -438,6 +449,7 @@ private fun TrackItemPreview() =
             isPlaying = false,
             isFirst = true,
             trackItem = TrackItem(
+                playable = true,
                 urn = "soundcloud:tracks:1",
                 poster = null,
                 title = "Midnight City",
@@ -448,8 +460,9 @@ private fun TrackItemPreview() =
         TrackItem(
             onClick = {},
             isPlaying = true,
-            isPaused = false,
+            isPaused = true,
             trackItem = TrackItem(
+                playable = false,
                 urn = "soundcloud:tracks:2",
                 poster = null,
                 title = "143 ways to lose yourself",
@@ -462,6 +475,7 @@ private fun TrackItemPreview() =
             isPlaying = false,
             isLast = true,
             trackItem = TrackItem(
+                playable = false,
                 urn = "soundcloud:tracks:3",
                 poster = null,
                 title = "Resonance",

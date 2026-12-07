@@ -8,6 +8,7 @@ data class ScTrackDto(
     val urn: String,
     val title: String,
     val description: String? = null,
+    val access: String,
     @SerialName("artwork_url") val artworkUrl: String? = null,
     @SerialName("duration") val durationMs: Long? = null,
     val streamable: Boolean = false,
