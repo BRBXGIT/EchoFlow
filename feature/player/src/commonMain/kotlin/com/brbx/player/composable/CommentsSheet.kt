@@ -23,11 +23,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -76,13 +74,15 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.debug.compose.EchoFlowScreenPreview
+import com.brbx.design_system.components.components.EchoFlowEmptyPlaceholder
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSheet
+import com.brbx.design_system.components.components.EchoFlowSheetAdaptiveContainer
 import com.brbx.design_system.components.components.EllipsedText
-import com.brbx.design_system.components.components.EchoFlowEmptyPlaceholder
 import com.brbx.design_system.components.containers.PaginatedContentState
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
+import com.brbx.design_system.components.containers.SlideUpVisibility
 import com.brbx.design_system.components.containers.toContentState
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberWith
@@ -186,7 +186,7 @@ fun CommentsSheet(
         dispatchIntent = dispatchIntent,
         modifier = modifier,
     ) { scrollBehavior ->
-        CommentsSheetAdaptiveContainer(
+        EchoFlowSheetAdaptiveContainer(
             modifier = Modifier
                 .fillMaxWidth()
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
@@ -219,18 +219,6 @@ private fun CommentsSheetContainer(
         content(scrollBehavior)
     }
 }
-
-@Composable
-private fun CommentsSheetAdaptiveContainer(
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) =
-    Box(
-        modifier = modifier
-            .fillMaxHeight(0.82f)
-            .imePadding(),
-        content = content,
-    )
 
 // =========================================================================
 // SHEET CONTENT & STATE DELEGATION
@@ -912,7 +900,10 @@ private fun FloatingInputOverlay(
     onSendComment: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    FloatingInputOverlayContainer(isVisibleProvider, modifier) {
+    SlideUpVisibility(
+        isVisible = isVisibleProvider,
+        modifier = modifier.fillMaxWidth(),
+    ) {
         FloatingInputOverlayContent(
             hasErrorProvider = hasErrorProvider,
             inputValueProvider = inputValueProvider,
@@ -922,26 +913,6 @@ private fun FloatingInputOverlay(
             onSendComment = onSendComment,
         )
     }
-
-@Composable
-private fun FloatingInputOverlayContainer(
-    isVisibleProvider: () -> Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable AnimatedVisibilityScope.() -> Unit,
-) =
-    AnimatedVisibility(
-        visible = isVisibleProvider(),
-        enter = slideInVertically(
-            initialOffsetY = { it },
-            animationSpec = mMotion.fastSpatialSpec(),
-        ) + fadeIn(animationSpec = mMotion.nonSpatialFastSpec()),
-        exit = slideOutVertically(
-            targetOffsetY = { it },
-            animationSpec = mMotion.fastSpatialSpec(),
-        ) + fadeOut(animationSpec = mMotion.nonSpatialExtraFastSpec()),
-        modifier = modifier.fillMaxWidth(),
-        content = content,
-    )
 
 @Composable
 private fun FloatingInputOverlayContent(

@@ -14,6 +14,7 @@ import com.brbx.feature_common.model.UiPaginationState
 import com.brbx.player.model.ControlsState
 import com.brbx.player.model.PlayerTrack
 import com.brbx.player.model.UiComment
+import com.brbx.player.model.UiTrackLyrics
 import com.brbx.player.view_model.PlayerViewModel
 
 @Stable
@@ -77,6 +78,14 @@ private fun ActiveExpandablePlayer(
         hasPostErrorProvider = { hasPostCommentError.value },
         paginationStateProvider = { commentsPagination.value },
         isVisibleProvider = { isCommentsVisible.value },
+        dispatchIntent = dispatchIntent,
+    )
+
+    val lyrics = playerViewModel.lyrics.collectAsStateWithLifecycle(initialValue = UiTrackLyrics.Loading)
+    val isLyricsVisible = playerViewModel.isLyricsSheetVisible.collectAsStateWithLifecycle(initialValue = false)
+    LyricsSheet(
+        isVisibleProvider = { isLyricsVisible.value },
+        lyricsProvider = { lyrics.value },
         dispatchIntent = dispatchIntent,
     )
 

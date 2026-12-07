@@ -19,4 +19,15 @@
         <item quantity="many">Показать %1$d ответов</item>
         <item quantity="other">Показать %1$d ответов</item>
     </plurals>
+
+    <!-- Lyrics Sheet -->
+    <string name="lyrics_track_not_selected_title">Трек не выбран</string>
+    <string name="lyrics_track_not_selected_description">Включите трек, чтобы увидеть здесь текст</string>
+    <string name="lyrics_error_title">Не удалось загрузить текст :(</string>
+    <string name="lyrics_error_description">Произошла ошибка при загрузке текста. Попробуйте ещё раз.</string>
+    <string name="lyrics_instrumental_title">Инструментальный трек</string>
+    <string name="lyrics_instrumental_description">Только музыка — у этого трека нет текста 🎵</string>
+    <string name="lyrics_not_found_title">Текст не найден</string>
+    <string name="lyrics_not_found_description">Мы не смогли найти текст для этого трека</string>
+    <string name="lyrics_follow_button_label">К текущей строке</string>
 </resources>
