@@ -1,6 +1,7 @@
 <resources>
     <!-- Track -->
     <string name="unknown_artist_label">Неизвестный артист</string>
+    <string name="track_preview_label">Превью</string>
 
     <!-- Playlist -->
     <string name="playlist_play_button_label">Слушать</string>

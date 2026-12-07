@@ -41,6 +41,7 @@ import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSectionCard
+import com.brbx.design_system.components.components.TrackAccess
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.components.TrackItemShimmer
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
@@ -522,28 +523,28 @@ private val PreviewTracks = persistentListOf(
         title = "Midnight City",
         poster = "https://example.com/artwork1.jpg",
         artist = "M83",
-        playable = true,
+        access = TrackAccess.Playable,
     ),
     TrackItem(
         urn = "soundcloud:tracks:2",
         title = "Starboy",
         poster = "https://example.com/artwork2.jpg",
         artist = "The Weeknd",
-        playable = true,
+        access = TrackAccess.Preview,
     ),
     TrackItem(
         urn = "soundcloud:tracks:3",
         title = "Get Lucky",
         poster = "https://example.com/artwork3.jpg",
         artist = "Daft Punk",
-        playable = true,
+        access = TrackAccess.Playable,
     ),
     TrackItem(
         urn = "soundcloud:tracks:4",
         title = "Resonance",
         poster = "https://example.com/artwork4.jpg",
         artist = "HOME",
-        playable = true,
+        access = TrackAccess.Blocked,
     ),
 )
 

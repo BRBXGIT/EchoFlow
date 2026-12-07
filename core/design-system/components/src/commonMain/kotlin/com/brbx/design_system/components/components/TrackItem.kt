@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -52,10 +53,20 @@ import com.brbx.design_system.theme.mMotion
 import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
+import echoflow.core.design_system.components.generated.resources.track_preview_label
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.sin
+
+enum class TrackAccess {
+    Playable,
+    Preview,
+    Blocked;
+
+    val isPlayable: Boolean
+        get() = this != Blocked
+}
 
 @Immutable
 data class TrackItem(
@@ -63,10 +74,11 @@ data class TrackItem(
     val title: String,
     val poster: String?,
     val artist: String?,
-    val playable: Boolean,
+    val access: TrackAccess,
 )
 
 private const val CommonAlpha = 0.7f
+private const val PreviewBadgePlayingBgAlpha = 0.16f
 
 private val PlayingCorner = 100.dp
 private val ItemHorizontalPadding: Dp
@@ -94,7 +106,7 @@ fun TrackItem(
     playingCorner: Dp = PlayingCorner,
 ) =
     TrackItemContainer(
-        playable = trackItem.playable,
+        isPlayable = trackItem.access.isPlayable,
         onClick = { onClick(trackItem.urn) },
         isPlaying = isPlaying,
         isFirst = isFirst,
@@ -105,7 +117,7 @@ fun TrackItem(
         modifier = modifier,
     ) {
         TrackItemContent(
-            playable = trackItem.playable,
+            access = trackItem.access,
             isPaused = isPaused,
             poster = trackItem.poster,
             title = trackItem.title,
@@ -141,12 +153,12 @@ private fun TrackItemContainer(
     outerCorner: Dp,
     innerCorner: Dp,
     playingCorner: Dp,
-    playable: Boolean,
+    isPlayable: Boolean,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val targetBg = if (isPlaying) mColors.primaryContainer else mColors.surfaceContainerHigh
-    val backgroundColorState = colorState(if (!playable) targetBg else targetBg.copy(alpha = CommonAlpha))
+    val backgroundColorState = colorState(if (isPlayable) targetBg else targetBg.copy(alpha = CommonAlpha))
 
     val targetTopCorner = when {
         isPlaying -> playingCorner
@@ -190,7 +202,7 @@ private fun TrackItemContainer(
                 drawRect(color = backgroundColorState.value)
             }
             .then(
-                if (playable) {
+                if (isPlayable) {
                     Modifier.clickable(onClick = onClick)
                 } else Modifier
             ),
@@ -203,7 +215,7 @@ private fun colorState(targetValue: Color): State<Color> =
 
 @Composable
 private fun TrackItemContent(
-    playable: Boolean,
+    access: TrackAccess,
     isPaused: Boolean?,
     poster: String?,
     title: String,
@@ -211,8 +223,10 @@ private fun TrackItemContent(
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val isPlayable = access.isPlayable
+    val isPreview = access == TrackAccess.Preview
     val targetContentColor = if (isPlaying) mColors.onPrimaryContainer else mColors.onSurface
-    val contentColorState = colorState(if (!playable) targetContentColor else targetContentColor.copy(alpha = CommonAlpha))
+    val contentColorState = colorState(if (isPlayable) targetContentColor else targetContentColor.copy(alpha = CommonAlpha))
     val colorProvider = remember(contentColorState) { contentColorState.asColorProducer() }
     val isActivelyPlaying = isPlaying && isPaused == false
 
@@ -239,13 +253,60 @@ private fun TrackItemContent(
             modifier = Modifier.weight(weight = 1f),
         )
 
-        if (isPlaying) {
-            PlayingEqIcon(
-                modifier = Modifier.size(mDimens.micro8),
-                colorProducer = colorProvider,
-                isPlaying = isActivelyPlaying,
-            )
+        if (isPreview || isPlaying) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(space = mDimens.micro4),
+            ) {
+                if (isPreview) {
+                    TrackPreviewBadge(isPlaying = isPlaying)
+                }
+
+                if (isPlaying) {
+                    PlayingEqIcon(
+                        modifier = Modifier.size(mDimens.micro8),
+                        colorProducer = colorProvider,
+                        isPlaying = isActivelyPlaying,
+                    )
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun TrackPreviewBadge(
+    isPlaying: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val targetBg = if (isPlaying) {
+        mColors.onPrimaryContainer.copy(alpha = PreviewBadgePlayingBgAlpha)
+    } else {
+        mColors.secondaryContainer
+    }
+    val targetContent = if (isPlaying) mColors.onPrimaryContainer else mColors.onSecondaryContainer
+
+    val badgeBgState = colorState(targetBg)
+    val badgeContentState = colorState(targetContent)
+    val contentColorProducer = remember(badgeContentState) { badgeContentState.asColorProducer() }
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .clip(shape = CircleShape)
+            .drawBehind {
+                drawRect(color = badgeBgState.value)
+            }
+            .padding(
+                horizontal = mDimens.micro4,
+                vertical = mDimens.micro1,
+            ),
+    ) {
+        EllipsedText(
+            text = stringResource(resource = DesignComponentsRes.string.track_preview_label),
+            style = mTypography.labelSmall.copy(fontWeight = FontWeight.Medium),
+            color = contentColorProducer,
+        )
     }
 }
 
@@ -449,7 +510,7 @@ private fun TrackItemPreview() =
             isPlaying = false,
             isFirst = true,
             trackItem = TrackItem(
-                playable = true,
+                access = TrackAccess.Playable,
                 urn = "soundcloud:tracks:1",
                 poster = null,
                 title = "Midnight City",
@@ -459,11 +520,23 @@ private fun TrackItemPreview() =
         )
         TrackItem(
             onClick = {},
+            isPlaying = false,
+            trackItem = TrackItem(
+                access = TrackAccess.Preview,
+                urn = "soundcloud:tracks:2",
+                poster = null,
+                title = "Starboy",
+                artist = "The Weeknd",
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TrackItem(
+            onClick = {},
             isPlaying = true,
             isPaused = true,
             trackItem = TrackItem(
-                playable = false,
-                urn = "soundcloud:tracks:2",
+                access = TrackAccess.Preview,
+                urn = "soundcloud:tracks:3",
                 poster = null,
                 title = "143 ways to lose yourself",
                 artist = "usedcvnt",
@@ -475,8 +548,8 @@ private fun TrackItemPreview() =
             isPlaying = false,
             isLast = true,
             trackItem = TrackItem(
-                playable = false,
-                urn = "soundcloud:tracks:3",
+                access = TrackAccess.Blocked,
+                urn = "soundcloud:tracks:4",
                 poster = null,
                 title = "Resonance",
                 artist = null,

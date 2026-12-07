@@ -1,5 +1,6 @@
 package com.brbx.feature_common.model
 
+import com.brbx.design_system.components.components.TrackAccess
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.domain.model.base.ItemsCollection
 import com.brbx.domain.model.common.Track
@@ -9,25 +10,31 @@ import com.brbx.domain.pagination.PaginationState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 
-fun Track.toUi(): TrackItem =
+fun Track.toTrackItem(): TrackItem =
     TrackItem(
-        playable = (access == ScTrackAccess.Playable) || (access == ScTrackAccess.Preview),
         urn = urn,
+        access = access.toUi(),
         title = title,
         poster = mediumResArtworkUrl,
         artist = user?.name,
     )
 
-fun List<Track>.toUi(): ImmutableList<TrackItem> =
-    this.map { it.toUi() }.toPersistentList()
+private fun ScTrackAccess.toUi(): TrackAccess = when (this) {
+    ScTrackAccess.Playable -> TrackAccess.Playable
+    ScTrackAccess.Preview -> TrackAccess.Preview
+    ScTrackAccess.Blocked -> TrackAccess.Blocked
+}
 
-fun PaginationState<Track>.toUi(): UiPaginationState<TrackItem> =
-    toUi(itemsMapper = { it.toUi() })
+fun List<Track>.toTrackItem(): ImmutableList<TrackItem> =
+    this.map { it.toTrackItem() }.toPersistentList()
 
-fun ItemsCollection<Track>.toUi(): LoadingCollection<TrackItem> =
-    toUi(itemsMapper = { it.toUi() })
+fun PaginationState<Track>.toTrackItem(): UiPaginationState<TrackItem> =
+    toTrackItem(itemsMapper = { it.toTrackItem() })
 
-fun User.toUi(): UiUser =
+fun ItemsCollection<Track>.toTrackItem(): LoadingCollection<TrackItem> =
+    toTrackItem(itemsMapper = { it.toTrackItem() })
+
+fun User.toTrackItem(): UiUser =
     UiUser(
         permalink = permalink,
         urn = urn,

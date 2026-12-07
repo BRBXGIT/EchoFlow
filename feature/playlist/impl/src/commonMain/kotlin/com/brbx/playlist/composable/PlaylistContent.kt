@@ -39,6 +39,7 @@ import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.ButtonWithIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EllipsedText
+import com.brbx.design_system.components.components.TrackAccess
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
@@ -396,21 +397,21 @@ private val PreviewTracks = persistentListOf(
         title = "143 ways to lose yourself",
         poster = null,
         artist = "usedcvnt",
-        playable = true,
+        access = TrackAccess.Playable,
     ),
     TrackItem(
         urn = "soundcloud:tracks:2",
         title = "Midnight City",
         poster = null,
         artist = "M83",
-        playable = true,
+        access = TrackAccess.Preview,
     ),
     TrackItem(
         urn = "soundcloud:tracks:3",
         title = "Starboy",
         poster = null,
         artist = "The Weeknd",
-        playable = true,
+        access = TrackAccess.Blocked,
     ),
 )
 

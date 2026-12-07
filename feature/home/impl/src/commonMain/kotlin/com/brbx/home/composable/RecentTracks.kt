@@ -42,6 +42,7 @@ import com.brbx.design_system.components.components.EchoFlowFilledTonalIconButto
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.EllipsedText
+import com.brbx.design_system.components.components.TrackAccess
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.ScrollableLazyHorizontalStaggeredGrid
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
@@ -472,12 +473,12 @@ private fun RecentTrackItemPreview() =
     Row(horizontalArrangement = Arrangement.spacedBy(mDimens.micro4)) {
         RecentTrackItem(
             isPlaying = false,
-            track = TrackItem(urn = "soundcloud:tracks:1", poster = null, title = "143 ways to lose yourself", artist = null, playable = true),
+            track = TrackItem(urn = "soundcloud:tracks:1", poster = null, title = "143 ways to lose yourself", artist = null, access = TrackAccess.Playable),
             onClick = {},
         )
         RecentTrackItem(
             isPlaying = true,
-            track = TrackItem(urn = "soundcloud:tracks:2", poster = null, title = "Over the Horizon", artist = "Samsung", playable = true),
+            track = TrackItem(urn = "soundcloud:tracks:2", poster = null, title = "Over the Horizon", artist = "Samsung", access = TrackAccess.Playable),
             onClick = {},
         )
     }
@@ -488,12 +489,12 @@ private fun RecentTracksPreview() =
     RecentTracks(
         recentLoading = false,
         tracks = persistentListOf(
-            TrackItem(urn = "soundcloud:tracks:1", title = "Midnight City", poster = null, artist = "M83", playable = true),
-            TrackItem(urn = "soundcloud:tracks:2", title = "Starboy", poster = null, artist = "The Weeknd", playable = true),
-            TrackItem(urn = "soundcloud:tracks:3", title = "Get Lucky", poster = null, artist = "Daft Punk", playable = true),
-            TrackItem(urn = "soundcloud:tracks:4", title = "Resonance", poster = null, artist = "HOME", playable = true),
-            TrackItem(urn = "soundcloud:tracks:5", title = "143 ways to lose yourself", poster = null, artist = "usedcvnt", playable = true),
-            TrackItem(urn = "soundcloud:tracks:6", title = "Over the Horizon", poster = null, artist = "Samsung", playable = true),
+            TrackItem(urn = "soundcloud:tracks:1", title = "Midnight City", poster = null, artist = "M83", access = TrackAccess.Playable),
+            TrackItem(urn = "soundcloud:tracks:2", title = "Starboy", poster = null, artist = "The Weeknd", access = TrackAccess.Playable),
+            TrackItem(urn = "soundcloud:tracks:3", title = "Get Lucky", poster = null, artist = "Daft Punk", access = TrackAccess.Playable),
+            TrackItem(urn = "soundcloud:tracks:4", title = "Resonance", poster = null, artist = "HOME", access = TrackAccess.Playable),
+            TrackItem(urn = "soundcloud:tracks:5", title = "143 ways to lose yourself", poster = null, artist = "usedcvnt", access = TrackAccess.Playable),
+            TrackItem(urn = "soundcloud:tracks:6", title = "Over the Horizon", poster = null, artist = "Samsung", access = TrackAccess.Playable),
         ),
         modifier = Modifier.padding(all = mDimens.micro8),
         dispatchIntent = {},

@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.brbx.debug.compose.EchoFlowScreenPreview
+import com.brbx.design_system.components.components.TrackAccess
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.theme.mDimens
 import com.brbx.home.model.HomeIntent
@@ -42,28 +43,28 @@ private val PreviewTracks = persistentListOf(
         title = "Midnight City",
         poster = null,
         artist = "M83",
-        playable = true,
+        access = TrackAccess.Playable,
     ),
     TrackItem(
         urn = "soundcloud:tracks:2",
         title = "Starboy",
         poster = null,
         artist = "The Weeknd",
-        playable = true,
+        access = TrackAccess.Preview,
     ),
     TrackItem(
         urn = "soundcloud:tracks:3",
         title = "Get Lucky",
         poster = null,
         artist = "Daft Punk",
-        playable = true,
+        access = TrackAccess.Playable,
     ),
     TrackItem(
         urn = "soundcloud:tracks:4",
         title = "Resonance",
         poster = null,
         artist = "HOME",
-        playable = true,
+        access = TrackAccess.Blocked,
     ),
 )
 
