@@ -64,7 +64,7 @@ internal class TrackLyricsDelegateImpl(
             getTrackLyricsUseCase(
                 trackName = track.title,
                 artistName = track.author.suspendAsString(),
-                duration = state.progress.durationMs,
+                durationMs = state.progress.durationMs,
             ) onSuccess { domainLyrics ->
                 reduceLyrics { copy(lyrics = domainLyrics.toUi()) }
                 val lyrics = state.lyricsState.lyrics

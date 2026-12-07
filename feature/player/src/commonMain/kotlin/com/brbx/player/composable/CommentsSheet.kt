@@ -80,8 +80,8 @@ import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSheet
 import com.brbx.design_system.components.components.EllipsedText
+import com.brbx.design_system.components.components.EchoFlowEmptyPlaceholder
 import com.brbx.design_system.components.containers.PaginatedContentState
-import com.brbx.design_system.components.containers.PaginatedLCEmptyState
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.containers.toContentState
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
@@ -375,7 +375,7 @@ private fun CommentsListSectionContainer(
         modifier = modifier,
         contentPadding = PaddingValues(all = mDimens.micro8),
         emptyContent = {
-            PaginatedLCEmptyState(
+            EchoFlowEmptyPlaceholder(
                 modifier = Modifier.fillMaxSize(),
                 title = stringResource(Res.string.comments_empty_title),
                 description = stringResource(Res.string.comments_empty_description),

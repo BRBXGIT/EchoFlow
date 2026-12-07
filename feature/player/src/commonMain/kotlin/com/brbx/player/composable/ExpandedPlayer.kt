@@ -255,7 +255,7 @@ private fun ColumnScope.CompactExpandedPlayerContent(
     TrackHeader(
         trackProvider = trackProvider,
         onCommentsClick = { dispatchIntent(PlayerIntent.Comments.ToggleSheetVisibility) },
-        onLyricsClick = { /* TODO */ },
+        onLyricsClick = { dispatchIntent(PlayerIntent.Lyrics.ToggleSheetVisibility) },
     )
     Spacer(modifier = Modifier.height(mDimens.macro1))
     SeekBarSection(
@@ -548,7 +548,7 @@ private fun WideControlDeckCardContent(
 ) {
     TrackHeader(
         trackProvider = trackProvider,
-        onLyricsClick = { /* TODO */ },
+        onLyricsClick = { dispatchIntent(PlayerIntent.Lyrics.ToggleSheetVisibility) },
         onCommentsClick = { dispatchIntent(PlayerIntent.Comments.ToggleSheetVisibility) },
     )
     SeekBarSection(

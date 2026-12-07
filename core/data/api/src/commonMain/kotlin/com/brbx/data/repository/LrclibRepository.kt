@@ -7,6 +7,6 @@ interface LrclibRepository {
     suspend fun getTrackLyrics(
         trackName: String,
         artistName: String,
-        duration: Long,
+        durationMs: Long,
     ): RequestResult<TrackLyrics>
 }

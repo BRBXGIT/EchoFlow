@@ -21,6 +21,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     init {
         playerStateObserver
         commentsDelegate
+        lyricsDelegate
     }
 
     val currentTrack = selectFlow { it.currentTrack }
@@ -36,6 +37,9 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     val isCommentsSheetVisible = selectFlow { it.comments.isCommentsSheetVisible }
     val hasPostCommentError = selectFlow { it.comments.hasPostCommentError }
     val commentsPagination = selectFlow { it.comments.pagination }
+
+    val lyrics = selectFlow { it.lyricsState.lyrics }
+    val isLyricsSheetVisible = selectFlow { it.lyricsState.isLyricsSheetVisible }
 
     override fun dispatchIntent(intent: PlayerIntent) =
         when (intent) {

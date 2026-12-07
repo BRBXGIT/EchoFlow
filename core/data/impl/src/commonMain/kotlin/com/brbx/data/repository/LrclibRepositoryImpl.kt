@@ -16,9 +16,9 @@ internal class LrclibRepositoryImpl(
     override suspend fun getTrackLyrics(
         trackName: String,
         artistName: String,
-        duration: Long
+        durationMs: Long
     ): RequestResult<TrackLyrics> =
-        handler.handle { api.getTrackLyrics(trackName, artistName, duration).toDomain() }
+        handler.handle { api.getTrackLyrics(trackName, artistName, durationMs / 1000).toDomain() }
 
     private fun LrcTrackDto.toDomain(): TrackLyrics {
         if (instrumental) return TrackLyrics.Instrumental

@@ -13,9 +13,9 @@ internal class GetTrackLyricsUseCaseImpl(
     override suspend fun invoke(
         trackName: String,
         artistName: String,
-        duration: Long,
+        durationMs: Long,
     ): RequestResult<TrackLyrics> =
-        repository.getTrackLyrics(trackName, artistName, duration)
+        repository.getTrackLyrics(trackName, artistName, durationMs)
             .fold(
                 onSuccess = ::success,
                 onError = { e ->

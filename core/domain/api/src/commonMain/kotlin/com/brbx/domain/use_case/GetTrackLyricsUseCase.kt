@@ -7,6 +7,6 @@ fun interface GetTrackLyricsUseCase {
     suspend operator fun invoke(
         trackName: String,
         artistName: String,
-        duration: Long,
+        durationMs: Long,
     ): RequestResult<TrackLyrics>
 }
