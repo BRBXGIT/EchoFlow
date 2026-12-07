@@ -290,6 +290,7 @@ private fun calculateTrackContentWidth(key: Any): Dp {
     return widthDp.dp
 }
 
+// TODO Add preview badge
 @Composable
 private fun RecentTrackItem(
     track: TrackItem,
