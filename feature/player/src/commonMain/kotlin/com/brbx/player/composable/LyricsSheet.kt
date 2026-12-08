@@ -1,15 +1,17 @@
 package com.brbx.player.composable
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -39,11 +41,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,7 +72,6 @@ import com.brbx.design_system.components.components.EchoFlowSheet
 import com.brbx.design_system.components.components.EchoFlowSheetAdaptiveContainer
 import com.brbx.design_system.components.containers.SlideUpVisibility
 import com.brbx.design_system.components.utils.rememberColorProducer
-import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -207,11 +206,13 @@ private fun LyricsSheetContainer(
 private fun LyricsSheetContent(
     lyricsProvider: () -> UiTrackLyrics,
     dispatchIntent: (PlayerIntent) -> Unit,
-) =
-    Crossfade(
+) {
+    val fadeSpec = mMotion.nonSpatialFastSpec<Float>()
+    AnimatedContent(
         targetState = lyricsProvider(),
-        animationSpec = mMotion.nonSpatialFastSpec(),
+        transitionSpec = { fadeIn(fadeSpec) togetherWith fadeOut(fadeSpec) },
         modifier = Modifier.fillMaxSize(),
+        contentKey = { it::class },
     ) { key ->
         when (key) {
             UiTrackLyrics.TrackNotSelected -> LyricsInfoPlaceholder(
@@ -251,6 +252,7 @@ private fun LyricsSheetContent(
             )
         }
     }
+}
 
 // =========================================================================
 // STATE PLACEHOLDERS
@@ -437,6 +439,7 @@ private fun SyncedAutoScrollEffect(
 ) {
     val scrollAnimationSpec = mMotion.softEffectSpec<Float>()
     LaunchedEffect(listState, lines) {
+        val scrollAnimation = Animatable(0f)
         var hasPerformedInitialScroll = false
         snapshotFlow {
             val targetIndex = currentIndexProvider().coerceAtLeast(0)
@@ -466,14 +469,24 @@ private fun SyncedAutoScrollEffect(
                 }
 
                 if (visibleItem != null) {
-                    val delta = (visibleItem.offset - targetTopPx).toFloat()
+                    val desiredOffset = listState.layoutInfo.beforeContentPadding + targetTopPx
+                    val delta = (visibleItem.offset - desiredOffset).toFloat()
                     val cannotScrollMore = (delta < 0f && !listState.canScrollBackward) ||
                         (delta > 0f && !listState.canScrollForward)
                     if (abs(delta) > 1f && !cannotScrollMore) {
-                        listState.animateScrollBy(
-                            value = delta,
-                            animationSpec = scrollAnimationSpec,
-                        )
+                        val carriedVelocity = scrollAnimation.velocity
+                        scrollAnimation.snapTo(0f)
+                        listState.scroll {
+                            var previous = 0f
+                            scrollAnimation.animateTo(
+                                targetValue = delta,
+                                animationSpec = scrollAnimationSpec,
+                                initialVelocity = carriedVelocity,
+                            ) {
+                                scrollBy(value - previous)
+                                previous = value
+                            }
+                        }
                     }
                 } else {
                     listState.animateScrollToItem(
