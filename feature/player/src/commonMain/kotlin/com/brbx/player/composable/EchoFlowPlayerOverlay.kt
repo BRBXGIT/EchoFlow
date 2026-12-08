@@ -82,10 +82,12 @@ private fun ActiveExpandablePlayer(
     )
 
     val lyrics = playerViewModel.lyrics.collectAsStateWithLifecycle(initialValue = UiTrackLyrics.Loading)
+    val currentLyricLineIndex = playerViewModel.currentLyricLineIndex.collectAsStateWithLifecycle(initialValue = -1)
     val isLyricsVisible = playerViewModel.isLyricsSheetVisible.collectAsStateWithLifecycle(initialValue = false)
     LyricsSheet(
         isVisibleProvider = { isLyricsVisible.value },
         lyricsProvider = { lyrics.value },
+        currentLineIndexProvider = { currentLyricLineIndex.value },
         dispatchIntent = dispatchIntent,
     )
 

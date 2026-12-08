@@ -8,6 +8,7 @@ import com.brbx.domain.model.enums.isPlaying
 import com.brbx.feature_common.model.UiPaginationState
 import com.brbx.feature_common.model.UiUser
 import com.brbx.feature_common.utils.CommonText
+import com.brbx.player.view_model.NoActiveLineIndex
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -93,6 +94,7 @@ data class UiComment(
 @Immutable
 data class TrackLyricsState(
     val lyrics: UiTrackLyrics = UiTrackLyrics.Loading,
+    val currentLineIndex: Int? = NoActiveLineIndex,
     val isLyricsSheetVisible: Boolean = false,
 )
 
@@ -113,10 +115,8 @@ sealed interface UiTrackLyrics {
     value class Plain(val text: String) : UiTrackLyrics
 
     @Immutable
-    data class Synced(
-        val lines: ImmutableList<UiLyricLine>,
-        val currentLineIndex: Int = -1,
-    ) : UiTrackLyrics
+    @JvmInline
+    value class Synced(val lines: ImmutableList<UiLyricLine>) : UiTrackLyrics
 }
 
 @Immutable

@@ -39,6 +39,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     val commentsPagination = selectFlow { it.comments.pagination }
 
     val lyrics = selectFlow { it.lyricsState.lyrics }
+    val currentLyricLineIndex = selectFlow { it.lyricsState.currentLineIndex }
     val isLyricsSheetVisible = selectFlow { it.lyricsState.isLyricsSheetVisible }
 
     override fun dispatchIntent(intent: PlayerIntent) =
