@@ -89,8 +89,7 @@ private val ItemSpacing: Dp
     @Composable @ReadOnlyComposable get() = mDimens.micro6
 private val ItemPosterSize: Dp get() = 52.dp
 
-private val ItemPosterShape: Shape
-    @Composable @ReadOnlyComposable get() = mShapes.medium
+private val ItemPosterShape: Shape get() = CircleShape
 
 @Composable
 fun TrackItem(
