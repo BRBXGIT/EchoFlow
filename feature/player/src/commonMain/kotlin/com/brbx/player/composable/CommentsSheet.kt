@@ -123,6 +123,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
+// TODO Add You as user if user write comment
 // =========================================================================
 // CONFIGURATION
 // =========================================================================
