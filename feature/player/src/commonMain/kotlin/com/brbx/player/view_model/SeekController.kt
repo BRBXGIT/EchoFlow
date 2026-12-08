@@ -48,6 +48,13 @@ internal class SeekControllerImpl(
                     isSeeking = false,
                 )
             }
+            is SeekWith.PositionMs -> {
+                applySeek(
+                    targetPositionMs = seekWith.positionMs,
+                    durationMs = durationMs,
+                    isSeeking = false,
+                )
+            }
         }
     }
 

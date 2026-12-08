@@ -115,7 +115,7 @@ sealed interface UiTrackLyrics {
     @Immutable
     data class Synced(
         val lines: ImmutableList<UiLyricLine>,
-        val currentLine: UiLyricLine? = null,
+        val currentLineIndex: Int = -1,
     ) : UiTrackLyrics
 }
 

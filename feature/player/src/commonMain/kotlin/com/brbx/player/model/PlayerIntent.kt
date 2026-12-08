@@ -33,5 +33,7 @@ sealed interface PlayerIntent {
 sealed interface SeekWith {
     @JvmInline value class Timestamp(val time: String) : SeekWith
 
+    @JvmInline value class PositionMs(val positionMs: Long) : SeekWith
+
     @JvmInline value class Progress(val progress: Float) : SeekWith
 }

@@ -9,6 +9,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -50,10 +51,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -61,6 +61,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.EchoFlowEmptyPlaceholder
@@ -76,8 +77,10 @@ import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
+import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
 import com.brbx.player.model.PlayerIntent
+import com.brbx.player.model.SeekWith
 import com.brbx.player.model.UiLyricLine
 import com.brbx.player.model.UiTrackLyrics
 import dev.chiksmedina.solar.BrokenSolar
@@ -107,6 +110,7 @@ import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.time.Duration.Companion.milliseconds
@@ -147,6 +151,9 @@ private const val PlainSpacerItemType = "LyricsList_PlainSpacerItemType"
 
 private val LyricsTextColor: Color
     @Composable @ReadOnlyComposable get() = mColors.onSurface
+
+private val LyricsFadeColor: Color
+    @Composable @ReadOnlyComposable get() = mColors.surfaceContainerLow
 
 private val FollowPillColors: ColorPair
     @Composable @ReadOnlyComposable get() = ColorPair(
@@ -200,62 +207,50 @@ private fun LyricsSheetContainer(
 private fun LyricsSheetContent(
     lyricsProvider: () -> UiTrackLyrics,
     dispatchIntent: (PlayerIntent) -> Unit,
-) {
-    val lyrics = lyricsProvider()
+) =
     Crossfade(
-        targetState = lyrics,
+        targetState = lyricsProvider(),
         animationSpec = mMotion.nonSpatialFastSpec(),
         modifier = Modifier.fillMaxSize(),
-    ) { lyrics ->
-        when (lyrics) {
-            UiTrackLyrics.TrackNotSelected -> {
-                LyricsInfoPlaceholder(
-                    icon = BrokenSolar.VideoAudioSound.VinylRecord,
-                    titleRes = Res.string.lyrics_track_not_selected_title,
-                    descriptionRes = Res.string.lyrics_track_not_selected_description,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            UiTrackLyrics.Error -> {
-                LyricsErrorPlaceholder(
-                    onRetry = { dispatchIntent(PlayerIntent.Lyrics.RetryLoad) },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            UiTrackLyrics.Loading -> {
-                EchoFlowLoadingPlaceholder(Modifier.fillMaxSize())
-            }
-            UiTrackLyrics.Instrumental -> {
-                LyricsInfoPlaceholder(
-                    icon = BrokenSolar.VideoAudioSound.MusicNotes,
-                    titleRes = Res.string.lyrics_instrumental_title,
-                    descriptionRes = Res.string.lyrics_instrumental_description,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            UiTrackLyrics.NotFound -> {
-                LyricsInfoPlaceholder(
-                    icon = BrokenSolar.TextFormatting.TextCross,
-                    titleRes = Res.string.lyrics_not_found_title,
-                    descriptionRes = Res.string.lyrics_not_found_description,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            is UiTrackLyrics.Plain -> {
-                PlainLyricsSection(
-                    lyricsProvider = { lyrics },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            is UiTrackLyrics.Synced -> {
-                SyncedLyricsSection(
-                    lyricsProvider = { lyrics },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+    ) { key ->
+        when (key) {
+            UiTrackLyrics.TrackNotSelected -> LyricsInfoPlaceholder(
+                icon = BrokenSolar.VideoAudioSound.VinylRecord,
+                titleRes = Res.string.lyrics_track_not_selected_title,
+                descriptionRes = Res.string.lyrics_track_not_selected_description,
+                modifier = Modifier.fillMaxSize(),
+            )
+            UiTrackLyrics.Error -> LyricsErrorPlaceholder(
+                onRetry = { dispatchIntent(PlayerIntent.Lyrics.RetryLoad) },
+                modifier = Modifier.fillMaxSize(),
+            )
+            UiTrackLyrics.Loading -> EchoFlowLoadingPlaceholder(Modifier.fillMaxSize())
+            UiTrackLyrics.Instrumental -> LyricsInfoPlaceholder(
+                icon = BrokenSolar.VideoAudioSound.MusicNotes,
+                titleRes = Res.string.lyrics_instrumental_title,
+                descriptionRes = Res.string.lyrics_instrumental_description,
+                modifier = Modifier.fillMaxSize(),
+            )
+            UiTrackLyrics.NotFound -> LyricsInfoPlaceholder(
+                icon = BrokenSolar.TextFormatting.TextCross,
+                titleRes = Res.string.lyrics_not_found_title,
+                descriptionRes = Res.string.lyrics_not_found_description,
+                modifier = Modifier.fillMaxSize(),
+            )
+            is UiTrackLyrics.Plain -> PlainLyricsSection(
+                text = key.text,
+                modifier = Modifier.fillMaxSize(),
+            )
+            is UiTrackLyrics.Synced -> SyncedLyricsSection(
+                modifier = Modifier.fillMaxSize(),
+                lines = key.lines,
+                currentIndexProvider = { key.currentLineIndex },
+                onLineClick = { line ->
+                    dispatchIntent(PlayerIntent.Seek.UpdateSeekingProgress(SeekWith.PositionMs(line.startTimeMs)))
+                },
+            )
         }
     }
-}
 
 // =========================================================================
 // STATE PLACEHOLDERS
@@ -291,7 +286,6 @@ private fun LyricsErrorPlaceholder(
 // PLAIN LYRICS SECTION
 // =========================================================================
 
-// TODO Review
 private sealed interface PlainLineEntry {
     val id: Int
 
@@ -320,17 +314,17 @@ private fun String.toPlainLineEntries(): ImmutableList<PlainLineEntry> {
 
 @Composable
 private fun PlainLyricsSection(
-    lyricsProvider: () -> UiTrackLyrics.Plain,
+    text: String,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    val entries = lyricsProvider().text.toPlainLineEntries()
+    val entries = remember(text) { text.toPlainLineEntries() }
 
     LaunchedEffect(entries) {
         listState.scrollToItem(0)
     }
 
-    LyricsListContainer(listState, modifier) {
+    LyricsListContainer(listState = listState, modifier = modifier) {
         items(
             items = entries,
             key = { it.id },
@@ -363,7 +357,6 @@ private enum class SyncedLineStatus(
 }
 
 private data class SyncedScrollTarget(
-    val lines: ImmutableList<UiLyricLine>,
     val targetIndex: Int,
     val isPaused: Boolean,
     val viewportHeight: Int,
@@ -371,21 +364,16 @@ private data class SyncedScrollTarget(
 
 @Composable
 private fun SyncedLyricsSection(
-    lyricsProvider: () -> UiTrackLyrics.Synced,
+    lines: ImmutableList<UiLyricLine>,
+    currentIndexProvider: () -> Int,
+    onLineClick: (UiLyricLine) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    val linesState = lyricsProvider()
-    val lines = linesState.lines
-    val currentIndexState = rememberDerivedStateOf(lyricsProvider) {
-        val active = linesState.currentLine ?: return@rememberDerivedStateOf -1
-        lines.indexOfFirst { it == active }
-    }
+    val isAutoScrollPaused = remember(lines) { mutableStateOf(false) }
+    val manualScrollSignal = remember(lines) { mutableIntStateOf(0) }
 
-    val isAutoScrollPaused = remember { mutableStateOf(false) }
-    val manualScrollSignal = remember { mutableIntStateOf(0) }
-
-    val userScrollConnection = remember {
+    val userScrollConnection = remember(lines) {
         object : NestedScrollConnection {
             override fun onPostScroll(
                 consumed: Offset,
@@ -400,7 +388,7 @@ private fun SyncedLyricsSection(
         }
     }
 
-    LaunchedEffect(manualScrollSignal) {
+    LaunchedEffect(manualScrollSignal.intValue) {
         if (manualScrollSignal.intValue > 0) {
             isAutoScrollPaused.value = true
             delay(ManualScrollResumeDelayMs.milliseconds)
@@ -408,17 +396,15 @@ private fun SyncedLyricsSection(
                 snapshotFlow { listState.isScrollInProgress }.first { !it }
             }
             isAutoScrollPaused.value = false
-        } else {
-            isAutoScrollPaused.value = false
+            manualScrollSignal.intValue = 0
         }
     }
 
     SyncedAutoScrollEffect(
         listState = listState,
-        linesProvider = { lines },
-        currentIndexProvider = { currentIndexState.value },
+        lines = lines,
+        currentIndexProvider = currentIndexProvider,
         isPausedProvider = { isAutoScrollPaused.value },
-        onLinesChanged = { manualScrollSignal.intValue = 0 },
     )
 
     SyncedLyricsSectionContainer(
@@ -426,12 +412,17 @@ private fun SyncedLyricsSection(
     ) {
         SyncedLyricsSectionContent(
             listState = listState,
-            linesProvider = { lines },
-            currentIndexProvider = { currentIndexState.value },
-            isFollowButtonVisibleProvider = { isAutoScrollPaused.value && currentIndexState.value >= 0 },
+            lines = lines,
+            currentIndexProvider = currentIndexProvider,
+            isFollowButtonVisibleProvider = { isAutoScrollPaused.value },
             onFollowClick = {
                 manualScrollSignal.intValue = 0
                 isAutoScrollPaused.value = false
+            },
+            onLineClick = { line ->
+                manualScrollSignal.intValue = 0
+                isAutoScrollPaused.value = false
+                onLineClick(line)
             },
         )
     }
@@ -440,20 +431,16 @@ private fun SyncedLyricsSection(
 @Composable
 private fun SyncedAutoScrollEffect(
     listState: LazyListState,
-    linesProvider: () -> ImmutableList<UiLyricLine>,
+    lines: ImmutableList<UiLyricLine>,
     currentIndexProvider: () -> Int,
     isPausedProvider: () -> Boolean,
-    onLinesChanged: () -> Unit,
 ) {
-    val currentOnLinesChanged by rememberUpdatedState(onLinesChanged)
-
-    LaunchedEffect(listState) {
-        var lastLines: ImmutableList<UiLyricLine>? = null
+    val scrollAnimationSpec = mMotion.softEffectSpec<Float>()
+    LaunchedEffect(listState, lines) {
+        var hasPerformedInitialScroll = false
         snapshotFlow {
-            val lines = linesProvider()
             val targetIndex = currentIndexProvider().coerceAtLeast(0)
             SyncedScrollTarget(
-                lines = lines,
                 targetIndex = targetIndex,
                 isPaused = isPausedProvider(),
                 viewportHeight = listState.layoutInfo.viewportSize.height,
@@ -461,21 +448,39 @@ private fun SyncedAutoScrollEffect(
         }
             .distinctUntilChanged()
             .collectLatest { target ->
-                if (target.lines.isEmpty() || target.viewportHeight <= 0) return@collectLatest
+                if (lines.isEmpty() || target.viewportHeight <= 0) return@collectLatest
 
-                val isNewTrackLyrics = target.lines !== lastLines
-                if (isNewTrackLyrics) {
-                    lastLines = target.lines
-                    currentOnLinesChanged()
-                    val offsetPx = -(target.viewportHeight * ActiveLineViewportFraction).roundToInt()
-                    listState.scrollToItem(index = target.targetIndex, scrollOffset = offsetPx)
+                val safeIndex = target.targetIndex.coerceIn(0, lines.lastIndex)
+                val targetTopPx = (target.viewportHeight * ActiveLineViewportFraction).roundToInt()
+
+                if (!hasPerformedInitialScroll) {
+                    hasPerformedInitialScroll = true
+                    listState.scrollToItem(index = safeIndex, scrollOffset = -targetTopPx)
                     return@collectLatest
                 }
 
                 if (target.isPaused) return@collectLatest
 
-                val offsetPx = -(target.viewportHeight * ActiveLineViewportFraction).roundToInt()
-                listState.animateScrollToItem(index = target.targetIndex, scrollOffset = offsetPx)
+                val visibleItem = listState.layoutInfo.visibleItemsInfo.firstOrNull {
+                    it.index == safeIndex
+                }
+
+                if (visibleItem != null) {
+                    val delta = (visibleItem.offset - targetTopPx).toFloat()
+                    val cannotScrollMore = (delta < 0f && !listState.canScrollBackward) ||
+                        (delta > 0f && !listState.canScrollForward)
+                    if (abs(delta) > 1f && !cannotScrollMore) {
+                        listState.animateScrollBy(
+                            value = delta,
+                            animationSpec = scrollAnimationSpec,
+                        )
+                    }
+                } else {
+                    listState.animateScrollToItem(
+                        index = safeIndex,
+                        scrollOffset = -targetTopPx,
+                    )
+                }
             }
     }
 }
@@ -493,18 +498,19 @@ private fun SyncedLyricsSectionContainer(
 @Composable
 private fun BoxScope.SyncedLyricsSectionContent(
     listState: LazyListState,
-    linesProvider: () -> ImmutableList<UiLyricLine>,
+    lines: ImmutableList<UiLyricLine>,
     currentIndexProvider: () -> Int,
     isFollowButtonVisibleProvider: () -> Boolean,
     onFollowClick: () -> Unit,
+    onLineClick: (UiLyricLine) -> Unit,
 ) {
     SyncedLyricsList(
         listState = listState,
-        linesProvider = linesProvider,
+        lines = lines,
         currentIndexProvider = currentIndexProvider,
+        onLineClick = onLineClick,
         modifier = Modifier.fillMaxSize(),
     )
-
     FollowLyricsFloatingOverlay(
         isVisibleProvider = isFollowButtonVisibleProvider,
         onClick = onFollowClick,
@@ -515,15 +521,25 @@ private fun BoxScope.SyncedLyricsSectionContent(
 @Composable
 private fun SyncedLyricsList(
     listState: LazyListState,
-    linesProvider: () -> ImmutableList<UiLyricLine>,
+    lines: ImmutableList<UiLyricLine>,
     currentIndexProvider: () -> Int,
+    onLineClick: (UiLyricLine) -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val lines = linesProvider()
-    LyricsListContainer(listState, modifier) {
+) =
+    LyricsListContainer(
+        listState = listState,
+        verticalSpacing = mDimens.micro4,
+        contentPadding = PaddingValues(
+            start = mDimens.macro3 - mDimens.micro4,
+            end = mDimens.macro3 - mDimens.micro4,
+            top = mDimens.macro4 - mDimens.micro3,
+            bottom = LyricsBottomTailPadding,
+        ),
+        modifier = modifier,
+    ) {
         itemsIndexed(
             items = lines,
-            key = { _, line -> line.startTimeMs },
+            key = { index, line -> "${index}_${line.startTimeMs}" },
             contentType = { _, line ->
                 if (line.text.isBlank()) SyncedInterludeItemType else SyncedLineItemType
             },
@@ -532,10 +548,10 @@ private fun SyncedLyricsList(
                 index = index,
                 line = line,
                 currentIndexProvider = currentIndexProvider,
+                onClick = onLineClick,
             )
         }
     }
-}
 
 // =========================================================================
 // SYNCED LYRIC LINE ITEM (Slot API: Container + Content)
@@ -546,6 +562,7 @@ private fun SyncedLyricLineItem(
     index: Int,
     line: UiLyricLine,
     currentIndexProvider: () -> Int,
+    onClick: (UiLyricLine) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val activeIndex = currentIndexProvider()
@@ -562,12 +579,13 @@ private fun SyncedLyricLineItem(
     )
     val animatedScale = animateFloatAsState(
         targetValue = status.targetScale,
-        animationSpec = mMotion.mediumSpatialSpec(),
+        animationSpec = mMotion.softEffectSpec(),
     )
 
     SyncedLyricLineContainer(
         alphaState = animatedAlpha,
         scaleState = animatedScale,
+        onClick = { onClick(line) },
         modifier = modifier,
     ) {
         SyncedLyricLineContent(
@@ -581,6 +599,7 @@ private fun SyncedLyricLineItem(
 private fun SyncedLyricLineContainer(
     alphaState: State<Float>,
     scaleState: State<Float>,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) =
@@ -593,7 +612,13 @@ private fun SyncedLyricLineContainer(
                 scaleX = scale
                 scaleY = scale
                 transformOrigin = LyricScaleOrigin
-            },
+            }
+            .clip(shape = mShapes.medium)
+            .clickable(onClick = onClick)
+            .padding(
+                horizontal = mDimens.micro4,
+                vertical = mDimens.micro3,
+            ),
         content = content,
     )
 
@@ -766,44 +791,55 @@ private fun FollowLyricsPillContent() {
 private fun LyricsListContainer(
     listState: LazyListState,
     modifier: Modifier = Modifier,
+    verticalSpacing: Dp = mDimens.macro1,
+    contentPadding: PaddingValues = PaddingValues(
+        start = mDimens.macro3,
+        end = mDimens.macro3,
+        top = mDimens.macro4,
+        bottom = LyricsBottomTailPadding,
+    ),
     content: LazyListScope.() -> Unit,
 ) =
     LazyColumn(
         state = listState,
-        verticalArrangement = Arrangement.spacedBy(mDimens.macro1),
-        contentPadding = PaddingValues(
-            start = mDimens.macro3,
-            end = mDimens.macro3,
-            top = mDimens.macro4,
-            bottom = LyricsBottomTailPadding,
-        ),
-        modifier = modifier.lyricsVerticalEdgeFade(),
+        verticalArrangement = Arrangement.spacedBy(verticalSpacing),
+        contentPadding = contentPadding,
+        modifier = modifier.lyricsVerticalEdgeFade(fadeColor = LyricsFadeColor),
         content = content,
     )
 
-private fun Modifier.lyricsVerticalEdgeFade(): Modifier =
-    graphicsLayer {
-        compositingStrategy = CompositingStrategy.Offscreen
-    }.drawWithContent {
+private fun Modifier.lyricsVerticalEdgeFade(
+    fadeColor: Color,
+): Modifier =
+    drawWithContent {
         drawContent()
         val height = size.height
         if (height <= 0f) return@drawWithContent
 
         val topFadePx = TopFadeHeight.toPx().coerceAtMost(height / 3f)
         val bottomFadePx = BottomFadeHeight.toPx().coerceAtMost(height / 3f)
-        val topStop = (topFadePx / height).coerceIn(0f, 0.5f)
-        val bottomStop = (1f - bottomFadePx / height).coerceIn(0.5f, 1f)
+        val transparent = fadeColor.copy(alpha = 0f)
 
         drawRect(
             brush = Brush.verticalGradient(
-                0f to Color.Transparent,
-                topStop to Color.Black,
-                bottomStop to Color.Black,
-                1f to Color.Transparent,
+                0f to fadeColor,
+                1f to transparent,
                 startY = 0f,
+                endY = topFadePx,
+            ),
+            size = Size(width = size.width, height = topFadePx),
+        )
+
+        val bottomStartY = height - bottomFadePx
+        drawRect(
+            brush = Brush.verticalGradient(
+                0f to transparent,
+                1f to fadeColor,
+                startY = bottomStartY,
                 endY = height,
             ),
-            blendMode = BlendMode.DstIn,
+            topLeft = Offset(x = 0f, y = bottomStartY),
+            size = Size(width = size.width, height = bottomFadePx),
         )
     }
 
@@ -860,7 +896,7 @@ private fun LyricsSheetSyncedPreview() =
             lyricsProvider = {
                 UiTrackLyrics.Synced(
                     lines = PreviewSyncedLines,
-                    currentLine = PreviewSyncedLines[3],
+                    currentLineIndex = 3,
                 )
             },
             dispatchIntent = {},

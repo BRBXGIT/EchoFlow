@@ -15,6 +15,8 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 internal interface TrackLyricsDelegate : PlayerIntentDelegate<PlayerIntent.Lyrics>
 
@@ -25,6 +27,7 @@ internal class TrackLyricsDelegateImpl(
 ) : TrackLyricsDelegate {
 
     private var triedLoad = false
+    private var loadJob: Job? = null
     private var syncJob: Job? = null
 
     init {
@@ -40,6 +43,7 @@ internal class TrackLyricsDelegateImpl(
 
     private fun observeTrackChanges() = launchAction(dispatcherDefault) {
         stateFlowMappedByUrn().collectLatest { trackUrn ->
+            loadJob?.cancel()
             syncJob?.cancel()
             triedLoad = false
             if (trackUrn == null) {
@@ -48,28 +52,34 @@ internal class TrackLyricsDelegateImpl(
             }
             if (state.lyricsState.isLyricsSheetVisible) {
                 loadLyrics()
+            } else {
+                reduceLyrics { copy(lyrics = UiTrackLyrics.Loading) }
             }
         }
     }
 
     private fun toggleSheet() {
-        reduceLyrics { copy(isLyricsSheetVisible = !isLyricsSheetVisible) }
-        if (!triedLoad) loadLyrics()
+        val nextVisible = !state.lyricsState.isLyricsSheetVisible
+        reduceLyrics { copy(isLyricsSheetVisible = nextVisible) }
+        if (nextVisible && !triedLoad) loadLyrics()
     }
 
-    private fun loadLyrics() = state.currentTrack?.let { track ->
+    private fun loadLyrics() {
+        val track = state.currentTrack ?: return
+        loadJob?.cancel()
+        syncJob?.cancel()
         triedLoad = true
-        launchAction(dispatcherDefault) {
+        loadJob = launchAction(dispatcherDefault) {
             reduceLyrics { copy(lyrics = UiTrackLyrics.Loading) }
             getTrackLyricsUseCase(
                 trackName = track.title,
                 artistName = track.author.suspendAsString(),
                 durationMs = state.progress.durationMs,
             ) onSuccess { domainLyrics ->
-                reduceLyrics { copy(lyrics = domainLyrics.toUi()) }
-                val lyrics = state.lyricsState.lyrics
-                if (lyrics is UiTrackLyrics.Synced) {
-                    observeCurrentLine(lyrics)
+                val uiLyrics = domainLyrics.toUi(currentPositionMs = state.progress.effectivePositionMs)
+                reduceLyrics { copy(lyrics = uiLyrics) }
+                if (uiLyrics is UiTrackLyrics.Synced) {
+                    observeCurrentLine(uiLyrics)
                 }
             } onError {
                 reduceLyrics { copy(lyrics = UiTrackLyrics.Error) }
@@ -81,20 +91,17 @@ internal class TrackLyricsDelegateImpl(
         syncJob?.cancel()
         syncJob = launchAction(dispatcherDefault) {
             selectFlow { it.progress.effectivePositionMs }
-                .collectLatest { position ->
+                .map { position -> lyrics.lines.indexOfLast { position >= it.startTimeMs } }
+                .distinctUntilChanged()
+                .collect { activeIndex ->
                     reduceLyrics {
-                        val activeLine = lyrics.lines.findLast { position >= it.startTimeMs }
-                        if (activeLine != lyrics.currentLine) {
-                            copy(lyrics = lyrics.copy(currentLine = activeLine))
-                        } else {
-                            this
-                        }
+                        copy(lyrics = lyrics.copy(currentLineIndex = activeIndex))
                     }
                 }
         }
     }
 
-    private fun TrackLyrics.toUi() =
+    private fun TrackLyrics.toUi(currentPositionMs: Long) =
         when (this) {
             TrackLyrics.Instrumental -> UiTrackLyrics.Instrumental
             TrackLyrics.NotFound -> UiTrackLyrics.NotFound
@@ -103,7 +110,7 @@ internal class TrackLyricsDelegateImpl(
                 val uiLines = lines.map { it.toUi() }.toPersistentList()
                 UiTrackLyrics.Synced(
                     lines = uiLines,
-                    currentLine = uiLines.firstOrNull()
+                    currentLineIndex = uiLines.indexOfLast { currentPositionMs >= it.startTimeMs },
                 )
             }
         }
