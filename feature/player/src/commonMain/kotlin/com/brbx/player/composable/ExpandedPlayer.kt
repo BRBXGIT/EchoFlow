@@ -87,6 +87,7 @@ import dev.chiksmedina.solar.bold.videoaudiosound.Play
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipNext
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipPrevious
 import dev.chiksmedina.solar.broken.Arrows
+import dev.chiksmedina.solar.broken.ElectronicDevices
 import dev.chiksmedina.solar.broken.EssentionalUi
 import dev.chiksmedina.solar.broken.Like
 import dev.chiksmedina.solar.broken.List
@@ -94,6 +95,7 @@ import dev.chiksmedina.solar.broken.MessagesConversation
 import dev.chiksmedina.solar.broken.TextFormatting
 import dev.chiksmedina.solar.broken.VideoAudioSound
 import dev.chiksmedina.solar.broken.arrows.AltArrowDown
+import dev.chiksmedina.solar.broken.electronicdevices.HeadphonesRoundSound
 import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import dev.chiksmedina.solar.broken.like.Heart
 import dev.chiksmedina.solar.broken.list.Playlist2
@@ -687,7 +689,7 @@ private fun TopBarActionGroupContent(
     )
 
     SegmentedIconButton(
-        imageVector = BrokenSolar.VideoAudioSound.Soundwave,
+        imageVector = BrokenSolar.ElectronicDevices.HeadphonesRoundSound,
         shape = leftPillShape,
         onClick = onOutputDeviceClick,
         modifier = Modifier.size(width = mDimens.macro8, height = mDimens.macro7),

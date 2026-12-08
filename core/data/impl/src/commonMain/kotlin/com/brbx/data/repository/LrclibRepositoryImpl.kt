@@ -22,13 +22,15 @@ internal class LrclibRepositoryImpl(
 
     private fun LrcTrackDto.toDomain(): TrackLyrics {
         if (instrumental) return TrackLyrics.Instrumental
-        if (syncedLyrics.isNotBlank()) {
-            val parsedLines = parseSyncedLyrics(syncedLyrics)
+        val synced = syncedLyrics
+        if (!synced.isNullOrBlank()) {
+            val parsedLines = parseSyncedLyrics(synced)
             if (parsedLines.isNotEmpty()) {
                 return TrackLyrics.Synced(parsedLines)
             }
         }
-        if (plainLyrics.isNotBlank()) return TrackLyrics.Plain(plainLyrics)
+        val plain = plainLyrics
+        if (!plain.isNullOrBlank()) return TrackLyrics.Plain(plain)
         return TrackLyrics.NotFound
     }
 

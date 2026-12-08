@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
+private const val LyricLineChangeMs = 350L
+
 internal val NoActiveLineIndex = null
 
 internal interface TrackLyricsDelegate : PlayerIntentDelegate<PlayerIntent.Lyrics>
@@ -109,7 +111,7 @@ internal class TrackLyricsDelegateImpl(
     ) = reduceLyrics { copy(lyrics = lyrics, currentLineIndex = activeIndex) }
 
     private fun List<UiLyricLine>.findActiveLineIndex(positionMs: Long): Int =
-        indexOfLast { positionMs >= it.startTimeMs }
+        indexOfLast { positionMs >= it.startTimeMs - LyricLineChangeMs }
 
     private fun TrackLyrics.toUi() =
         when (this) {
