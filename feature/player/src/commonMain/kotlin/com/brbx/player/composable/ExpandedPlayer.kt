@@ -104,7 +104,6 @@ import dev.chiksmedina.solar.broken.textformatting.Text
 import dev.chiksmedina.solar.broken.videoaudiosound.Repeat
 import dev.chiksmedina.solar.broken.videoaudiosound.RepeatOne
 import dev.chiksmedina.solar.broken.videoaudiosound.Shuffle
-import dev.chiksmedina.solar.broken.videoaudiosound.Soundwave
 import echoflow.feature.player.generated.resources.Res
 import echoflow.feature.player.generated.resources.player_now_playing_title
 import org.jetbrains.compose.resources.stringResource
@@ -670,37 +669,10 @@ private fun TopBarActionGroupContainer(
     )
 
 @Composable
-private fun TopBarActionGroupContent(
+internal expect fun TopBarActionGroupContent(
     onOutputDeviceClick: () -> Unit,
     onQueueClick: () -> Unit,
-) {
-    val smallRadius = mShapes.smallRadius
-    val leftPillShape = RoundedCornerShape(
-        topStart = CornerSize(50),
-        bottomStart = CornerSize(50),
-        topEnd = CornerSize(smallRadius),
-        bottomEnd = CornerSize(smallRadius),
-    )
-    val rightPillShape = RoundedCornerShape(
-        topStart = CornerSize(smallRadius),
-        bottomStart = CornerSize(smallRadius),
-        topEnd = CornerSize(50),
-        bottomEnd = CornerSize(50),
-    )
-
-    SegmentedIconButton(
-        imageVector = BrokenSolar.ElectronicDevices.HeadphonesRoundSound,
-        shape = leftPillShape,
-        onClick = onOutputDeviceClick,
-        modifier = Modifier.size(width = mDimens.macro8, height = mDimens.macro7),
-    )
-    SegmentedIconButton(
-        imageVector = BrokenSolar.List.Playlist2,
-        shape = rightPillShape,
-        onClick = onQueueClick,
-        modifier = Modifier.size(width = mDimens.macro8, height = mDimens.macro7),
-    )
-}
+)
 
 // =========================================================================
 // ARTWORK & LIVE COMMENTS OVERLAY
@@ -1778,7 +1750,7 @@ private fun SecondaryToggleSegmentContainer(
 // =========================================================================
 
 @Composable
-private fun SurfaceCircleIconButton(
+internal fun SurfaceCircleIconButton(
     imageVector: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1809,7 +1781,7 @@ private fun SurfaceCircleIconButtonContainer(
 }
 
 @Composable
-private fun SegmentedIconButton(
+internal fun SegmentedIconButton(
     imageVector: ImageVector,
     shape: Shape,
     onClick: () -> Unit,
