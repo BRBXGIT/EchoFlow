@@ -1,5 +1,6 @@
 package com.brbx.player.view_model
 
+import com.brbx.core_common.utils.coerceAt0
 import com.brbx.domain.model.PlaybackTrack
 import com.brbx.domain.model.PlayerControls
 import com.brbx.domain.model.PlayerProgress
@@ -9,11 +10,11 @@ import com.brbx.domain.use_case.IsTrackLikedUseCase
 import com.brbx.feature_common.utils.raw
 import com.brbx.feature_common.utils.resource
 import com.brbx.mvi_core.helpers.bindLatest
+import com.brbx.player.model.formatDuration
 import com.brbx.player.model.ControlsState
 import com.brbx.player.model.LikeState
 import com.brbx.player.model.PlaybackProgress
 import com.brbx.player.model.PlayerTrack
-import com.brbx.player.model.formatDuration
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import kotlinx.collections.immutable.toPersistentList
@@ -99,7 +100,7 @@ internal class PlayerStateObserverImpl(
         )
 
     private fun PlayerProgress.toUi(previousProgress: PlaybackProgress): PlaybackProgress {
-        val safeDurationMs = durationMs.coerceAtLeast(0L)
+        val safeDurationMs = durationMs.coerceAt0()
         val safePositionMs = currentPositionMs.coerceIn(0L, safeDurationMs)
 
         val isSeeking = previousProgress.isSeeking

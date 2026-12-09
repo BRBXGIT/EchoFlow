@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Api
+            implementation(projects.core.common.api)
             implementation(projects.core.domain.api)
             implementation(projects.core.debug.api)
             // Other

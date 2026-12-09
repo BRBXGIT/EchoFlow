@@ -1,17 +1,13 @@
 package com.brbx.player.model
 
-internal fun Long.formatDuration(): String {
-    val totalSeconds = (this / 1000).coerceAtLeast(0L)
+import com.brbx.core_common.utils.coerceAt0
+
+fun Long.formatDuration(): String {
+    val totalSeconds = (this / 1000).coerceAt0()
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
-    return if (hours > 0) {
-        val minStr = minutes.toString().padStart(2, '0')
-        val secStr = seconds.toString().padStart(2, '0')
-        "$hours:$minStr:$secStr"
-    } else {
-        val minStr = minutes.toString().padStart(2, '0')
-        val secStr = seconds.toString().padStart(2, '0')
-        "$minStr:$secStr"
-    }
+    val minStr = minutes.toString().padStart(2, '0')
+    val secStr = seconds.toString().padStart(2, '0')
+    return if (hours > 0) "$hours:$minStr:$secStr" else "$minStr:$secStr"
 }

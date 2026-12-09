@@ -13,6 +13,7 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.brbx.core_common.utils.coerceAt0
 import com.brbx.data.common.toRequestError
 import com.brbx.data.provider.PlayerProvider
 import com.brbx.data.repository.ScAuthRepository

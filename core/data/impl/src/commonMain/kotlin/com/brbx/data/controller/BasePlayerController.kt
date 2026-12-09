@@ -1,5 +1,6 @@
 package com.brbx.data.controller
 
+import com.brbx.core_common.utils.coerceAt0
 import com.brbx.domain.model.PlaybackTrack
 import com.brbx.domain.model.PlayerProgress
 import com.brbx.domain.model.PlayerState
@@ -186,20 +187,16 @@ internal abstract class BasePlayerController(
         )
     }
 
-    protected fun Long.coerceAt0(): Long = coerceAtLeast(0L)
-
-    protected fun Int.coerceAt0(): Int = coerceAtLeast(0)
-
     private fun Long.coerceProgress(durationMs: Long): Long =
         if (durationMs > 0L) coerceIn(0L, durationMs) else coerceAt0()
 
-    private fun List<Track>.shuffledFrom(startIndex: Int): List<Track> =
+    private fun <T> List<T>.shuffledFrom(startIndex: Int): List<T> =
         if (isEmpty() || startIndex !in indices) {
             shuffled()
         } else {
-            val activeTrack = this[startIndex]
+            val activeItem = this[startIndex]
             val remaining = filterIndexed { index, _ -> index != startIndex }.shuffled()
-            listOf(activeTrack) + remaining
+            listOf(activeItem) + remaining
         }
 
     companion object {

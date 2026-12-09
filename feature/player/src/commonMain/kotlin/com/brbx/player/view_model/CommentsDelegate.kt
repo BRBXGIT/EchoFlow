@@ -1,5 +1,6 @@
 package com.brbx.player.view_model
 
+import com.brbx.core_common.utils.coerceAt0
 import com.brbx.domain.model.comment.Comment
 import com.brbx.domain.model.common.onError
 import com.brbx.domain.model.common.onSuccess
@@ -9,12 +10,13 @@ import com.brbx.domain.use_case.GetTrackCommentsUseCase
 import com.brbx.domain.use_case.PostCommentForTrackUseCase
 import com.brbx.feature_common.model.UiPaginationState
 import com.brbx.feature_common.model.toUi
+import com.brbx.feature_common.view_model.selectFlow
 import com.brbx.mvi_core.helpers.launchAction
 import com.brbx.mvi_core.helpers.state
+import com.brbx.player.model.formatDuration
 import com.brbx.player.model.CommentsState
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.UiComment
-import com.brbx.player.model.formatDuration
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -91,7 +93,7 @@ internal class CommentsDelegateImpl(
             postCommentUseCase(
                 trackUrn = urn,
                 comment = comment,
-                timestamp = currentPositionMs.coerceAtLeast(0L),
+                timestamp = currentPositionMs.coerceAt0(),
             ) onError {
                 reduceComments { copy(hasPostCommentError = true) }
             } onSuccess { createdComment ->
