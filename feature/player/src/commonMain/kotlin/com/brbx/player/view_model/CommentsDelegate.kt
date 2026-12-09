@@ -8,7 +8,7 @@ import com.brbx.domain.pagination.Paginator
 import com.brbx.domain.use_case.GetTrackCommentsUseCase
 import com.brbx.domain.use_case.PostCommentForTrackUseCase
 import com.brbx.feature_common.model.UiPaginationState
-import com.brbx.feature_common.model.toTrackItem
+import com.brbx.feature_common.model.toUi
 import com.brbx.mvi_core.helpers.launchAction
 import com.brbx.mvi_core.helpers.state
 import com.brbx.player.model.CommentsState
@@ -443,7 +443,7 @@ internal class CommentsDelegateImpl(
             urn = urn,
             body = body,
             timestamp = timestamp.formatDuration(),
-            user = user.toTrackItem(),
+            user = user.toUi(),
         )
 
     private fun String.extractMentionKey(): String? {

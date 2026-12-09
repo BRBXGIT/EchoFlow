@@ -25,16 +25,16 @@ private fun ScTrackAccess.toUi(): TrackAccess = when (this) {
     ScTrackAccess.Blocked -> TrackAccess.Blocked
 }
 
-fun List<Track>.toTrackItem(): ImmutableList<TrackItem> =
+fun List<Track>.toUi(): ImmutableList<TrackItem> =
     this.map { it.toTrackItem() }.toPersistentList()
 
-fun PaginationState<Track>.toTrackItem(): UiPaginationState<TrackItem> =
-    toTrackItem(itemsMapper = { it.toTrackItem() })
+fun PaginationState<Track>.toUi(): UiPaginationState<TrackItem> =
+    toUi(itemsMapper = { it.toTrackItem() })
 
-fun ItemsCollection<Track>.toTrackItem(): LoadingCollection<TrackItem> =
-    toTrackItem(itemsMapper = { it.toTrackItem() })
+fun ItemsCollection<Track>.toUi(): LoadingCollection<TrackItem> =
+    toUi(itemsMapper = { it.toTrackItem() })
 
-fun User.toTrackItem(): UiUser =
+fun User.toUi(): UiUser =
     UiUser(
         permalink = permalink,
         urn = urn,

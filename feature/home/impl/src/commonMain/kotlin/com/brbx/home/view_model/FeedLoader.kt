@@ -5,7 +5,7 @@ import com.brbx.domain.model.common.onSuccess
 import com.brbx.domain.pagination.Paginator
 import com.brbx.domain.use_case.GetDailyMixUseCase
 import com.brbx.domain.use_case.GetUserRecentlyTracksUseCase
-import com.brbx.feature_common.model.toTrackItem
+import com.brbx.feature_common.model.toUi
 import com.brbx.feature_common.view_model.onErrorWithSnackbar
 import com.brbx.feature_common.view_model.sendRetrySnackbar
 import com.brbx.home.model.HomeIntent
@@ -47,7 +47,7 @@ internal class FeedLoaderImpl(
         reduce { copy(recentlyListened = recentlyListened.copy(isLoading = true)) }
         userRecentlyTracksUseCase() onSuccess { tracks ->
             tracksStore.recent = tracks.collection
-            reduce { copy(recentlyListened = tracks.toTrackItem()) }
+            reduce { copy(recentlyListened = tracks.toUi()) }
             reduce { copy(recentlyListened = recentlyListened.copy(isLoading = false)) }
         } onErrorWithSnackbar {
             loadRecently()
@@ -63,7 +63,7 @@ internal class FeedLoaderImpl(
                 this
             } else {
                 tracksStore.dailyMix = paginator
-                copy(dailyMix = paged.toTrackItem())
+                copy(dailyMix = paged.toUi())
             }
         }
     }

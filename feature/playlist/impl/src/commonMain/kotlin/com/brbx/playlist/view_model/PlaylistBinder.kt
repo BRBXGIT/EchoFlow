@@ -3,7 +3,7 @@ package com.brbx.playlist.view_model
 import com.brbx.domain.model.common.Track
 import com.brbx.domain.pagination.Paginator
 import com.brbx.feature_common.model.UiPaginationState
-import com.brbx.feature_common.model.toTrackItem
+import com.brbx.feature_common.model.toUi
 import com.brbx.mvi_core.helpers.bindLatest
 import com.brbx.mvi_core.helpers.reduce
 import com.brbx.playlist.Playlist
@@ -26,12 +26,12 @@ internal class PlaylistBinderImpl(
             is Playlist.Paged -> {
                 playlist.paginator.addToStoreAsPaged()
                 playlist.paginator.state.bindLatest { paged ->
-                    copy(tracks = paged.toTrackItem(), title = playlist.title)
+                    copy(tracks = paged.toUi(), title = playlist.title)
                 }
             }
             is Playlist.ReadyList -> {
                 val emptyPagination = UiPaginationState(
-                    items = playlist.tracks.toTrackItem(),
+                    items = playlist.tracks.toUi(),
                     endReached = true,
                 )
                 addToStoreAsList(tracks = playlist.tracks)

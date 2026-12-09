@@ -33,7 +33,7 @@ fun UiPaginationState<*>.toPaginatedLazyColumnState(): PaginatedLazyColumnState 
         errorRes = error?.asRes(),
     )
 
-fun <T, R> PaginationState<T>.toTrackItem(itemsMapper: (T) -> R): UiPaginationState<R> =
+fun <T, R> PaginationState<T>.toUi(itemsMapper: (T) -> R): UiPaginationState<R> =
     UiPaginationState(
         items = items.map(transform = itemsMapper).toPersistentList(),
         error = error,
