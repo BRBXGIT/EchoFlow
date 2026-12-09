@@ -1,6 +1,5 @@
 package com.brbx.onboarding.composable
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -16,23 +15,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowScreenPreview
+import com.brbx.design_system.components.components.EchoFlowIconBox
 import com.brbx.design_system.components.utils.rememberIsLargeScreen
 import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mColors
@@ -294,87 +289,69 @@ private fun IconsCollage(
             .aspectRatio(1f)
             .padding(all = mDimens.macro8)
     ) {
-        CollageIconWrapper(
+        EchoFlowIconBox(
             icon = collage.topStart,
             shape = mShapes.medium,
             containerColor = mColors.secondaryContainer,
             contentColor = mColors.onSecondaryContainer,
+            iconSize = 32.dp,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .offset(x = mDimens.micro8, y = mDimens.macro4)
                 .graphicsLayer { rotationZ = -12f }
-                .size(64.dp)
+                .size(64.dp),
         )
 
-        CollageIconWrapper(
+        EchoFlowIconBox(
             icon = collage.topEnd,
             shape = mShapes.large,
             containerColor = mColors.tertiaryContainer,
             contentColor = mColors.onTertiaryContainer,
+            iconSize = 32.dp,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(x = -mDimens.micro8, y = mDimens.micro8)
                 .graphicsLayer { rotationZ = 15f }
-                .size(72.dp)
+                .size(72.dp),
         )
 
-        CollageIconWrapper(
+        EchoFlowIconBox(
             icon = collage.bottomStart,
             shape = mShapes.small,
             containerColor = mColors.surfaceVariant,
             contentColor = mColors.onSurfaceVariant,
+            iconSize = 32.dp,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .offset(x = mDimens.macro2, y = -mDimens.micro8)
                 .graphicsLayer { rotationZ = -10f }
-                .size(56.dp)
+                .size(56.dp),
         )
 
-        CollageIconWrapper(
+        EchoFlowIconBox(
             icon = collage.bottomEnd,
             shape = CircleShape,
             containerColor = mColors.primary,
             contentColor = mColors.onPrimary,
+            iconSize = 32.dp,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .offset(x = -mDimens.macro4, y = -mDimens.macro2)
                 .graphicsLayer { rotationZ = 8f }
-                .size(64.dp)
+                .size(64.dp),
         )
 
-        CollageIconWrapper(
+        EchoFlowIconBox(
             icon = collage.center,
             shape = mShapes.extraLarge,
             containerColor = mColors.primaryContainer,
             contentColor = mColors.onPrimaryContainer,
+            iconSize = 56.dp,
             modifier = Modifier
                 .align(Alignment.Center)
                 .size(120.dp),
-            iconSize = 56.dp,
         )
     }
-
-@Composable
-private fun CollageIconWrapper(
-    icon: ImageVector,
-    shape: Shape,
-    containerColor: Color,
-    contentColor: Color,
-    modifier: Modifier = Modifier,
-    iconSize: Dp = 32.dp
-) =
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier.background(color = containerColor, shape = shape)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(iconSize)
-        )
-    }
-
 
 @Composable
 @EchoFlowScreenPreview

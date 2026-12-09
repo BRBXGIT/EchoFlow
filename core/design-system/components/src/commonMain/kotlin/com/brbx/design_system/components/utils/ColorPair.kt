@@ -1,10 +1,10 @@
-package com.brbx.player.composable
+package com.brbx.design_system.components.utils
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 @Immutable
-internal data class ColorPair(
+data class ColorPair(
     val container: Color,
     val content: Color,
 )

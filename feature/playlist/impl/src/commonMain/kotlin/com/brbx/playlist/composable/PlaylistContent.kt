@@ -44,6 +44,7 @@ import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
 import com.brbx.design_system.components.utils.rememberWith
+import com.brbx.design_system.components.utils.plusVertical
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mShapes
@@ -89,10 +90,7 @@ internal fun PlaylistContent(
         verticalArrangement = Arrangement.spacedBy(mDimens.micro2),
         onLoadNext = { dispatchIntent(PlaylistIntent.Load.LoadNext) },
         onRetry = { dispatchIntent(PlaylistIntent.Load.Refresh) },
-        contentPadding = PaddingValues(
-            top = mDimens.micro8 + scaffoldPadding.calculateTopPadding(),
-            bottom = mDimens.micro8 + scaffoldPadding.calculateBottomPadding(),
-        ),
+        contentPadding = scaffoldPadding.plusVertical(mDimens.micro8),
     ) {
         playlistContent(
             currentPlayingUrn = currentPlayingTrackUrn,

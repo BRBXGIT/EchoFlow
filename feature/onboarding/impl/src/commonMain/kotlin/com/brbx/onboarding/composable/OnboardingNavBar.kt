@@ -15,10 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.components.components.EchoFlowIconButton
+import com.brbx.design_system.components.utils.scrollToNext
+import com.brbx.design_system.components.utils.scrollToPrevious
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mShapes
-import com.brbx.onboarding.utils.scrollToNext
-import com.brbx.onboarding.utils.scrollToPrevious
 import dev.chiksmedina.solar.OutlineSolar
 import dev.chiksmedina.solar.outline.Arrows
 import dev.chiksmedina.solar.outline.arrows.ArrowLeft

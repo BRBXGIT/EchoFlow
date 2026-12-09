@@ -21,11 +21,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -63,8 +61,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
@@ -77,6 +73,7 @@ import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.EchoFlowEmptyPlaceholder
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
+import com.brbx.design_system.components.components.EchoFlowShapedIconButton
 import com.brbx.design_system.components.components.EchoFlowSheet
 import com.brbx.design_system.components.components.EchoFlowSheetAdaptiveContainer
 import com.brbx.design_system.components.components.EllipsedText
@@ -84,6 +81,8 @@ import com.brbx.design_system.components.containers.PaginatedContentState
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.containers.SlideUpVisibility
 import com.brbx.design_system.components.containers.toContentState
+import com.brbx.design_system.components.utils.ClearFocusOnImeHideEffect
+import com.brbx.design_system.components.utils.ColorPair
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberWith
 import com.brbx.design_system.theme.mColors
@@ -303,25 +302,6 @@ private fun PaginatedContentState.shouldShowTextField(): Boolean =
         PaginatedContentState.Error -> false
         PaginatedContentState.Content -> true
     }
-
-@Composable
-private fun ClearFocusOnImeHideEffect() {
-    val density = LocalDensity.current
-    val focusManager = LocalFocusManager.current
-    val imeInsets = WindowInsets.ime
-
-    LaunchedEffect(imeInsets, density) {
-        var wasImeVisible = false
-        snapshotFlow { imeInsets.getBottom(density) > 0 }
-            .distinctUntilChanged()
-            .collect { isImeVisible ->
-                if (wasImeVisible && !isImeVisible) {
-                    focusManager.clearFocus()
-                }
-                wasImeVisible = isImeVisible
-            }
-    }
-}
 
 // =========================================================================
 // COMMENTS LIST SECTION
@@ -1178,38 +1158,14 @@ private fun SendButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    SendButtonContainer(onClick, modifier) {
-        SendButtonContent()
-    }
-
-@Composable
-private fun SendButtonContainer(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val colors = SendButtonColors
-    Box(
+    EchoFlowShapedIconButton(
+        icon = BrokenSolar.ArrowsAction.ArrowToTopLeft,
+        onClick = onClick,
+        colors = SendButtonColors,
+        iconSize = mDimens.macro1,
         modifier = modifier
             .padding(start = mDimens.micro4)
-            .size(mDimens.macro6)
-            .clip(CircleShape)
-            .background(colors.container)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides colors.content) {
-            content()
-        }
-    }
-}
-
-@Composable
-private fun SendButtonContent() =
-    EchoFlowIcon(
-        imageVector = BrokenSolar.ArrowsAction.ArrowToTopLeft,
-        tint = LocalContentColor.current,
-        modifier = Modifier.size(mDimens.macro1),
+            .size(mDimens.macro6),
     )
 
 // =========================================================================

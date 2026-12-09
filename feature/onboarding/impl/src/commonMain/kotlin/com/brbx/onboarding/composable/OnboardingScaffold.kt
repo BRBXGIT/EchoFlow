@@ -5,13 +5,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.EchoFlowScaffold
+import com.brbx.design_system.components.utils.rememberSnackbarHost
 import com.brbx.design_system.theme.mColors
 import com.brbx.feature_common.composable.HandleEchoFlowEffects
 import com.brbx.feature_common.view_model.EchoFlowEffect
@@ -31,7 +30,7 @@ internal fun <T> OnboardingScaffoldInternal(
     effects: SharedFlow<EchoFlowEffect>,
     onPageAction: (OnboardingPage<T>) -> Unit,
 ) {
-    val snackbarHost = remember { SnackbarHostState() }
+    val snackbarHost = rememberSnackbarHost()
     HandleEchoFlowEffects(effects, snackbarHost)
 
     val pages = state.pages

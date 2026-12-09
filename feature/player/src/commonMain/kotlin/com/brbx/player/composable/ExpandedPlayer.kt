@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -49,10 +48,12 @@ import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
+import com.brbx.design_system.components.components.EchoFlowShapedIconButton
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.MarqueeText
 import com.brbx.design_system.components.components.WavySlider
 import com.brbx.design_system.components.containers.WaterfallContent
+import com.brbx.design_system.components.utils.ColorPair
 import com.brbx.design_system.components.utils.asColorProducer
 import com.brbx.design_system.components.utils.rememberColorProducer
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
@@ -87,18 +88,14 @@ import dev.chiksmedina.solar.bold.videoaudiosound.Play
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipNext
 import dev.chiksmedina.solar.bold.videoaudiosound.SkipPrevious
 import dev.chiksmedina.solar.broken.Arrows
-import dev.chiksmedina.solar.broken.ElectronicDevices
 import dev.chiksmedina.solar.broken.EssentionalUi
 import dev.chiksmedina.solar.broken.Like
-import dev.chiksmedina.solar.broken.List
 import dev.chiksmedina.solar.broken.MessagesConversation
 import dev.chiksmedina.solar.broken.TextFormatting
 import dev.chiksmedina.solar.broken.VideoAudioSound
 import dev.chiksmedina.solar.broken.arrows.AltArrowDown
-import dev.chiksmedina.solar.broken.electronicdevices.HeadphonesRoundSound
 import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import dev.chiksmedina.solar.broken.like.Heart
-import dev.chiksmedina.solar.broken.list.Playlist2
 import dev.chiksmedina.solar.broken.messagesconversation.ChatRoundLine
 import dev.chiksmedina.solar.broken.textformatting.Text
 import dev.chiksmedina.solar.broken.videoaudiosound.Repeat
@@ -1755,30 +1752,13 @@ internal fun SurfaceCircleIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    SurfaceCircleIconButtonContainer(onClick, modifier) {
-        IconContent { imageVector }
-    }
-
-@Composable
-private fun SurfaceCircleIconButtonContainer(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val colors = SurfaceButtonColors
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(mDimens.macro7)
-            .clip(CircleShape)
-            .background(colors.container)
-            .clickable(onClick = onClick),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides colors.content) {
-            content()
-        }
-    }
-}
+    EchoFlowShapedIconButton(
+        icon = imageVector,
+        onClick = onClick,
+        colors = SurfaceButtonColors,
+        iconSize = mDimens.macro1,
+        modifier = modifier.size(mDimens.macro7),
+    )
 
 @Composable
 internal fun SegmentedIconButton(
@@ -1787,34 +1767,14 @@ internal fun SegmentedIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    SegmentedIconButtonContainer(
-        shape = shape,
+    EchoFlowShapedIconButton(
+        icon = imageVector,
         onClick = onClick,
+        colors = SurfaceButtonColors,
+        shape = shape,
+        iconSize = mDimens.macro1,
         modifier = modifier,
-    ) {
-        IconContent { imageVector }
-    }
-
-@Composable
-private fun SegmentedIconButtonContainer(
-    shape: Shape,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val colors = SurfaceButtonColors
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .clip(shape)
-            .background(colors.container)
-            .clickable(onClick = onClick),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides colors.content) {
-            content()
-        }
-    }
-}
+    )
 
 @Composable
 private fun IconContent(icon: () -> ImageVector) =

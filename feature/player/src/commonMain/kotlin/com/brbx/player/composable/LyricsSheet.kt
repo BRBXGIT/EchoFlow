@@ -45,10 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -67,9 +64,11 @@ import com.brbx.design_system.components.components.EchoFlowLoadingPlaceholder
 import com.brbx.design_system.components.components.EchoFlowSheet
 import com.brbx.design_system.components.components.EchoFlowSheetAdaptiveContainer
 import com.brbx.design_system.components.containers.SlideUpVisibility
+import com.brbx.design_system.components.utils.ColorPair
 import com.brbx.design_system.components.utils.rememberColorProducer
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberWith
+import com.brbx.design_system.components.utils.verticalEdgeFade
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -823,44 +822,13 @@ private fun LyricsListContainer(
         state = listState,
         verticalArrangement = Arrangement.spacedBy(verticalSpacing),
         contentPadding = contentPadding,
-        modifier = modifier.lyricsVerticalEdgeFade(fadeColor = LyricsFadeColor),
+        modifier = modifier.verticalEdgeFade(
+            fadeColor = LyricsFadeColor,
+            topFadeHeight = TopFadeHeight,
+            bottomFadeHeight = BottomFadeHeight,
+        ),
         content = content,
     )
-
-private fun Modifier.lyricsVerticalEdgeFade(
-    fadeColor: Color,
-): Modifier =
-    drawWithContent {
-        drawContent()
-        val height = size.height
-        if (height <= 0f) return@drawWithContent
-
-        val topFadePx = TopFadeHeight.toPx().coerceAtMost(height / 3f)
-        val bottomFadePx = BottomFadeHeight.toPx().coerceAtMost(height / 3f)
-        val transparent = fadeColor.copy(alpha = 0f)
-
-        drawRect(
-            brush = Brush.verticalGradient(
-                0f to fadeColor,
-                1f to transparent,
-                startY = 0f,
-                endY = topFadePx,
-            ),
-            size = Size(width = size.width, height = topFadePx),
-        )
-
-        val bottomStartY = height - bottomFadePx
-        drawRect(
-            brush = Brush.verticalGradient(
-                0f to transparent,
-                1f to fadeColor,
-                startY = bottomStartY,
-                endY = height,
-            ),
-            topLeft = Offset(x = 0f, y = bottomStartY),
-            size = Size(width = size.width, height = bottomFadePx),
-        )
-    }
 
 @Composable
 private fun LyricLineText(

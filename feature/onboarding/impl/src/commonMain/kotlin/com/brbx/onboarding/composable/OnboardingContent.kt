@@ -8,10 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.brbx.debug.compose.EchoFlowScreenPreview
+import com.brbx.design_system.components.utils.scrollToNext
 import com.brbx.design_system.theme.mDimens
 import com.brbx.onboarding.model.OnboardingPage
 import com.brbx.onboarding.model.createGreetingPage
-import com.brbx.onboarding.utils.scrollToNext
 import kotlinx.coroutines.launch
 
 @Composable

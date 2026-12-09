@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import com.brbx.debug.compose.EchoFlowScreenPreview
+import com.brbx.design_system.components.utils.calculatePageOffset
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mMotion
 import kotlin.math.absoluteValue
@@ -46,10 +47,6 @@ internal fun OnboardingPager(
             content(page)
         }
     }
-
-private fun PagerState.calculatePageOffset(page: Int): Float {
-    return (currentPage - page) + currentPageOffsetFraction
-}
 
 @Composable
 @EchoFlowScreenPreview

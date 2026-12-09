@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import com.brbx.debug.compose.EchoFlowScreenPreview
 import com.brbx.design_system.components.components.TrackAccess
 import com.brbx.design_system.components.components.TrackItem
+import com.brbx.design_system.components.utils.plusVertical
 import com.brbx.design_system.theme.mDimens
 import com.brbx.home.model.HomeIntent
 import kotlinx.collections.immutable.ImmutableList
@@ -26,10 +27,7 @@ internal fun HomeContent(
 ) =
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(mDimens.micro8),
-        contentPadding = PaddingValues(
-            top = mDimens.micro8 + scaffoldPadding.calculateTopPadding(),
-            bottom = mDimens.micro8 + scaffoldPadding.calculateBottomPadding(),
-        ),
+        contentPadding = scaffoldPadding.plusVertical(mDimens.micro8),
         modifier = modifier,
     ) {
         dailyMixTracks(dailyMixLoading, dailyMixTracks, recentlyPosters, dispatchIntent)

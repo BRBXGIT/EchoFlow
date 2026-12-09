@@ -3,7 +3,6 @@ package com.brbx.player.composable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -23,8 +22,11 @@ import androidx.compose.ui.text.font.FontWeight
 import com.brbx.debug.compose.EchoFlowPreview
 import com.brbx.design_system.components.components.EchoFlowIcon
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
+import com.brbx.design_system.components.components.EchoFlowShapedIconButton
+import com.brbx.design_system.components.components.EchoFlowShapedIconButtonContainer
 import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.MarqueeText
+import com.brbx.design_system.components.utils.ColorPair
 import com.brbx.design_system.components.utils.rememberColorProducer
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.components.utils.rememberWith
@@ -199,17 +201,11 @@ private fun PlayPauseButtonContainer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) =
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(mDimens.macro6)
-            .clip(CircleShape)
-            .background(mColors.primary)
-            .clickable(onClick = onClick),
+    EchoFlowShapedIconButtonContainer(
+        onClick = onClick,
+        modifier = modifier.size(mDimens.macro6),
     ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onPrimary) {
-            content()
-        }
+        content()
     }
 
 @Composable
@@ -254,39 +250,16 @@ private fun MediaIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    MediaIconButtonContainer(onClick, modifier) {
-        MediaIconButtonContent(imageVector = imageVector)
-    }
-
-@Composable
-private fun MediaIconButtonContainer(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) =
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(mDimens.macro4)
-            .clip(CircleShape)
-            .background(mColors.onPrimary)
-            .clickable(onClick = onClick),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides mColors.onPrimaryContainer) {
-            content()
-        }
-    }
-
-@Composable
-private fun MediaIconButtonContent(
-    imageVector: ImageVector,
-) =
-    EchoFlowIcon(
-        imageVector = imageVector,
-        tint = LocalContentColor.current,
-        modifier = Modifier
-            .size(mDimens.micro8)
-            .padding(mDimens.micro1),
+    EchoFlowShapedIconButton(
+        icon = imageVector,
+        onClick = onClick,
+        colors = ColorPair(
+            container = mColors.onPrimary,
+            content = mColors.onPrimaryContainer,
+        ),
+        iconSize = mDimens.micro8,
+        iconPadding = mDimens.micro1,
+        modifier = modifier.size(mDimens.macro4),
     )
 
 @EchoFlowPreview

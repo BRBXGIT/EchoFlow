@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -34,11 +35,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brbx.debug.compose.EchoFlowPreview
-import com.brbx.design_system.components.components.EchoFlowIcon
+import com.brbx.design_system.components.components.EchoFlowPlaceholder
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSectionCard
 import com.brbx.design_system.components.components.TrackAccess
@@ -439,63 +439,15 @@ private fun ShowFullPlaylistButton(
 private fun MixEmptyState(
     modifier: Modifier = Modifier,
 ) =
-    MixEmptyStateContainer(modifier = modifier) {
-        MixEmptyStateContent()
-    }
-
-@Composable
-private fun MixEmptyStateContainer(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) =
-    Box(
-        modifier = modifier
-            .height(height = 356.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = mDimens.macro2),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(space = mDimens.micro4),
-            content = content,
-        )
-    }
-
-@Composable
-private fun MixEmptyStateContent(
-    title: String = stringResource(Res.string.daily_mix_empty_title),
-    description: String = stringResource(Res.string.daily_mix_empty_description),
-) {
-    Box(
-        modifier = Modifier
-            .size(size = 56.dp)
-            .background(
-                color = mColors.primaryContainer,
-                shape = CircleShape,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        EchoFlowIcon(
-            imageVector = BrokenSolar.ElectronicDevices.TurntableMusicNote,
-            tint = mColors.onPrimaryContainer,
-            modifier = Modifier.size(size = mDimens.macro3),
-        )
-    }
-
-    Text(
-        text = title,
-        style = mTypography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        color = mColors.onSurface,
-        textAlign = TextAlign.Center,
+    EchoFlowPlaceholder(
+        icon = BrokenSolar.ElectronicDevices.TurntableMusicNote,
+        title = stringResource(Res.string.daily_mix_empty_title),
+        description = stringResource(Res.string.daily_mix_empty_description),
+        iconTint = mColors.onPrimaryContainer,
+        iconContainerColor = mColors.primaryContainer,
+        contentPadding = PaddingValues(horizontal = mDimens.macro2),
+        modifier = modifier.height(height = 356.dp),
     )
-
-    Text(
-        text = description,
-        style = mTypography.bodyMedium,
-        color = mColors.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-}
 
 @Composable
 private fun MixShimmerLoading(
