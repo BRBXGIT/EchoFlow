@@ -9,6 +9,7 @@ import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.enums.PlaybackStatus
 import com.brbx.domain.model.enums.RequestError
 import com.brbx.domain.model.enums.isPlaying
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -22,11 +23,12 @@ internal class JvmPlayerController(
     dispatcherMainImmediate: CoroutineDispatcher,
 ) : BasePlayerController(dispatcherMainImmediate) {
 
-    private lateinit var player: MediaPlayer
+    @Volatile
+    private var readyPlayer: MediaPlayer? = null
+    private val playerDeferred = CompletableDeferred<MediaPlayer>()
 
     private var playbackJob: Job? = null
     private var hasRetriedPlaybackError: Boolean = false
-    private var isListenerAttached: Boolean = false
 
     private val playerListener = object : MediaPlayerEventAdapter() {
         override fun playing(mediaPlayer: MediaPlayer) {
@@ -65,31 +67,27 @@ internal class JvmPlayerController(
 
     // --- Playback Commands ---
 
-    override fun pause() =
-        player.controls().setPause(true)
+    override fun pause() = withPlayer {
+        controls().setPause(true)
+    }
 
-    override fun resume() = when (player.status().state()) {
-        State.PAUSED -> player.controls().play()
-        State.PLAYING -> Unit
-        State.ENDED, State.STOPPED, State.NOTHING_SPECIAL, State.ERROR, null -> {
-            if (currentQueue.isNotEmpty()) {
-                val index = if (currentTrackIndex in currentQueue.indices) currentTrackIndex else 0
-                playTrackAtIndex(index = index, fromStart = true)
-            } else {
-                Unit
-            }
+    override fun resume() = withPlayer {
+        when (status().state()) {
+            State.PAUSED -> controls().play()
+            State.PLAYING -> Unit
+            State.ENDED, State.STOPPED, State.NOTHING_SPECIAL, State.ERROR, null -> resumeFromQueue()
+            else -> controls().play()
         }
-        else -> player.controls().play()
     }
 
     override fun getCurrentPositionMs(): Long =
-        player.status().time().coerceAt0()
+        readyPlayer?.status()?.time()?.coerceAt0() ?: 0L
 
-    override fun seekTo(positionMs: Long) =
-        positionMs.coerceAt0().let { pos ->
-            player.controls().setTime(pos)
-            updatePosition(positionMs = pos)
-        }
+    override fun seekTo(positionMs: Long) {
+        val pos = positionMs.coerceAt0()
+        updatePosition(positionMs = pos)
+        withPlayer { controls().setTime(pos) }
+    }
 
     override fun skipToNext() {
         val nextIndex = currentTrackIndex + 1
@@ -111,41 +109,53 @@ internal class JvmPlayerController(
 
     // --- Queue Commands ---
 
-    override fun onTrackAdded(track: Track, insertIndex: Int) {
-        val state = player.status().state()
-        if (
-            currentQueue.size == 1 ||
-            state == State.ENDED ||
-            state == State.STOPPED ||
-            state == State.NOTHING_SPECIAL
-        ) {
+    override fun onTrackAdded(track: Track, insertIndex: Int) = withPlayer {
+        if (playbackJob?.isActive == true) return@withPlayer
+        if (shouldAutoPlayOnTrackAdded(state = status().state())) {
             playTrackAtIndex(insertIndex)
         }
     }
 
     override fun clearQueue() {
         playbackJob?.cancel()
-        player.controls().stop()
         super.clearQueue()
+        withPlayer {
+            if (currentQueue.isEmpty()) controls().stop()
+        }
     }
 
     override fun initializeQueue(tracks: List<Track>, startIndex: Int) =
         playTrackAtIndex(startIndex)
 
+    // --- Player Setup ---
+
+    private fun setupPlayer() = scope.launch {
+        val mediaPlayer = playerProvider.getPlayer()
+        readyPlayer = mediaPlayer
+        mediaPlayer.events().addMediaPlayerEventListener(playerListener)
+        if (currentQueue.isEmpty()) {
+            updatePlaybackStatus(player = mediaPlayer)
+        }
+        playerDeferred.complete(mediaPlayer)
+    }
+
+    private fun withPlayer(action: MediaPlayer.() -> Unit) {
+        scope.launch { playerDeferred.await().action() }
+    }
+
     // --- Internal Playback & Error Handling ---
 
-    private fun setupPlayer() =
-        scope.launch {
-            val mediaPlayer = playerProvider.getPlayer()
-            if (!isListenerAttached) {
-                mediaPlayer.events().addMediaPlayerEventListener(playerListener)
-                isListenerAttached = true
-            }
-            player = mediaPlayer
-            if (currentQueue.isEmpty()) {
-                updatePlaybackStatus()
-            }
-        }
+    private fun resumeFromQueue() {
+        if (currentQueue.isEmpty()) return
+        val index = if (currentTrackIndex in currentQueue.indices) currentTrackIndex else 0
+        playTrackAtIndex(index = index, fromStart = true)
+    }
+
+    private fun shouldAutoPlayOnTrackAdded(state: State?): Boolean =
+        currentQueue.size == 1 ||
+            state == State.ENDED ||
+            state == State.STOPPED ||
+            state == State.NOTHING_SPECIAL
 
     private fun handleTrackFinished() {
         val nextIndex = currentTrackIndex + 1
@@ -190,7 +200,7 @@ internal class JvmPlayerController(
                     }
                 },
                 onSuccess = { media ->
-                    player.media().play(media.url, *media.options.toTypedArray())
+                    playerDeferred.await().media().play(media.url, *media.options.toTypedArray())
                 },
             )
         }
@@ -212,15 +222,15 @@ internal class JvmPlayerController(
             }
         }
 
-    private fun updatePlaybackStatus() {
-        val status = resolvePlaybackStatus()
+    private fun updatePlaybackStatus(player: MediaPlayer) {
+        val status = resolvePlaybackStatus(player)
         handlePlayStateChange(
             isPlaying = status.isPlaying(),
             status = status,
         )
     }
 
-    private fun resolvePlaybackStatus(): PlaybackStatus = when (player.status().state()) {
+    private fun resolvePlaybackStatus(player: MediaPlayer): PlaybackStatus = when (player.status().state()) {
         State.PLAYING -> PlaybackStatus.Playing
         State.PAUSED -> PlaybackStatus.Stopped
         else -> PlaybackStatus.Idle
