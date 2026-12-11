@@ -1,10 +1,12 @@
 plugins {
     // Kotlin library
     alias(libs.plugins.echoflow.kotlin.library)
-    // Auth config
-    alias(libs.plugins.echoflow.auth.config)
     // Serialization
     alias(libs.plugins.kotlin.serialization)
+    // Auth config
+    alias(libs.plugins.echoflow.auth.config)
+    // Top level config
+    alias(libs.plugins.echoflow.top.level.config)
 }
 
 dependencies {

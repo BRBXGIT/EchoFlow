@@ -4,7 +4,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.brbx.build_logic" // TODO Change example to brbx
+group = "com.brbx.build_logic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
