@@ -1,8 +1,6 @@
 plugins {
     // Kmp library
     alias(libs.plugins.echoflow.kmp.library)
-    // Auth config
-    alias(libs.plugins.echoflow.auth.config)
 }
 
 kotlin {
@@ -15,6 +13,7 @@ kotlin {
             // Api
             implementation(projects.core.localServer.api)
             implementation(projects.core.common.api)
+            implementation(projects.core.network.api)
 
             // Libs
             implementation(libs.ktor.server.core)

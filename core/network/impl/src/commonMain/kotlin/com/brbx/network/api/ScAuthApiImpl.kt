@@ -1,13 +1,14 @@
 package com.brbx.network.api
 
-import com.brbx.core.network.impl.ScAuthConfig
+import com.brbx.core.network.api.ScAuthConfig
 import com.brbx.network.client.ScAuthApiClientProvider
+import com.brbx.network.constants.ScOAuthContract
 import com.brbx.network.model.auth.ScAuthRequestDto
 import com.brbx.network.model.auth.ScAuthResponseDto
+import com.brbx.network.utils.parametersOfNotNull
 import io.ktor.client.call.body
 import io.ktor.client.request.forms.submitForm
 import io.ktor.http.Parameters
-import com.brbx.network.utils.parametersOfNotNull
 
 internal class ScAuthApiImpl(
     private val clientProvider: ScAuthApiClientProvider,
@@ -21,27 +22,23 @@ internal class ScAuthApiImpl(
 
     private suspend fun postTokenForm(parameters: Parameters): ScAuthResponseDto =
         clientProvider.client.submitForm(
-            url = TokenEndpoint,
+            url = ScOAuthContract.TokenEndpoint,
             formParameters = parameters,
         ).body()
 
     private fun ScAuthRequestDto.toFormParameters(): Parameters = parametersOfNotNull(
-        "code" to code,
-        "code_verifier" to codeVerifier,
-        "client_id" to clientId,
-        "client_secret" to clientSecret,
-        "redirect_uri" to redirectUri,
-        "grant_type" to grantType,
+        ScOAuthContract.ParamCode to code,
+        ScOAuthContract.ParamCodeVerifier to codeVerifier,
+        ScOAuthContract.ParamClientId to clientId,
+        ScOAuthContract.ParamClientSecret to clientSecret,
+        ScOAuthContract.ParamRedirectUri to redirectUri,
+        ScOAuthContract.ParamGrantType to grantType,
     )
 
     private fun refreshForm(refreshToken: String): Parameters = parametersOfNotNull(
-        "grant_type" to ScAuthConfig.refreshGrantType,
-        "client_id" to ScAuthConfig.clientId,
-        "client_secret" to ScAuthConfig.clientSecret,
-        "refresh_token" to refreshToken,
+        ScOAuthContract.ParamGrantType to ScOAuthContract.GrantTypeRefreshToken,
+        ScOAuthContract.ParamClientId to ScAuthConfig.clientId,
+        ScOAuthContract.ParamClientSecret to ScAuthConfig.clientSecret,
+        ScOAuthContract.ParamRefreshToken to refreshToken,
     )
-
-    private companion object {
-        const val TokenEndpoint = "oauth/token"
-    }
 }

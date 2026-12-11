@@ -7,11 +7,15 @@ import org.gradle.api.Action
 
 internal fun Project.configureBuildConfig(
     generatedClassName: String = "BuildConfig",
+    internalVisibility: Boolean = false,
     block: Action<in BuildConfigExtension>,
 ) {
     extensions.configure(BuildConfigExtension::class.java) {
         packageName.set(project.moduleNamespace)
         className.set(generatedClassName)
+        useKotlinOutput {
+            this.internalVisibility = internalVisibility
+        }
         block.execute(this)
     }
 }
@@ -26,5 +30,4 @@ internal fun Project.configureLocalProperties(): Properties {
 }
 
 internal fun Properties.getOrEmpty(key: String): String =
-    this.getProperty(key)
-        ?: System.getenv(key) ?: ""
+    (this.getProperty(key) ?: System.getenv(key) ?: "").trim()

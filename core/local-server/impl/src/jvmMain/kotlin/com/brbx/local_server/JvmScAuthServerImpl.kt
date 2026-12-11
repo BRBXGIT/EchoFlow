@@ -1,6 +1,6 @@
 package com.brbx.local_server
 
-import com.brbx.core.local_server.impl.ScAuthConfig
+import com.brbx.network.constants.ScAuthRedirects
 import io.ktor.server.cio.CIO
 import io.ktor.server.cio.CIOApplicationEngine
 import io.ktor.server.engine.EmbeddedServer
@@ -29,23 +29,21 @@ internal class JvmScAuthServerImpl : JvmScAuthServer {
     private fun bindServer(
         onDataReceived: (url: String) -> Unit,
     ): EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration> =
-        ScAuthConfig.jvmPort?.let { port ->
-            embeddedServer(factory = CIO, port = port) {
-                routing {
-                    get(path = ScAuthConfig.jvmPath) {
-                        val url = call.url()
-                        if (url.isNotEmpty()) {
-                            call.respondText("Done! You can close this tab and open app.")
-                            onDataReceived(url)
-                            stopServerWithDelay()
-                        } else {
-                            call.respondText("Something went wrong please retry.")
-                            stopServerWithDelay()
-                        }
+        embeddedServer(factory = CIO, port = ScAuthRedirects.JvmPort) {
+            routing {
+                get(path = ScAuthRedirects.JvmPath) {
+                    val url = call.url()
+                    if (url.isNotEmpty()) {
+                        call.respondText("Done! You can close this tab and open app.")
+                        onDataReceived(url)
+                        stopServerWithDelay()
+                    } else {
+                        call.respondText("Something went wrong please retry.")
+                        stopServerWithDelay()
                     }
                 }
             }
-        } ?: error("Port cannot be null")
+        }
 
     private suspend fun stopServerWithDelay() {
         val currentServer = server

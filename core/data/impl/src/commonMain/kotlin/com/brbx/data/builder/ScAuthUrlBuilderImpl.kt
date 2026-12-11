@@ -1,6 +1,8 @@
 package com.brbx.data.builder
 
-import com.brbx.core.data.impl.ScAuthConfig
+import com.brbx.core.network.api.ScAuthConfig
+import com.brbx.network.constants.ScAuthRedirects
+import com.brbx.network.constants.ScOAuthContract
 
 internal expect fun ScAuthUrlBuilderImpl.platformState(state: String): String
 
@@ -31,27 +33,17 @@ internal class ScAuthUrlBuilderImpl(
         currentState = platformState(state)
 
         buildString {
-            append(ScAuthConfig.authBasePath)
-            append("?$PARAM_CLIENT_ID=${ScAuthConfig.clientId}")
-            append("&$PARAM_REDIRECT_URI=${ScAuthConfig.androidRedirectUri}")
-            append("&$PARAM_RESPONSE_TYPE=$VALUE_RESPONSE_TYPE_CODE")
-            append("&$PARAM_CODE_CHALLENGE_METHOD=$VALUE_CODE_CHALLENGE_METHOD")
-            append("&$PARAM_CODE_CHALLENGE=$codeChallenge")
-            append("&$PARAM_STATE=$currentState")
+            append(ScOAuthContract.AuthorizeUrl)
+            append("?${ScOAuthContract.ParamClientId}=${ScAuthConfig.clientId}")
+            append("&${ScOAuthContract.ParamRedirectUri}=${ScAuthRedirects.AndroidRedirectUri}")
+            append("&${ScOAuthContract.ParamResponseType}=${ScOAuthContract.ResponseTypeCode}")
+            append("&${ScOAuthContract.ParamCodeChallengeMethod}=${ScOAuthContract.CodeChallengeMethodS256}")
+            append("&${ScOAuthContract.ParamCodeChallenge}=$codeChallenge")
+            append("&${ScOAuthContract.ParamState}=$currentState")
         }
     }
 
     private companion object {
-        const val PARAM_CLIENT_ID = "client_id"
-        const val PARAM_REDIRECT_URI = "redirect_uri"
-        const val PARAM_RESPONSE_TYPE = "response_type"
-        const val PARAM_CODE_CHALLENGE_METHOD = "code_challenge_method"
-        const val PARAM_CODE_CHALLENGE = "code_challenge"
-        const val PARAM_STATE = "state"
-
-        const val VALUE_RESPONSE_TYPE_CODE = "code"
-        const val VALUE_CODE_CHALLENGE_METHOD = "S256"
-
         const val VERIFIER_LENGTH = 64
     }
 }
