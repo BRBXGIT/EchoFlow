@@ -14,6 +14,12 @@ import echoflow.core.design_system.theme.generated.resources.gsans_variable
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.FontResource
 
+internal object FontVariationAxes {
+    const val Weight = "wght"
+    const val Width = "wdth"
+    const val Roundness = "ROND"
+}
+
 internal const val GoogleRond = 100f
 internal const val DefaultWidth = 100f
 internal val Weights = (100..900 step 100).map(transform = ::FontWeight)
@@ -35,7 +41,7 @@ internal fun rememberVariableFonts(
         add(FontVariation.weight(value = variationWeight))
         if (includeRoundnessAndWidth) {
             add(FontVariation.width(value = width))
-            add(FontVariation.Setting(name = "ROND", value = GoogleRond))
+            add(FontVariation.Setting(name = FontVariationAxes.Roundness, value = GoogleRond))
         }
     }
     Font(

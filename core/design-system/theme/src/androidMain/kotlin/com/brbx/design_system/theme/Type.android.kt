@@ -90,13 +90,13 @@ private object EchoFlowFallbackTypefaceLoader : AndroidFont.TypefaceLoader {
                 context = context,
                 uri = echoFont.primaryUri,
                 weight = weight,
-                variationSettings = "'wght' $weight, 'wdth' $DefaultWidth, 'ROND' $GoogleRond",
+                variationSettings = "'${FontVariationAxes.Weight}' $weight, '${FontVariationAxes.Width}' $DefaultWidth, '${FontVariationAxes.Roundness}' $GoogleRond",
             )
             val fallback = buildPlatformFont(
                 context = context,
                 uri = echoFont.fallbackUri,
                 weight = weight,
-                variationSettings = "'wght' ${weight.coerceIn(GSansWeightRange)}",
+                variationSettings = "'${FontVariationAxes.Weight}' ${weight.coerceIn(GSansWeightRange)}",
             )
             Typeface.CustomFallbackBuilder(PlatformFontFamily.Builder(primary).build())
                 .addCustomFallback(PlatformFontFamily.Builder(fallback).build())

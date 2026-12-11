@@ -44,15 +44,15 @@ internal class PlayerProviderImpl(
         check(!isClosed) { "PlayerProvider has been closed" }
 
         val libVlcDir = checkNotNull(findLibVlcDirectory()) {
-            "Cannot find LibVLC directory with binaries. Searched from ${System.getProperty("user.dir")}"
+            "Cannot find LibVLC directory with binaries. Searched from ${System.getProperty(UserDirProperty)}"
         }
 
         val absolutePath = libVlcDir.absolutePath
-        val pluginsPath = File(libVlcDir, "plugins").absolutePath
+        val pluginsPath = File(libVlcDir, PluginsDirName).absolutePath
 
-        NativeLibrary.addSearchPath("libvlc", absolutePath)
-        NativeLibrary.addSearchPath("libvlccore", absolutePath)
-        System.setProperty("jna.library.path", absolutePath)
+        NativeLibrary.addSearchPath(NativeLibVlc, absolutePath)
+        NativeLibrary.addSearchPath(NativeLibVlcCore, absolutePath)
+        System.setProperty(JnaLibraryPathProperty, absolutePath)
 
         val factory = MediaPlayerFactory(
             null as NativeDiscovery?,
@@ -84,13 +84,35 @@ internal class PlayerProviderImpl(
     }
 
     private fun findLibVlcDirectory(): File? {
-        val relativePaths = listOf("jvm-app/libvlc", "libvlc")
+        System.getProperty(ComposeResourcesDirProperty)
+            ?.let { resourcesDir -> File(resourcesDir, DirName) }
+            ?.takeIf { it.isDirectory }
+            ?.let { return it }
 
-        relativePaths.map(::File).firstOrNull { it.isDirectory }?.let { return it }
+        SearchRelativePaths
+            .map(::File)
+            .firstOrNull { it.isDirectory }
+            ?.let { return it }
 
-        return generateSequence(File(System.getProperty("user.dir", ".")).canonicalFile) { it.parentFile }
+        return generateSequence(File(System.getProperty(UserDirProperty, ".")).canonicalFile) { it.parentFile }
             .firstNotNullOfOrNull { dir ->
-                relativePaths.map { File(dir, it) }.firstOrNull { it.isDirectory }
+                SearchRelativePaths
+                    .map { File(dir, it) }
+                    .firstOrNull { it.isDirectory }
             }
+    }
+
+    private companion object LibVlcConfig {
+        const val DirName = "libvlc"
+        const val PluginsDirName = "plugins"
+        const val ModuleRelativeDir = "jvm-app/$DirName"
+        val SearchRelativePaths = listOf(ModuleRelativeDir, DirName)
+
+        const val NativeLibVlc = "libvlc"
+        const val NativeLibVlcCore = "libvlccore"
+
+        const val JnaLibraryPathProperty = "jna.library.path"
+        const val ComposeResourcesDirProperty = "compose.application.resources.dir"
+        const val UserDirProperty = "user.dir"
     }
 }

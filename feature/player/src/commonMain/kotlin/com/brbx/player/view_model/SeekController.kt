@@ -7,6 +7,7 @@ import com.brbx.mvi_core.helpers.state
 import com.brbx.player.model.PlayerIntent
 import com.brbx.player.model.SeekWith
 import com.brbx.player.model.formatDuration
+import com.brbx.player.model.parseDurationToMs
 
 internal interface SeekController : PlayerIntentDelegate<PlayerIntent.Seek>
 
@@ -106,18 +107,4 @@ internal class SeekControllerImpl(
             )
         }
     }
-}
-
-private fun String.parseDurationToMs(): Long? {
-    val parts = trim().split(':')
-    if (parts.size !in 2..3) return null
-
-    var totalSeconds = 0L
-    for (i in parts.indices) {
-        val value = parts[i].toLongOrNull() ?: return null
-        val isHours = parts.size == 3 && i == 0
-        if (value < 0L || (!isHours && value >= 60L)) return null
-        totalSeconds = totalSeconds * 60L + value
-    }
-    return totalSeconds * 1000L
 }

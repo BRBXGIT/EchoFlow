@@ -82,10 +82,7 @@ internal class PlayerFactoryImpl(
         dataSpec: DataSpec,
         onStreamError: (RequestError) -> Unit,
     ): DataSpec {
-        val uri = dataSpec.uri
-        if (uri.scheme != PlaybackSessionContract.TrackScheme) return dataSpec
-
-        val urn = uri.toString().substringAfter("://")
+        val urn = PlaybackSessionContract.extractTrackUrn(dataSpec.uri) ?: return dataSpec
         return runBlocking {
             streamsLoader.load(urn).fold(
                 onSuccess = { url -> dataSpec.withUri(url.toUri()) },

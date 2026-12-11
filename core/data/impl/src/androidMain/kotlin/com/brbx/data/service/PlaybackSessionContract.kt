@@ -1,5 +1,6 @@
 package com.brbx.data.service
 
+import android.net.Uri
 import android.os.Bundle
 import com.brbx.domain.model.enums.RequestError
 
@@ -7,7 +8,15 @@ internal object PlaybackSessionContract {
     const val TrackScheme = "echoflow-track"
     const val ErrorExtraKey = "com.brbx.echoflow.extra.REQUEST_ERROR"
 
-    fun trackUriString(urn: String): String = "$TrackScheme://$urn"
+    private const val SchemeSeparator = "://"
+
+    fun trackUriString(urn: String): String = "$TrackScheme$SchemeSeparator$urn"
+
+    fun extractTrackUrn(uri: Uri): String? = uri
+        .takeIf { it.scheme == TrackScheme }
+        ?.toString()
+        ?.substringAfter(SchemeSeparator)
+        ?.takeIf { it.isNotBlank() }
 }
 
 internal fun RequestError?.toSessionExtras(): Bundle = Bundle().apply {

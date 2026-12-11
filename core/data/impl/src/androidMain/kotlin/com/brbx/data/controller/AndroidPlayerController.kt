@@ -11,6 +11,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.brbx.core.data.impl.R
 import com.brbx.core_common.utils.coerceAt0
 import com.brbx.data.service.PlaybackService
 import com.brbx.data.service.PlaybackSessionContract
@@ -317,7 +318,7 @@ internal class AndroidPlayerController(
         val trackUri = PlaybackSessionContract.trackUriString(urn).toUri()
         val metadata = MediaMetadata.Builder()
             .setTitle(title)
-            .setArtist(user?.name ?: "unknown")
+            .setArtist(user?.name ?: context.getString(R.string.unknown_artist_label))
             .setArtworkUri(
                 (highResArtworkUrl ?: artworkUrl)
                     ?.takeIf { it.isNotBlank() }
