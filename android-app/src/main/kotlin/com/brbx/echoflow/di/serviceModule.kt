@@ -1,7 +1,7 @@
-package com.brbx.data.di
+package com.brbx.echoflow.di
 
 import com.brbx.data.service.MediaServiceIntentProvider
-import com.brbx.data.service.MediaServiceIntentProviderImpl
+import com.brbx.echoflow.MediaServiceIntentProviderImpl
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.module

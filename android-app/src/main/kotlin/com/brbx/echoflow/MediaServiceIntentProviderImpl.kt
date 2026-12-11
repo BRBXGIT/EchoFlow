@@ -1,20 +1,18 @@
-package com.brbx.data.service
+package com.brbx.echoflow
 
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-
-internal interface MediaServiceIntentProvider {
-    fun provideSessionActivityIntent(): PendingIntent
-}
+import com.brbx.data.service.MediaServiceIntentProvider
 
 internal class MediaServiceIntentProviderImpl(
     private val context: Context,
 ) : MediaServiceIntentProvider {
 
     override fun provideSessionActivityIntent(): PendingIntent {
-        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            ?: Intent(context, Class.forName(MAIN_ACTIVITY_CLASS_NAME))
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
 
         return PendingIntent.getActivity(
             context,
@@ -22,9 +20,5 @@ internal class MediaServiceIntentProviderImpl(
             intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-    }
-
-    private companion object {
-        const val MAIN_ACTIVITY_CLASS_NAME = "com.brbx.echoflow.MainActivity"
     }
 }
