@@ -6,6 +6,8 @@ plugins {
 }
 
 dependencies {
+    // Api
+    implementation(projects.core.data.api)
     // Impl
     implementation(projects.core.data.impl)
     implementation(projects.core.designSystem.theme)

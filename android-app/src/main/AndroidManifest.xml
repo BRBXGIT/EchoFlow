@@ -36,7 +36,7 @@
         </activity>
 
         <service
-            android:name="com.brbx.data.controller.PlaybackService"
+            android:name="com.brbx.data.service.PlaybackService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="true">
             <intent-filter>
