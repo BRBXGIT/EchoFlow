@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brbx.common_app.composable.NavSuite
 import com.brbx.common_app.model.AppEffect
@@ -20,8 +19,6 @@ import com.brbx.player.composable.EchoFlowPlayerOverlay
 import com.brbx.player.composable.rememberPlayerSheetState
 import com.brbx.player.view_model.PlayerViewModel
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.serialization.modules.SerializersModule
-import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -29,12 +26,13 @@ fun EchoFlowApp(deeplink: String?) {
     val appViewModel = koinViewModel<AppViewModel>()
     val appState by appViewModel.state.collectAsStateWithLifecycle()
     val startKey = appState.startKey(deeplink) ?: return
+    val serializers = appState.serializers ?: return
 
     val playerViewModel = koinViewModel<PlayerViewModel>()
     val playerSheetState = rememberPlayerSheetState()
 
     val navigator = rememberNavigator(
-        serializers = rememberSerializers(),
+        serializers = serializers,
         startKey = startKey,
     )
 
@@ -93,13 +91,3 @@ private fun HandleAppEffects(
             }
         }
     }
-
-@Composable
-private fun rememberSerializers(): SerializersModule {
-    val serializers = getKoin().getAll<SerializersModule>() // TODO Maybe move logic with TopLevelDestinations here
-    return remember(key1 = serializers) {
-        SerializersModule {
-            serializers.forEach { include(module = it) }
-        }
-    }
-}

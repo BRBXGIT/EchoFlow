@@ -1,7 +1,6 @@
 package com.brbx.common_app.view_model
 
 import com.brbx.common_app.model.AppEffect
-import com.brbx.common_app.model.AppIntent
 import com.brbx.domain.model.enums.UserAuthState
 import com.brbx.domain.use_case.GetUserAuthStateUseCase
 import com.brbx.feature_common.view_model.EchoFlowEffect
@@ -13,7 +12,7 @@ import com.brbx.mvi_core.helpers.postScreenEffect
 import com.brbx.navigation.EchoFlowNavKey
 import com.brbx.onboarding.OnboardingRoute
 
-internal interface AuthStateDelegate : AppViewModelDelegate<AppIntent.AuthState>
+internal interface AuthStateDelegate : AppMviDelegate
 
 internal class AuthStateDelegateImpl(
     override val mviScope: AppMviScope,
@@ -23,13 +22,6 @@ internal class AuthStateDelegateImpl(
     init {
         bindAuthState()
         observeAuthState()
-    }
-
-    override fun invoke(intent: AppIntent.AuthState) {
-        when (intent) {
-            AppIntent.AuthState.BindAuthState -> bindAuthState()
-            AppIntent.AuthState.ObserveAuthState -> observeAuthState()
-        }
     }
 
     private fun bindAuthState() = getUserAuthStateUseCase() bindLatest { copy(authState = it) }

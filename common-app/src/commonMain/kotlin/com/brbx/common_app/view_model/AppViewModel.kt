@@ -12,12 +12,10 @@ internal class AppViewModel : EchoFlowViewModel<AppState, AppIntent, AppEffect>(
     initialState = AppState(),
 ) {
     private val authStateDelegate by injectDelegate<AuthStateDelegate>()
+    private val serializersLoader by injectDelegate<SerializersLoader>()
 
-    init { authStateDelegate }
-
-    override fun dispatchIntent(intent: AppIntent) {
-        when (intent) {
-            is AppIntent.AuthState -> authStateDelegate(intent)
-        }
+    init {
+        authStateDelegate
+        serializersLoader
     }
 }
