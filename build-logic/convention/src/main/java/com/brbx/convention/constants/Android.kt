@@ -6,6 +6,8 @@ internal object Android {
     const val TargetSdk = CompileSdk
 
     const val VersionCode = 1
-    const val VersionName = "1.0"
-    const val ApplicationId = "com.brbx.echoflow"
+    const val VersionName = EchoFlow.Version
+    const val ApplicationId = EchoFlow.ApplicationId
+
+    const val PlaceholderAppName = "appName"
 }

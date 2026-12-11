@@ -3,6 +3,7 @@ package com.brbx.convention
 import com.android.build.api.dsl.ApplicationExtension
 import com.brbx.convention.config.moduleNamespace
 import com.brbx.convention.constants.Android
+import com.brbx.convention.constants.EchoFlow
 import com.brbx.convention.constants.Java
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -48,6 +49,8 @@ internal class AndroidAppConventionPlugin : Plugin<Project> {
             versionName = Android.VersionName
             minSdk = Android.MinSdk
             compileSdk = Android.CompileSdk
+
+            manifestPlaceholders[Android.PlaceholderAppName] = EchoFlow.DisplayName
         }
     }
 

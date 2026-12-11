@@ -1,8 +1,6 @@
 plugins {
     // Kmp library
     alias(libs.plugins.echoflow.kmp.library)
-    // Top level config
-    alias(libs.plugins.echoflow.top.level.config)
 }
 
 kotlin {
