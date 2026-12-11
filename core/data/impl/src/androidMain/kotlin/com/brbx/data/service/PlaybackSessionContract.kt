@@ -2,7 +2,7 @@ package com.brbx.data.service
 
 import android.net.Uri
 import android.os.Bundle
-import com.brbx.core.common.api.TopLevelConfig
+import com.brbx.core.data.impl.TopLevelConfig
 import com.brbx.domain.model.enums.RequestError
 
 internal object PlaybackSessionContract {

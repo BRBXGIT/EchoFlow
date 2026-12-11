@@ -1,6 +1,6 @@
 package com.brbx.network.api
 
-import com.brbx.core.network.api.ScAuthConfig
+import com.brbx.core.network.impl.ScAuthConfig
 import com.brbx.network.client.ScAuthApiClientProvider
 import com.brbx.network.constants.ScOAuthContract
 import com.brbx.network.model.auth.ScAuthRequestDto

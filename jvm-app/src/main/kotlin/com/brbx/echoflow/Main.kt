@@ -45,7 +45,7 @@ import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mShapes
 import com.brbx.design_system.theme.mTypography
-import com.brbx.core.common.api.TopLevelConfig
+import com.brbx.jvm_app.TopLevelConfig
 import dev.chiksmedina.solar.BrokenSolar
 import dev.chiksmedina.solar.broken.DesignTools
 import dev.chiksmedina.solar.broken.EssentionalUi

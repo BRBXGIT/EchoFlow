@@ -1,6 +1,6 @@
 package com.brbx.data.builder
 
-import com.brbx.core.network.api.ScAuthConfig
+import com.brbx.core.data.impl.ScAuthConfig
 import com.brbx.network.constants.ScAuthRedirects
 import com.brbx.network.constants.ScOAuthContract
 
