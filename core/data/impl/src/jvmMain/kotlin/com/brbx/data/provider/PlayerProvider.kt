@@ -1,6 +1,6 @@
 package com.brbx.data.provider
 
-import com.brbx.data.common.NetworkConstants
+import com.brbx.network.constants.NetworkConstants
 import com.sun.jna.NativeLibrary
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex

@@ -1,14 +1,15 @@
 package com.brbx.data.resolver
 
-import com.brbx.data.common.NetworkConstants
 import com.brbx.data.datasource.ScAuthTokenSource
 import com.brbx.data.loader.TrackStreamsLoader
 import com.brbx.data.repository.ScAuthRepository
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.fold
-import com.brbx.domain.model.common. success
+import com.brbx.domain.model.common.success
 import com.brbx.domain.model.enums.RequestError
+import com.brbx.network.constants.NetworkConstants
+import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
@@ -64,7 +65,7 @@ internal class VlcMediaResolverImpl(
 
         val options = buildList {
             if (!token.isNullOrBlank()) {
-                add(":http-custom-headers=${NetworkConstants.AuthHeader}: ${NetworkConstants.bearerAuth(token)}\r\n")
+                add(":http-custom-headers=${HttpHeaders.Authorization}: ${NetworkConstants.bearerAuth(token)}\r\n")
             }
             if (startTimeMs > 0L) {
                 add(":start-time=${startTimeMs / 1000}")

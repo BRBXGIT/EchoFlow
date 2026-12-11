@@ -11,12 +11,13 @@ import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import com.brbx.data.common.NetworkConstants
 import com.brbx.data.datasource.ScAuthTokenSource
 import com.brbx.data.loader.TrackStreamsLoader
 import com.brbx.data.service.PlaybackSessionContract
 import com.brbx.domain.model.common.fold
 import com.brbx.domain.model.enums.RequestError
+import com.brbx.network.constants.NetworkConstants
+import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -51,7 +52,8 @@ internal class PlayerFactoryImpl(
                 tokensSource.tokens.filterNotNull().first().access
             }
             val request = chain.request().newBuilder()
-                .header(NetworkConstants.AuthHeader, NetworkConstants.bearerAuth(token))
+                .header(HttpHeaders.UserAgent, NetworkConstants.UserAgent)
+                .header(HttpHeaders.Authorization, NetworkConstants.bearerAuth(token))
                 .build()
             chain.proceed(request)
         }

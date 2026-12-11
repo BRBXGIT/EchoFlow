@@ -1,10 +1,13 @@
 package com.brbx.data.resolver
 
-import com.brbx.data.common.NetworkConstants
 import com.brbx.domain.model.common.RequestResult
 import com.brbx.domain.model.common.failure
 import com.brbx.domain.model.common.success
 import com.brbx.domain.model.enums.RequestError
+import com.brbx.network.constants.NetworkConstants
+import com.brbx.network.constants.NetworkHosts
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -44,12 +47,12 @@ internal class UrlRedirectResolverImpl(
     private fun executeStep(url: String, token: String?): RequestResult<String> = runCatching {
         val connection = (URI.create(url).toURL().openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = false
-            requestMethod = NetworkConstants.GetMethod
+            requestMethod = HttpMethod.Get.value
             connectTimeout = HTTP_TIMEOUT_MS
             readTimeout = HTTP_TIMEOUT_MS
-            setRequestProperty(NetworkConstants.UserAgentHeader, NetworkConstants.UserAgent)
+            setRequestProperty(HttpHeaders.UserAgent, NetworkConstants.UserAgent)
             if (!token.isNullOrBlank()) {
-                setRequestProperty(NetworkConstants.AuthHeader, NetworkConstants.bearerAuth(token))
+                setRequestProperty(HttpHeaders.Authorization, NetworkConstants.bearerAuth(token))
             }
         }
 
@@ -57,7 +60,7 @@ internal class UrlRedirectResolverImpl(
             when (connection.responseCode) {
                 HttpURLConnection.HTTP_UNAUTHORIZED -> failure(RequestError.Unauthorized)
                 in 300..399 -> {
-                    val location = connection.getHeaderField("Location")
+                    val location = connection.getHeaderField(HttpHeaders.Location)
                     success(if (!location.isNullOrBlank()) location else url)
                 }
                 else -> success(url)
@@ -68,7 +71,7 @@ internal class UrlRedirectResolverImpl(
     }.getOrElse { failure(RequestError.Internet) }
 
     private fun String.isSoundCloudApiDomain(): Boolean =
-        contains(NetworkConstants.SoundcloudV1ApiEndDomain)
+        contains(NetworkHosts.SoundCloudApiHost)
 
     private companion object {
         private const val HTTP_TIMEOUT_MS = 5000

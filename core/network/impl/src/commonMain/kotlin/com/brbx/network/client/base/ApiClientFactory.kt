@@ -1,6 +1,7 @@
 package com.brbx.network.client.base
 
 import com.brbx.debug.logger.logD
+import com.brbx.network.constants.NetworkConstants
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.okhttp.OkHttp
@@ -16,8 +17,6 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import java.util.concurrent.TimeUnit
 
-// TODO Synchronize UserAgents
-private const val UserAgent = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 private const val DefaultTimeout = 30L
 
 private val networkJson = Json {
@@ -45,7 +44,7 @@ internal fun setupApiClient(
             }
             install(plugin = DefaultRequest) {
                 url(urlString = baseUrl)
-                header(HttpHeaders.UserAgent, UserAgent)
+                header(HttpHeaders.UserAgent, NetworkConstants.UserAgent)
             }
             install(plugin = ContentNegotiation) {
                 json(json = networkJson)

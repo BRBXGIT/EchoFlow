@@ -3,6 +3,7 @@ package com.brbx.network.client
 import com.brbx.network.api.ScAuthApi
 import com.brbx.network.client.base.BaseApiClientProvider
 import com.brbx.network.client.base.setupApiClient
+import com.brbx.network.constants.NetworkHosts
 import com.brbx.network.handler.AuthResponseHandler
 import com.brbx.network.model.auth.ScAuthTokensDto
 import com.brbx.network.storage.ScAuthTokenStorage
@@ -17,7 +18,7 @@ internal class ScApiClientProviderImpl(
     private val handler: AuthResponseHandler,
     private val scAuthApi: ScAuthApi,
 ) : ScApiClientProvider {
-    override val client by setupApiClient(BaseUrl) {
+    override val client by setupApiClient(NetworkHosts.SoundCloudApiBaseUrl) {
         install(plugin = Auth) {
             bearer {
                 loadTokens {
@@ -42,9 +43,5 @@ internal class ScApiClientProviderImpl(
                 }
             }
         }
-    }
-
-    private companion object {
-        const val BaseUrl: String = "https://api.soundcloud.com/"
     }
 }
