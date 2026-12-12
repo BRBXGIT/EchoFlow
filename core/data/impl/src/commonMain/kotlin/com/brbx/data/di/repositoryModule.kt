@@ -12,6 +12,8 @@ import com.brbx.data.repository.ScUserFeedRepository
 import com.brbx.data.repository.ScUserFeedRepositoryImpl
 import com.brbx.data.repository.ScUserHistoryRepository
 import com.brbx.data.repository.ScUserHistoryRepositoryImpl
+import com.brbx.data.repository.ScUserProfileRepository
+import com.brbx.data.repository.ScUserProfileRepositoryImpl
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -22,5 +24,6 @@ internal val repositoryModule = module {
     singleOf(::ScUserFeedRepositoryImpl) bind ScUserFeedRepository::class
     singleOf(::ScTrackLikesRepositoryImpl) bind ScTrackLikesRepository::class
     singleOf(::ScTrackCommentsRepositoryImpl) bind ScTrackCommentsRepository::class
+    singleOf(::ScUserProfileRepositoryImpl) bind ScUserProfileRepository::class
     singleOf(::LrclibRepositoryImpl) bind LrclibRepository::class
 }
