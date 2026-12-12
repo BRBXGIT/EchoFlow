@@ -11,5 +11,5 @@ val LocalScaffoldPadding = compositionLocalOf { PaddingValues(0.dp) }
 
 val LocalScaffoldWindowInsets = compositionLocalOf { WindowInsets(0, 0, 0, 0) }
 
-val currentScaffoldPadding @Composable @ReadOnlyComposable get() = LocalScaffoldPadding.current
+val currentScaffoldPadding @Composable @ReadOnlyComposable get() = LocalScaffoldPadding.current // TODO Maybe remove
 val currentScaffoldWindowInsets @Composable @ReadOnlyComposable get() = LocalScaffoldWindowInsets.current
