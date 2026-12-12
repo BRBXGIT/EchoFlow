@@ -78,7 +78,6 @@ data class TrackItem(
 )
 
 private const val CommonAlpha = 0.7f
-private const val PreviewBadgePlayingBgAlpha = 0.16f
 
 private val PlayingCorner = 100.dp
 private val ItemHorizontalPadding: Dp
@@ -258,7 +257,14 @@ private fun TrackItemContent(
                 horizontalArrangement = Arrangement.spacedBy(space = mDimens.micro4),
             ) {
                 if (isPreview) {
-                    TrackPreviewBadge(isPlaying = isPlaying)
+                    EchoFlowBadge(
+                        text = stringResource(resource = DesignComponentsRes.string.track_preview_label),
+                        colors = if (isPlaying) {
+                            EchoFlowBadgeDefaults.onPrimaryContainerColors
+                        } else {
+                            EchoFlowBadgeDefaults.defaultColors
+                        },
+                    )
                 }
 
                 if (isPlaying) {
@@ -270,42 +276,6 @@ private fun TrackItemContent(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun TrackPreviewBadge(
-    isPlaying: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val targetBg = if (isPlaying) {
-        mColors.onPrimaryContainer.copy(alpha = PreviewBadgePlayingBgAlpha)
-    } else {
-        mColors.secondaryContainer
-    }
-    val targetContent = if (isPlaying) mColors.onPrimaryContainer else mColors.onSecondaryContainer
-
-    val badgeBgState = colorState(targetBg)
-    val badgeContentState = colorState(targetContent)
-    val contentColorProducer = remember(badgeContentState) { badgeContentState.asColorProducer() }
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .clip(shape = CircleShape)
-            .drawBehind {
-                drawRect(color = badgeBgState.value)
-            }
-            .padding(
-                horizontal = mDimens.micro4,
-                vertical = mDimens.micro1,
-            ),
-    ) {
-        EllipsedText(
-            text = stringResource(resource = DesignComponentsRes.string.track_preview_label),
-            style = mTypography.labelSmall.copy(fontWeight = FontWeight.Medium),
-            color = contentColorProducer,
-        )
     }
 }
 

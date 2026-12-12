@@ -2,6 +2,7 @@
     <!-- Track -->
     <string name="unknown_artist_label">Неизвестный артист</string>
     <string name="track_preview_label">Превью</string>
+    <string name="track_preview_short_label">P</string>
 
     <!-- Playlist -->
     <string name="playlist_play_button_label">Слушать</string>

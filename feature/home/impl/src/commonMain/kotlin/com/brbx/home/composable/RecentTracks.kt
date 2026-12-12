@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.brbx.debug.compose.EchoFlowPreview
+import com.brbx.design_system.components.components.EchoFlowBadge
+import com.brbx.design_system.components.components.EchoFlowBadgeDefaults
 import com.brbx.design_system.components.components.EchoFlowFilledTonalIconButton
 import com.brbx.design_system.components.components.EchoFlowRemoteImage
 import com.brbx.design_system.components.components.EchoFlowSectionCard
@@ -62,6 +65,7 @@ import dev.chiksmedina.solar.BrokenSolar
 import dev.chiksmedina.solar.broken.Arrows
 import dev.chiksmedina.solar.broken.arrows.AltArrowRight
 import echoflow.core.design_system.components.generated.resources.DesignComponentsRes
+import echoflow.core.design_system.components.generated.resources.track_preview_short_label
 import echoflow.core.design_system.components.generated.resources.unknown_artist_label
 import echoflow.feature.home.impl.generated.resources.Res
 import echoflow.feature.home.impl.generated.resources.recent_tracks_empty_label
@@ -81,6 +85,13 @@ private val ItemPosterSize
 private val ItemShapeCornerSize
     @Composable @ReadOnlyComposable get() = mShapes.smallRadius
 private val ItemPosterShape = CircleShape
+private val PreviewBadgeMinSize: Dp
+    @Composable @ReadOnlyComposable get() = mDimens.micro8
+private val PreviewBadgePadding: PaddingValues
+    @Composable @ReadOnlyComposable get() = PaddingValues(
+        horizontal = mDimens.micro2,
+        vertical = mDimens.zero,
+    )
 
 private const val RecentTracksKey = "RecentTracksKey"
 
@@ -290,7 +301,6 @@ private fun calculateTrackContentWidth(key: Any): Dp {
     return widthDp.dp
 }
 
-// TODO Add preview badge
 @Composable
 private fun RecentTrackItem(
     track: TrackItem,
@@ -305,6 +315,7 @@ private fun RecentTrackItem(
     ) {
         RecentTrackItemContent(
             isPlaying = isPlaying,
+            isPreview = track.access == TrackAccess.Preview,
             poster = track.poster,
             title = track.title,
             artist = track.artist ?: stringResource(resource = DesignComponentsRes.string.unknown_artist_label),
@@ -357,6 +368,7 @@ private fun colorState(targetValue: Color): State<Color> =
 @Composable
 private fun RecentTrackItemContent(
     isPlaying: Boolean,
+    isPreview: Boolean,
     poster: String?,
     title: String,
     artist: String,
@@ -379,6 +391,8 @@ private fun RecentTrackItemContent(
         )
 
         RecentTrackLabels(
+            isPlaying = isPlaying,
+            isPreview = isPreview,
             title = title,
             artist = artist,
             colorProducer = colorProducer,
@@ -388,6 +402,8 @@ private fun RecentTrackItemContent(
 
 @Composable
 private fun RecentTrackLabels(
+    isPlaying: Boolean,
+    isPreview: Boolean,
     title: String,
     artist: String,
     colorProducer: ColorProducer,
@@ -405,11 +421,34 @@ private fun RecentTrackLabels(
             color = colorProducer,
         )
         val descriptionColor = colorProducer.rememberWithAlpha(0.7f)
-        EllipsedText(
-            text = artist,
-            style = mTypography.labelMedium,
-            color = descriptionColor,
-        )
+        if (isPreview) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(space = mDimens.micro2),
+            ) {
+                val colors = if (isPlaying) EchoFlowBadgeDefaults.onPrimaryContainerColors else EchoFlowBadgeDefaults.defaultColors
+                EchoFlowBadge(
+                    colors = colors,
+                    text = stringResource(resource = DesignComponentsRes.string.track_preview_short_label),
+                    contentPadding = PreviewBadgePadding,
+                    modifier = Modifier.defaultMinSize(
+                        minWidth = PreviewBadgeMinSize,
+                        minHeight = PreviewBadgeMinSize,
+                    ),
+                )
+                EllipsedText(
+                    text = artist,
+                    style = mTypography.labelMedium,
+                    color = descriptionColor,
+                )
+            }
+        } else {
+            EllipsedText(
+                text = artist,
+                style = mTypography.labelMedium,
+                color = descriptionColor,
+            )
+        }
     }
 }
 
@@ -471,17 +510,31 @@ private fun RecentTrackItemShimmerContent(
 @Composable
 @EchoFlowPreview
 private fun RecentTrackItemPreview() =
-    Row(horizontalArrangement = Arrangement.spacedBy(mDimens.micro4)) {
-        RecentTrackItem(
-            isPlaying = false,
-            track = TrackItem(urn = "soundcloud:tracks:1", poster = null, title = "143 ways to lose yourself", artist = null, access = TrackAccess.Playable),
-            onClick = {},
-        )
-        RecentTrackItem(
-            isPlaying = true,
-            track = TrackItem(urn = "soundcloud:tracks:2", poster = null, title = "Over the Horizon", artist = "Samsung", access = TrackAccess.Playable),
-            onClick = {},
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(mDimens.micro4)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(mDimens.micro4)) {
+            RecentTrackItem(
+                isPlaying = false,
+                track = TrackItem(urn = "soundcloud:tracks:1", poster = null, title = "143 ways to lose yourself", artist = null, access = TrackAccess.Playable),
+                onClick = {},
+            )
+            RecentTrackItem(
+                isPlaying = true,
+                track = TrackItem(urn = "soundcloud:tracks:2", poster = null, title = "Over the Horizon", artist = "Samsung", access = TrackAccess.Playable),
+                onClick = {},
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(mDimens.micro4)) {
+            RecentTrackItem(
+                isPlaying = false,
+                track = TrackItem(urn = "soundcloud:tracks:3", poster = null, title = "Starboy", artist = "The Weeknd", access = TrackAccess.Preview),
+                onClick = {},
+            )
+            RecentTrackItem(
+                isPlaying = true,
+                track = TrackItem(urn = "soundcloud:tracks:4", poster = null, title = "Get Lucky", artist = "Daft Punk", access = TrackAccess.Preview),
+                onClick = {},
+            )
+        }
     }
 
 @Composable
@@ -491,9 +544,9 @@ private fun RecentTracksPreview() =
         recentLoading = false,
         tracks = persistentListOf(
             TrackItem(urn = "soundcloud:tracks:1", title = "Midnight City", poster = null, artist = "M83", access = TrackAccess.Playable),
-            TrackItem(urn = "soundcloud:tracks:2", title = "Starboy", poster = null, artist = "The Weeknd", access = TrackAccess.Playable),
+            TrackItem(urn = "soundcloud:tracks:2", title = "Starboy", poster = null, artist = "The Weeknd", access = TrackAccess.Preview),
             TrackItem(urn = "soundcloud:tracks:3", title = "Get Lucky", poster = null, artist = "Daft Punk", access = TrackAccess.Playable),
-            TrackItem(urn = "soundcloud:tracks:4", title = "Resonance", poster = null, artist = "HOME", access = TrackAccess.Playable),
+            TrackItem(urn = "soundcloud:tracks:4", title = "Resonance", poster = null, artist = "HOME", access = TrackAccess.Preview),
             TrackItem(urn = "soundcloud:tracks:5", title = "143 ways to lose yourself", poster = null, artist = "usedcvnt", access = TrackAccess.Playable),
             TrackItem(urn = "soundcloud:tracks:6", title = "Over the Horizon", poster = null, artist = "Samsung", access = TrackAccess.Playable),
         ),
