@@ -16,6 +16,8 @@ import com.brbx.domain.use_case.GetTrackLyricsUseCase
 import com.brbx.domain.use_case.GetTrackLyricsUseCaseImpl
 import com.brbx.domain.use_case.GetUserAuthStateUseCase
 import com.brbx.domain.use_case.GetUserAuthStateUseCaseImpl
+import com.brbx.domain.use_case.GetUserProfileUseCase
+import com.brbx.domain.use_case.GetUserProfileUseCaseImpl
 import com.brbx.domain.use_case.GetUserRecentlyTracksUseCase
 import com.brbx.domain.use_case.GetUserRecentlyTracksUseCaseImpl
 import com.brbx.domain.use_case.IsTrackLikedUseCase
@@ -45,6 +47,7 @@ internal val useCaseModule = module {
     singleOf(::GetDailyMixUseCaseImpl) bind GetDailyMixUseCase::class
     factoryOf(::GetUserAuthStateUseCaseImpl) bind GetUserAuthStateUseCase::class
     factoryOf(::AuthenticateUserUseCaseImpl) bind AuthenticateUserUseCase::class
+    factoryOf(::GetUserProfileUseCaseImpl) bind GetUserProfileUseCase::class
     factoryOf(::GetUserRecentlyTracksUseCaseImpl) bind GetUserRecentlyTracksUseCase::class
     factoryOf(::GetPlayerStateUseCaseImpl) bind GetPlayerStateUseCase::class
     factoryOf(::SeekToPositionUseCaseImpl) bind SeekToPositionUseCase::class
