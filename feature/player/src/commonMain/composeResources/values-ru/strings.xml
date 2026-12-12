@@ -11,6 +11,7 @@
     <string name="comments_empty_description">Поделитесь первыми впечатлениями :)</string>
 
     <!-- Comment Item & Replies -->
+    <string name="comment_author_you">Вы</string>
     <string name="comment_reply_button_label">Ответить</string>
     <string name="comment_hide_replies_button_label">Скрыть ответы</string>
     <plurals name="comment_show_replies_count">

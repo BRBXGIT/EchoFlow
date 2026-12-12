@@ -81,6 +81,7 @@ import com.brbx.design_system.components.containers.PaginatedContentState
 import com.brbx.design_system.components.containers.PaginatedLazyColumn
 import com.brbx.design_system.components.containers.SlideUpVisibility
 import com.brbx.design_system.components.containers.toContentState
+import com.brbx.design_system.components.di.currentUserUrn
 import com.brbx.design_system.components.utils.ClearFocusOnImeHideEffect
 import com.brbx.design_system.components.utils.ColorPair
 import com.brbx.design_system.components.utils.rememberDerivedStateOf
@@ -106,6 +107,7 @@ import dev.chiksmedina.solar.broken.arrowsaction.ArrowToTopLeft
 import dev.chiksmedina.solar.broken.essentionalui.DangerCircle
 import dev.chiksmedina.solar.broken.messagesconversation.ChatRoundLine
 import echoflow.feature.player.generated.resources.Res
+import echoflow.feature.player.generated.resources.comment_author_you
 import echoflow.feature.player.generated.resources.comment_hide_replies_button_label
 import echoflow.feature.player.generated.resources.comment_reply_button_label
 import echoflow.feature.player.generated.resources.comment_show_replies_count
@@ -122,7 +124,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
-// TODO Add You as user if user write comment
 // =========================================================================
 // CONFIGURATION
 // =========================================================================
@@ -745,9 +746,15 @@ private fun CommentAuthorText(
     commentProvider: () -> UiComment,
     modifier: Modifier = Modifier,
 ) {
+    val user = commentProvider().user
+    val authorName = if (currentUserUrn == user.urn) {
+        stringResource(Res.string.comment_author_you)
+    } else {
+        user.name
+    }
     val color = mColors.primary
     EllipsedText(
-        text = commentProvider().user.name,
+        text = authorName,
         color = ColorProducer { color },
         style = mTypography.labelLarge.copy(
             fontWeight = FontWeight.Bold,

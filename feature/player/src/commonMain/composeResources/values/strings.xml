@@ -11,6 +11,7 @@
     <string name="comments_empty_description">Be the first to share your thoughts :)</string>
 
     <!-- Comment Item & Replies -->
+    <string name="comment_author_you">You</string>
     <string name="comment_reply_button_label">Reply</string>
     <string name="comment_hide_replies_button_label">Hide replies</string>
     <plurals name="comment_show_replies_count">

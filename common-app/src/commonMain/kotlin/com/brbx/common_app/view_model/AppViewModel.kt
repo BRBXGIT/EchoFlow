@@ -6,6 +6,7 @@ import com.brbx.common_app.model.AppIntent
 import com.brbx.common_app.model.AppState
 import com.brbx.feature_common.view_model.EchoFlowViewModel
 import com.brbx.feature_common.view_model.injectDelegate
+import com.brbx.feature_common.view_model.selectFlow
 
 @Stable
 internal class AppViewModel : EchoFlowViewModel<AppState, AppIntent, AppEffect>(
@@ -20,4 +21,8 @@ internal class AppViewModel : EchoFlowViewModel<AppState, AppIntent, AppEffect>(
         serializersLoader
         userProfileLoader
     }
+
+    val authState = selectFlow { it.authState }
+    val serializers = selectFlow { it.serializers }
+    val currentUserUrn = selectFlow { it.currentUserUrn }
 }

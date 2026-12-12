@@ -53,6 +53,7 @@ import com.brbx.design_system.components.components.EllipsedText
 import com.brbx.design_system.components.components.MarqueeText
 import com.brbx.design_system.components.components.WavySlider
 import com.brbx.design_system.components.containers.WaterfallContent
+import com.brbx.design_system.components.di.currentUserUrn
 import com.brbx.design_system.components.utils.ColorPair
 import com.brbx.design_system.components.utils.asColorProducer
 import com.brbx.design_system.components.utils.rememberColorProducer
@@ -102,6 +103,7 @@ import dev.chiksmedina.solar.broken.videoaudiosound.Repeat
 import dev.chiksmedina.solar.broken.videoaudiosound.RepeatOne
 import dev.chiksmedina.solar.broken.videoaudiosound.Shuffle
 import echoflow.feature.player.generated.resources.Res
+import echoflow.feature.player.generated.resources.comment_author_you
 import echoflow.feature.player.generated.resources.player_now_playing_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -858,6 +860,12 @@ private fun CommentAuthorText(
     activeCommentProvider: () -> UiComment,
     modifier: Modifier = Modifier,
 ) {
+    val user = activeCommentProvider().user
+    val authorName = if (currentUserUrn == user.urn) {
+        stringResource(Res.string.comment_author_you)
+    } else {
+        user.name
+    }
     val color = mColors.primary
     val colorProducer = rememberColorProducer(color)
     val style = mTypography.labelSmall.rememberWith {
@@ -865,7 +873,7 @@ private fun CommentAuthorText(
     }
 
     EllipsedText(
-        text = activeCommentProvider().user.name,
+        text = authorName,
         color = colorProducer,
         style = style,
         modifier = modifier,
