@@ -11,6 +11,7 @@ import kotlinx.serialization.modules.SerializersModule
 internal data class AppState(
     val authState: UserAuthState? = null,
     val serializers: SerializersModule? = null,
+    val currentUserUrn: String? = null,
 ) {
     fun startKey(deeplink: String?): EchoFlowNavKey? =
         authState?.let {

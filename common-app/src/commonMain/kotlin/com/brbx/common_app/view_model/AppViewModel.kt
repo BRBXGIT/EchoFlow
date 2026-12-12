@@ -13,9 +13,11 @@ internal class AppViewModel : EchoFlowViewModel<AppState, AppIntent, AppEffect>(
 ) {
     private val authStateDelegate by injectDelegate<AuthStateDelegate>()
     private val serializersLoader by injectDelegate<SerializersLoader>()
+    private val userProfileLoader by injectDelegate<UserProfileLoader>()
 
     init {
         authStateDelegate
         serializersLoader
+        userProfileLoader
     }
 }
