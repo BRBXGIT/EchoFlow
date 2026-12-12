@@ -109,6 +109,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 // TODO Add adaptivity for smallest screens
+// TODO Add 'hasNext hasPrevious'
 internal val ExpandedContainerColor
     @Composable get() = if (rememberIsLargeScreen()) {
         mColors.surfaceContainer
