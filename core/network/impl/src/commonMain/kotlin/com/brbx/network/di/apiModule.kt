@@ -14,6 +14,8 @@ import com.brbx.network.api.ScUserFeedApi
 import com.brbx.network.api.ScUserFeedApiImpl
 import com.brbx.network.api.ScUserHistoryApi
 import com.brbx.network.api.ScUserHistoryApiImpl
+import com.brbx.network.api.ScUserProfileApi
+import com.brbx.network.api.ScUserProfileApiImpl
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -26,4 +28,5 @@ internal val apiModule = module {
     singleOf(::ScTrackLikesApiImpl) bind ScTrackLikesApi::class
     singleOf(::ScTrackCommentsApiImpl) bind ScTrackCommentsApi::class
     singleOf(::LrclibApiImpl) bind LrclibApi::class
+    singleOf(::ScUserProfileApiImpl) bind ScUserProfileApi::class
 }
