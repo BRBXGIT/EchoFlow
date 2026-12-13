@@ -52,6 +52,29 @@ internal abstract class BasePlayerController(
         onTrackAdded(t, insertIndex)
     }
 
+    final override fun moveQueueItem(fromIndex: Int, toIndex: Int) {
+        if (fromIndex == toIndex) return
+        if (fromIndex !in currentQueue.indices || toIndex !in currentQueue.indices) return
+
+        val reorderedQueue = currentQueue.toMutableList().apply {
+            add(toIndex, removeAt(fromIndex))
+        }
+        currentQueue = reorderedQueue
+        if (!isShuffleEnabled()) {
+            originalQueue = reorderedQueue
+        }
+
+        currentTrackIndex = when (currentTrackIndex) {
+            fromIndex -> toIndex
+            in (fromIndex + 1)..toIndex -> currentTrackIndex - 1
+            in toIndex..<fromIndex -> currentTrackIndex + 1
+            else -> currentTrackIndex
+        }
+
+        reduce { copy(queue = currentQueue) }
+        onQueueItemMoved(fromIndex = fromIndex, toIndex = toIndex)
+    }
+
     final override fun toggleShuffleMode() {
         val enableShuffle = !isShuffleEnabled()
         if (currentQueue.isEmpty()) {
@@ -104,6 +127,8 @@ internal abstract class BasePlayerController(
     }
 
     protected open fun onQueueReordered() = Unit
+
+    protected open fun onQueueItemMoved(fromIndex: Int, toIndex: Int) = Unit
 
     protected abstract fun initializeQueue(tracks: List<Track>, startIndex: Int)
 

@@ -17,6 +17,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     private val playerStateObserver by injectDelegate<PlayerStateObserver>()
     private val commentsDelegate by injectDelegate<CommentsDelegate>()
     private val lyricsDelegate by injectDelegate<TrackLyricsDelegate>()
+    private val queueController by injectDelegate<QueueController>()
 
     init {
         playerStateObserver
@@ -27,6 +28,7 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
     val currentTrack = selectFlow { it.currentTrack }
     val currentTrackUrn = selectFlow { it.currentTrackUrn }
     val isCurrentTrackPlaying = selectFlow { it.isPlaying }
+    val queue = selectFlow { it.queue }
 
     val controls = selectFlow { it.controls }
 
@@ -49,5 +51,6 @@ class PlayerViewModel : EchoFlowViewModel<UiPlayerState, PlayerIntent, Unit>(
             is PlayerIntent.Controls -> controlsController(intent)
             is PlayerIntent.Comments -> commentsDelegate(intent)
             is PlayerIntent.Lyrics -> lyricsDelegate(intent)
+            is PlayerIntent.MoveTrack -> queueController(intent)
         }
 }

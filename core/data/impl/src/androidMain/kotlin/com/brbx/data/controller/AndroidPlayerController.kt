@@ -197,6 +197,21 @@ internal class AndroidPlayerController(
         }
     }
 
+    override fun onQueueItemMoved(fromIndex: Int, toIndex: Int) {
+        val queueSnapshot = currentQueue
+        val trackIndexSnapshot = currentTrackIndex
+        withController {
+            if (fromIndex in 0 until mediaItemCount && toIndex in 0 until mediaItemCount) {
+                moveMediaItem(fromIndex, toIndex)
+            } else if (mediaItemCount > 0) {
+                replaceSurroundingMediaItems(
+                    queue = queueSnapshot,
+                    currentIndex = trackIndexSnapshot,
+                )
+            }
+        }
+    }
+
     override fun clearQueue() {
         queueInitJob?.cancel()
         queueInitJob = null

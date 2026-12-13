@@ -22,6 +22,8 @@ import com.brbx.domain.use_case.GetUserRecentlyTracksUseCase
 import com.brbx.domain.use_case.GetUserRecentlyTracksUseCaseImpl
 import com.brbx.domain.use_case.IsTrackLikedUseCase
 import com.brbx.domain.use_case.IsTrackLikedUseCaseImpl
+import com.brbx.domain.use_case.MovePlaybackQueueItemUseCase
+import com.brbx.domain.use_case.MovePlaybackQueueItemUseCaseImpl
 import com.brbx.domain.use_case.SeekToPositionUseCase
 import com.brbx.domain.use_case.SeekToPositionUseCaseImpl
 import com.brbx.domain.use_case.SetPlaybackQueueUseCase
@@ -55,6 +57,7 @@ internal val useCaseModule = module {
     factoryOf(::SkipToNextTrackUseCaseImpl) bind SkipToNextTrackUseCase::class
     factoryOf(::SkipToPreviousTrackUseCaseImpl) bind SkipToPreviousTrackUseCase::class
     factoryOf(::AddToPlaybackQueueUseCaseImpl) bind AddToPlaybackQueueUseCase::class
+    factoryOf(::MovePlaybackQueueItemUseCaseImpl) bind MovePlaybackQueueItemUseCase::class
     factoryOf(::TogglePlaybackUseCaseImpl) bind TogglePlaybackUseCase::class
     factoryOf(::ToggleRepeatModeUseCaseImpl) bind ToggleRepeatModeUseCase::class
     factoryOf(::ToggleTrackLikeUseCaseImpl) bind ToggleTrackLikeUseCase::class

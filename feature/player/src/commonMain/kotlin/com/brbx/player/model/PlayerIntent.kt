@@ -5,6 +5,8 @@ import kotlin.jvm.JvmInline
 sealed interface PlayerIntent {
     data object TogglePlayback : PlayerIntent
 
+    data class MoveTrack(val fromIndex: Int, val toIndex: Int) : PlayerIntent
+
     sealed interface Comments : PlayerIntent {
         @JvmInline value class PostComment(val comment: String) : Comments
         data object LoadNext : Comments

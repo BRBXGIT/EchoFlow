@@ -12,6 +12,7 @@ interface PlayerController {
 
     fun setQueue(tracks: List<Track>, startIndex: Int)
     fun addToQueue(track: Track?)
+    fun moveQueueItem(fromIndex: Int, toIndex: Int)
 
     fun seekTo(positionMs: Long)
     fun skipToNext()

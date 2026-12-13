@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -102,6 +103,7 @@ fun TrackItem(
     outerCorner: Dp = mShapes.extraLargeRadius,
     innerCorner: Dp = mShapes.smallRadius,
     playingCorner: Dp = PlayingCorner,
+    leadingContent: (@Composable RowScope.() -> Unit)? = null,
 ) =
     TrackItemContainer(
         isPlayable = trackItem.access.isPlayable,
@@ -121,6 +123,7 @@ fun TrackItem(
             title = trackItem.title,
             artist = trackItem.artist ?: stringResource(resource = DesignComponentsRes.string.unknown_artist_label),
             isPlaying = isPlaying,
+            leadingContent = leadingContent,
         )
     }
 
@@ -219,6 +222,7 @@ private fun TrackItemContent(
     title: String,
     artist: String,
     isPlaying: Boolean,
+    leadingContent: (@Composable RowScope.() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val isPlayable = access.isPlayable
@@ -236,6 +240,8 @@ private fun TrackItemContent(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(space = ItemSpacing),
     ) {
+        leadingContent?.invoke(this)
+
         EchoFlowRemoteImage(
             model = poster,
             modifier = Modifier
