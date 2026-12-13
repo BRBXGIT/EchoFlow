@@ -21,7 +21,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -44,6 +44,7 @@ import com.brbx.design_system.components.components.TrackAccess
 import com.brbx.design_system.components.components.TrackItem
 import com.brbx.design_system.components.di.currentPlayingTrackIsPlaying
 import com.brbx.design_system.components.di.currentPlayingTrackUrn
+import com.brbx.design_system.components.utils.rememberDerivedStateOf
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
 import com.brbx.design_system.theme.mMotion
@@ -52,7 +53,7 @@ import dev.chiksmedina.solar.BrokenSolar
 import dev.chiksmedina.solar.broken.EssentionalUi
 import dev.chiksmedina.solar.broken.essentionalui.Reorder
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private const val DraggedScale = 1.02f
@@ -73,9 +74,18 @@ private val DraggedElevation: Dp
 private val OverscrollThreshold: Dp
     @Composable @ReadOnlyComposable get() = mDimens.macro8
 
-// TODO Add interface
 @Stable
-internal class TrackDragDropState(
+internal interface TrackDragDropState {
+    val draggingItemKey: String?
+
+    fun offsetForKey(itemKey: String): Float
+    fun onDragStart(itemKey: String)
+    fun onDrag(deltaY: Float)
+    fun onDragEnd()
+}
+
+@Stable
+private class TrackDragDropStateImpl(
     private val lazyListState: LazyListState,
     private val scope: CoroutineScope,
     private val hapticFeedback: HapticFeedback,
@@ -84,8 +94,11 @@ internal class TrackDragDropState(
     private val onMoveState: State<(fromIndex: Int, toIndex: Int) -> Unit>,
     private val canDragOverState: State<(targetIndex: Int) -> Boolean>,
     private val onDragEndState: State<(() -> Unit)?>,
-) {
-    var draggingItemKey: String? by mutableStateOf(null)
+) : TrackDragDropState {
+    override var draggingItemKey: String? by mutableStateOf(null)
+        private set
+
+    var overscrollDelta: Float by mutableFloatStateOf(0f)
         private set
 
     private var draggingItemInitialOffset: Int = 0
@@ -94,9 +107,7 @@ internal class TrackDragDropState(
     private var previousDraggingItemKey: String? by mutableStateOf(null)
     private val previousDraggingItemOffset = Animatable(0f)
 
-    internal val scrollChannel = Channel<Float>(Channel.CONFLATED) // TODO change to mutableStateOf
-
-    fun offsetForKey(itemKey: String): Float = when (itemKey) {
+    override fun offsetForKey(itemKey: String): Float = when (itemKey) {
         draggingItemKey -> {
             val currentItem = lazyListState.layoutInfo.visibleItemsInfo
                 .firstOrNull { it.key == itemKey }
@@ -110,7 +121,7 @@ internal class TrackDragDropState(
         else -> 0f
     }
 
-    fun onDragStart(itemKey: String) {
+    override fun onDragStart(itemKey: String) {
         val item = lazyListState.layoutInfo.visibleItemsInfo
             .firstOrNull { it.key == itemKey }
             ?: return
@@ -118,10 +129,11 @@ internal class TrackDragDropState(
         draggingItemKey = itemKey
         draggingItemInitialOffset = item.offset
         draggedDistance = 0f
+        overscrollDelta = 0f
         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
-    fun onDrag(deltaY: Float) {
+    override fun onDrag(deltaY: Float) {
         val key = draggingItemKey ?: return
         draggedDistance += deltaY
 
@@ -132,42 +144,29 @@ internal class TrackDragDropState(
 
         val startOffset = draggingItemInitialOffset + draggedDistance
         val endOffset = startOffset + draggingItem.size
-        val middleOffset = (startOffset + draggingItem.size * 0.5f).toInt()
+        checkForSwap(
+            key = key,
+            draggingItemIndex = draggingItem.index,
+            startOffset = startOffset,
+            itemSize = draggingItem.size,
+        )
 
-        val targetItem = layoutInfo.visibleItemsInfo.firstOrNull { item ->
-            item.key != key &&
-                canDragOverState.value(item.index) &&
-                middleOffset in item.offset..(item.offset + item.size)
-        }
-
-        if (targetItem != null) {
-            val firstVisibleIndex = lazyListState.firstVisibleItemIndex
-            val firstVisibleOffset = lazyListState.firstVisibleItemScrollOffset
-            onMoveState.value(draggingItem.index, targetItem.index)
-            if (draggingItem.index == firstVisibleIndex || targetItem.index == firstVisibleIndex) {
-                lazyListState.requestScrollToItem(firstVisibleIndex, firstVisibleOffset)
-            }
-            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        }
-
-        val overscroll = computeOverscroll(
+        overscrollDelta = computeOverscroll(
             startOffset = startOffset,
             endOffset = endOffset,
             viewportStart = layoutInfo.viewportStartOffset,
             viewportEnd = layoutInfo.viewportEndOffset,
         )
-        if (overscroll != 0f) {
-            scrollChannel.trySend(overscroll)
-        }
     }
 
-    fun onDragEnd() {
+    override fun onDragEnd() {
         val key = draggingItemKey ?: return
         val remainingOffset = offsetForKey(key)
 
         draggingItemKey = null
         draggedDistance = 0f
         draggingItemInitialOffset = 0
+        overscrollDelta = 0f
 
         if (remainingOffset != 0f) {
             previousDraggingItemKey = key
@@ -184,6 +183,43 @@ internal class TrackDragDropState(
         }
 
         onDragEndState.value?.invoke()
+    }
+
+    fun onOverscroll() {
+        val key = draggingItemKey ?: return
+        val draggingItem = lazyListState.layoutInfo.visibleItemsInfo
+            .firstOrNull { it.key == key }
+            ?: return
+
+        val startOffset = draggingItemInitialOffset + draggedDistance
+        checkForSwap(
+            key = key,
+            draggingItemIndex = draggingItem.index,
+            startOffset = startOffset,
+            itemSize = draggingItem.size,
+        )
+    }
+
+    private fun checkForSwap(
+        key: String,
+        draggingItemIndex: Int,
+        startOffset: Float,
+        itemSize: Int,
+    ) {
+        val middleOffset = (startOffset + itemSize * 0.5f).toInt()
+        val targetItem = lazyListState.layoutInfo.visibleItemsInfo.firstOrNull { item ->
+            item.key != key &&
+                canDragOverState.value(item.index) &&
+                middleOffset in item.offset..(item.offset + item.size)
+        } ?: return
+
+        val firstVisibleIndex = lazyListState.firstVisibleItemIndex
+        val firstVisibleOffset = lazyListState.firstVisibleItemScrollOffset
+        onMoveState.value(draggingItemIndex, targetItem.index)
+        if (draggingItemIndex == firstVisibleIndex || targetItem.index == firstVisibleIndex) {
+            lazyListState.requestScrollToItem(firstVisibleIndex, firstVisibleOffset)
+        }
+        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     }
 
     private fun computeOverscroll(
@@ -222,7 +258,7 @@ internal fun rememberTrackDragDropState(
     val onDragEndState = rememberUpdatedState(onDragEnd)
 
     val state = remember(lazyListState, scope, hapticFeedback, overscrollThresholdPx, settleSpec) {
-        TrackDragDropState(
+        TrackDragDropStateImpl(
             lazyListState = lazyListState,
             scope = scope,
             hapticFeedback = hapticFeedback,
@@ -235,10 +271,17 @@ internal fun rememberTrackDragDropState(
     }
 
     LaunchedEffect(state) {
-        while (true) {
-            val delta = state.scrollChannel.receive()
-            lazyListState.scrollBy(delta) // TODO remove while true, better to make smt with snapshotFlow
-        }
+        snapshotFlow { state.overscrollDelta }
+            .collectLatest { delta ->
+                if (delta == 0f) return@collectLatest
+                var scrolled: Float
+                do {
+                    scrolled = lazyListState.scrollBy(delta)
+                    if (scrolled != 0f) {
+                        state.onOverscroll()
+                    }
+                } while (scrolled != 0f)
+            }
     }
 
     return state
@@ -259,9 +302,9 @@ internal fun LazyItemScope.DraggableTrackItem(
     innerCorner: Dp = mShapes.smallRadius,
     isDragEnabled: Boolean = true,
 ) {
-    val isDragging by remember(dragDropState, itemKey) {
-        derivedStateOf { dragDropState.draggingItemKey == itemKey }
-    } // TODO Can be replaced with rememberDerivedStateOf helper
+    val isDragging by rememberDerivedStateOf(dragDropState, itemKey) {
+        dragDropState.draggingItemKey == itemKey
+    }
 
     DraggableTrackItemContent(
         trackItem = trackItem,
