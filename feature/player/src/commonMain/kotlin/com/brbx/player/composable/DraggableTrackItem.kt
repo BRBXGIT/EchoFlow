@@ -73,7 +73,7 @@ private val DraggedElevation: Dp
 private val OverscrollThreshold: Dp
     @Composable @ReadOnlyComposable get() = mDimens.macro8
 
-// TODO All file require review
+// TODO Add interface
 @Stable
 internal class TrackDragDropState(
     private val lazyListState: LazyListState,
@@ -94,7 +94,7 @@ internal class TrackDragDropState(
     private var previousDraggingItemKey: String? by mutableStateOf(null)
     private val previousDraggingItemOffset = Animatable(0f)
 
-    internal val scrollChannel = Channel<Float>(Channel.CONFLATED)
+    internal val scrollChannel = Channel<Float>(Channel.CONFLATED) // TODO change to mutableStateOf
 
     fun offsetForKey(itemKey: String): Float = when (itemKey) {
         draggingItemKey -> {
@@ -106,7 +106,6 @@ internal class TrackDragDropState(
                 0f
             }
         }
-
         previousDraggingItemKey -> previousDraggingItemOffset.value
         else -> 0f
     }
@@ -115,7 +114,6 @@ internal class TrackDragDropState(
         val item = lazyListState.layoutInfo.visibleItemsInfo
             .firstOrNull { it.key == itemKey }
             ?: return
-
         previousDraggingItemKey = null
         draggingItemKey = itemKey
         draggingItemInitialOffset = item.offset
@@ -239,7 +237,7 @@ internal fun rememberTrackDragDropState(
     LaunchedEffect(state) {
         while (true) {
             val delta = state.scrollChannel.receive()
-            lazyListState.scrollBy(delta)
+            lazyListState.scrollBy(delta) // TODO remove while true, better to make smt with snapshotFlow
         }
     }
 
@@ -263,7 +261,7 @@ internal fun LazyItemScope.DraggableTrackItem(
 ) {
     val isDragging by remember(dragDropState, itemKey) {
         derivedStateOf { dragDropState.draggingItemKey == itemKey }
-    }
+    } // TODO Can be replaced with rememberDerivedStateOf helper
 
     DraggableTrackItemContent(
         trackItem = trackItem,
