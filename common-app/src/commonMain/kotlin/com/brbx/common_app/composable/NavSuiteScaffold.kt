@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.brbx.debug.compose.EchoFlowScreenPreview
-import com.brbx.design_system.components.di.LocalScaffoldPadding
 import com.brbx.design_system.components.di.LocalScaffoldWindowInsets
 import com.brbx.design_system.theme.mColors
 import com.brbx.design_system.theme.mDimens
@@ -275,7 +274,6 @@ internal fun NavSuiteScaffold(
             player = player,
             content = {
                 CompositionLocalProvider(
-                    LocalScaffoldPadding provides dynamicPadding,
                     LocalScaffoldWindowInsets provides dynamicWindowInsets,
                 ) {
                     content(dynamicPadding)
